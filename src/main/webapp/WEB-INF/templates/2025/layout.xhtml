@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="#{p:language()}"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:f="jakarta.faces.core"
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="http://primefaces.org/ui"
+>
+<ui:insert name="metadata"/>
+<h:head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title><ui:insert name="title"/></title>
+    <!--    <h:outputStylesheet library="default" name="css/primeflex3.css"/>-->
+    <h:outputStylesheet library="webjars" name="primeflex/3.3.1/primeflex.min.css"/>
+    <h:outputStylesheet library="default" name="css/ui.css"/>
+    <h:outputStylesheet library="default" name="css/core.css"/>
+    <h:outputStylesheet library="default" name="css/layout.css"/>
+    <h:outputScript library="default" name="scripts/utils.js" target="body"/>
+</h:head>
+
+<h:body>
+    <f:view id="main-view" locale="#{localeBacking.locale}">
+        <header class="page-header">
+            <ui:insert name="header">
+                <ui:include src="/WEB-INF/templates/2025/top.xhtml"/>
+            </ui:insert>
+        </header>
+        <!-- Insert dialogs first for handling error messages by dialogs first -->
+        <ui:insert name="dialogs"/>
+        <!-- All messages except for those already displayed in the dialogs -->
+        <p:growl id="main-messages" redisplay="false" closable="true" life="10000" showDetail="true"
+                 skipDetailIfEqualsSummary="true" keepAlive="true">
+            <p:autoUpdate/>
+        </p:growl>
+        <div class="page-wrapper">
+            <main class="page-main">
+                <ui:insert name="content">
+                    <ui:include src="/WEB-INF/templates/2025/content.xhtml"/>
+                </ui:insert>
+            </main>
+            <footer class="page-footer">
+                <ui:insert name="footer">
+                    <ui:include src="/WEB-INF/templates/2025/footer.xhtml"/>
+                </ui:insert>
+            </footer>
+            <p:ajaxExceptionHandler type="jakarta.faces.application.ViewExpiredException" update="exceptionDialog"
+                                    onexception="PF('exceptionDialog').show();"/>
+            <p:dialog id="exceptionDialog" header="Exception: #{pfExceptionHandler.type} occurred!"
+                      widgetVar="exceptionDialog" height="500px">
+                Message: #{pfExceptionHandler.message} <br/>
+                StackTrace: <h:outputText value="#{pfExceptionHandler.formattedStackTrace}" escape="false"/>
+                <p:button onclick="document.location.href = document.location.href;" value="Reload!"/>
+            </p:dialog>
+        </div>
+        <ui:insert name="status">
+            <p:ajaxStatus styleClass="status-indicator">
+                <f:facet name="start">
+                    <i class="pi pi-spin pi-spinner" aria-hidden="true"/>
+                </f:facet>
+                <f:facet name="complete">
+                    <h:outputText value=""/>
+                </f:facet>
+            </p:ajaxStatus>
+        </ui:insert>
+    </f:view>
+</h:body>
+</html>

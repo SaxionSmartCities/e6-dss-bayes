@@ -1,0 +1,55 @@
+UNU KEY; DESCRIPTION; EEE CATEGORY UNDER EU-6;EEE CATEGORY UNDER EU-10;Weibull shape;Weibull scale;Standard
+1; Central Heating (household installed); Large equipment; Large household appliances;2;14,21;N
+2; Photovoltaic Panels (incl. inverters); Large equipment; Consumer equipment;3,5;25;N
+101; Professional Heating & Ventilation (excl. cooling equipment); Large equipment; Large household appliances;1,95;17,52;N
+102; Dishwashers; Large equipment; Large household appliances;1,64;14,2;Y
+103; Kitchen equipment (e.g. large furnaces, ovens, cooking equipment); Large equipment; Large household appliances;2,47;18,04;Y
+104; Washing Machines (incl. combined dryers); Large equipment; Large household appliances;2,2;15,16;Y
+105; Dryers (wash dryers, centrifuges); Large equipment; Large household appliances;2,58;15,73;Y
+106; Household Heating & Ventilation (e.g. hoods, ventilators, space heaters); Large equipment; Large household appliances;2;13,47;Y
+108; Fridges (incl. combi-fridges) ; Temperature exchange equipment; Large household appliances;2,2;16,43;Y
+109; Freezers ; Temperature exchange equipment; Large household appliances;2,74;24,2;Y
+111; Air Conditioners (household installed and portable) ; Temperature exchange equipment; Large household appliances;2,69;14,52;Y
+112; Other cooling equipment (e.g. dehumidifiers, heat pump dryers) ; Temperature exchange equipment; Large household appliances;2,39;13,56;N
+113; Professional cooling equipment (e.g. large air conditioners, cooling displays) ; Temperature exchange equipment; Large household appliances;2,44;20,56;N
+114; Microwaves (incl. combined, excl. grills) ; Small equipment; Large household appliances;1,9;14,07;Y
+201; Other small household equipment (e.g. small ventilators, irons, clocks, adapters) ; Small equipment; Small household appliances;1,25;8,17;Y
+202; Equipment for food preparation (e.g. toaster, grills, food processing, frying pans) ; Small equipment; Small household appliances;2,06;11,22;Y
+203; Small household equipment for hot water preparation (e.g. coffee, tea, water cookers) ; Small equipment; Small household appliances;1,73;7,8;Y
+204; Vacuum Cleaners (excl. professional) ; Small equipment; Small household appliances;1,45;10,25;Y
+205; Personal Care equipment (e.g. toothbrushes, hairdryers, razors) ; Small equipment; Small household appliances;1,26;10,67;Y
+301; Small IT equipment (e.g. routers, mice, keyboards, external drives & accessories) ; Small IT; IT and telecommunications equipment;1,25;5,91;Y
+302; Desktop PCs (excl. monitors, accessories) ; Small IT; IT and telecommunications equipment;1,58;8,95;Y
+303; Laptops (incl. tablets) ; Screens and monitors; IT and telecommunications equipment;1,6;6,57;Y
+304; Printers (e.g. scanners, multi -functionals, faxes) ; Small IT; IT and telecommunications equipment;1,68;9,91;Y
+305; Telecommunication equipment (e.g. cordless phones, answering machines) ; Small IT; IT and telecommunications equipment;1,24;7,22;Y
+306; Mobile Phones (incl. smartphones, pagers) ; Small IT; IT and telecommunications equipment;1,56;6,26;Y
+307; Professional IT equipment (e.g. servers, routers, data storage, copiers); Large equipment; IT and telecommunications equipment;1,46;7,78;N
+308; Cathode Ray Tube Monitors ; Screens and monitors; IT and telecommunications equipment;2,41;12,53;Y
+309; Flat Display Panel Monitors (LCD, LED) ; Screens and monitors; IT and telecommunications equipment;2,33;7,39;Y
+401; Small Consumer Electronics (e.g. headphones, remote controls) ; Small equipment; Consumer equipment;1,3;9,87;Y
+402; Portable Audio & Video (e.g. MP3, e-readers, car navigation) ; Small equipment; Consumer equipment;0,79;7,97;Y
+403; Music Instruments, Radio, Hi-Fi (incl. audio sets) ; Small equipment; Consumer equipment;2,09;15,54;Y
+404; Video (e.g. Video recorders, DVD, Blue Ray, set-top boxes) and projectors ; Small equipment; Consumer equipment;1,67;10,47;Y
+405; Speakers ; Small equipment; Consumer equipment;1,49;10,78;Y
+406; Cameras (e.g. camcorders, photo & digital still cameras) ; Small equipment; Consumer equipment;1,41;8,12;Y
+407; Cathode Ray Tube TVs ; Screens and monitors; Consumer equipment;2,49;12,08;Y
+408; Flat Display Panel TVs (LCD, LED, Plasma) ; Screens and monitors; Consumer equipment;2,01;11,75;Y
+501; Small lighting equipment (excl. LED & incandescent) ; Small equipment; Lighting equipment;1,42;8,72;Y
+502; Compact Fluorescent Lamps (incl. retrofit & non-retrofit) ;Lamps; Lighting equipment;1,6;8,43;Y
+503; Straight Tube Fluorescent Lamps ;Lamps; Lighting equipment;1,93;8,43;Y
+504; Special Lamps (e.g. professional mercury, high & low pressure sodium) ;Lamps; Lighting equipment;1,6;6,9;N
+505; LED Lamps (incl. retrofit LED lamps) ;Lamps; Lighting equipment;1,42;11;Y
+506; Household Luminaires (incl. household incandescent fittings & household LED luminaires) ; Small equipment; Lighting equipment;2,34;16,59;Y
+507; Professional Luminaires (offices, public space, industry) ; Small equipment; Lighting equipment;2;11,84;N
+601; Household Tools (e.g. drills, saws, high pressure cleaners, lawn mowers) ; Small equipment; Electrical and electronic tools;1,82;11,28;Y
+602; Professional Tools (e.g. for welding, soldering, milling); Large equipment; Electrical and electronic tools;2,5;15,5;N
+701; Toys (e.g. car racing sets, electric trains, music toys, biking computers, drones) ; Small equipment; Toys;1,43;4,56;Y
+702; Game Consoles ; Small IT; Toys;1,14;4,78;Y
+703; Leisure equipment (e.g. sports equipment, electric bikes, juke boxes); Large equipment; Toys;2,4;11,56;Y
+801; Household medical equipment (e.g. thermometers, blood pressure meters) ; Small equipment; Medical devices;1,99;13,46;Y
+802; Professional medical equipment (e.g. hospital, dentist, diagnostics); Large equipment; Medical devices;2,41;13,52;N
+901; Household Monitoring & Control equipment (alarm, heat, smoke, excl. screens) ; Small equipment; Monitoring and control instruments;1,55;5,89;Y
+902; Professional Monitoring & Control equipment (e.g. laboratory, control panels); Large equipment; Monitoring and control instruments;1,92;11,56;N
+1001; Non-cooled Dispensers (e.g. for vending, hot drinks, tickets, money); Large equipment; Automatic dispensers;2;10,06;N
+1002; Cooled Dispensers (e.g. for vending, cold drinks) ; Temperature exchange equipment; Automatic dispensers;2;10,06;N

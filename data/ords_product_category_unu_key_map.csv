@@ -1,0 +1,41 @@
+id;name;description;unu_key
+1;Aircon/dehumidifier;Home/office appliance that adjusts ambient air quality.;111
+2;Battery/charger/adapter;e.g. mobile phone charger, portable battery.;201
+3;Decorative or safety lights;e.g. bike lights, fairy lights, Christmas lights.;506
+4;Desktop computer;e.g. tower, mini tower, midi tower, desktop.;302
+5;Digital compact camera;e.g. smaller electronic cameras.;406
+6;DSLR/video camera;e.g. larger electronic cameras.;406
+7;Fan;e.g. cooling fan, fan heater.;201
+8;Flat screen;TVs and monitors.;408
+9;Hair & beauty item;e.g. hair straightener, toothbrush, shaver.;205
+10;Handheld entertainment device;e.g. iPod, Walkman, Gameboy.;401
+11;Headphones;e.g. over-ear, earpods.;401
+12;Hi-Fi integrated;e.g. "Boombox", stereo.;403
+13;Hi-Fi separates;e.g. amplifier, speaker, turntable.;403
+14;Kettle;Kitchen appliance for boiling water.;203
+15;Lamp;e.g. desk lamp, floor lamp.;506
+16;Laptop;Portable computer.;303
+17;Large home electrical;e.g lawnmower, fitness machine.;601
+18;Misc;Any electronic device that does not fit in another category.;601
+19;Mobile;Any hand-held smartphone or other telecommunications device.;306
+20;Musical instrument;Any powered instrument e.g. keyboard, guitar.;403
+21;Paper shredder;Home/office appliance for shredding documents.;601
+22;PC accessory;e.g. mouse, keyboard, webcam.;301
+23;Portable radio;e.g. radio alarm, transistor radio.;402
+24;Power tool;Any powered DIY or gardening tool, e.g. leaf blower, drill.;601
+25;Printer/scanner;Any inkjet, laserjet, scanner, copier or combination appliance.;304
+26;Projector;e.g. slide projector, video projector, digital projector.;201
+27;Sewing machine;Home appliance for stitching fabric.;601
+28;Small home electrical;e.g. baby monitor, doorbell, multimeter.;201
+29;Small kitchen item;e.g. breadmaker, rice cooker, popcorn machine.;202
+30;Tablet;e.g. Kindle, Fire, satnav.;303
+31;Toaster;Kitchen appliance for browning baked goods.;202
+32;Toy;Any mains or battery powered toy.;701
+33;TV and gaming-related accessories;e.g. set-top box, DVD player, games controller.;404
+34;Vacuum;Home appliance for sucking dust and dirt.;204
+35;Watch/clock;Any electronic time-keeping or fitness monitoring device.;201
+36;Coffee maker;e.g. Nespresso, electronic filter or espresso machine.;203
+37;Food processor;e.g. multi processor, blender, juicer, coffee grinder, stick blender, hand mixer.;202
+38;Games console;e.g. Playstation, XBox. Note that a small console may be classified as a "Hand-held entertainment device".;702
+39;Hair dryer;Appliance for hair drying and styling with warm air.;205
+40;Iron;e.g. clothes iron, steam iron.;201

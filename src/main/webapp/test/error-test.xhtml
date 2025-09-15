@@ -1,0 +1,71 @@
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:f="jakarta.faces.core"
+        xmlns:h="jakarta.faces.html"
+        xmlns:ui="jakarta.faces.facelets"
+        xmlns:of="http://omnifaces.org/functions"
+        template="/WEB-INF/templates/layout.xhtml"
+>
+    <ui:define name="title">#{msg.error_test}</ui:define>
+    <ui:define name="content">
+        <p>
+            The buttons in the below demo will each purposefully throw an exception. You'll see that an error page template
+            is presented regardless of if it's an ajax request or not.
+        </p>
+        <h:form>
+            <h:commandButton value="throw runtime exception on ajax request"
+                             action="#{exceptionBean.throwRuntimeException}">
+                <f:ajax execute="@form" render="@form"/>
+            </h:commandButton>
+        </h:form>
+        <h:form>
+            <h:commandButton value="throw runtime exception on normal request"
+                             action="#{exceptionBean.throwRuntimeException}"/>
+        </h:form>
+        <h:form>
+            <h:commandButton value="throw SQL exception on ajax request" action="#{exceptionBean.throwTestException}">
+                <f:ajax execute="@form" render="@form"/>
+            </h:commandButton>
+        </h:form>
+        <h:form>
+            <h:commandButton value="throw SQL exception on normal request"
+                             action="#{exceptionBean.throwTestException}"/>
+        </h:form>
+        <h:form>
+            <h:commandButton value="throw runtime exception during render of ajax request">
+                <f:ajax execute="@form" render="@form"/>
+            </h:commandButton>
+            <!-- When this is page is rerendered after a submit, an exception will be trown -->
+            <h:outputText value="#{exceptionBean.throwRuntimeException()}"
+                          rendered="#{component.namingContainer.submitted}"/>
+        </h:form>
+        <h:form>
+            <h:commandButton value="throw runtime exception during render of normal request"/>
+            <!-- When this is page is rerendered after a submit, an exception will be trown -->
+            <h:outputText value="#{exceptionBean.throwRuntimeException()}"
+                          rendered="#{component.namingContainer.submitted}"/>
+        </h:form>
+        <h:form>
+            <h:commandButton value="cause epic fail on ajax request" action="#{exceptionBean.throwEpicFailException}">
+                <f:ajax execute="@form" render="@form"/>
+            </h:commandButton>
+        </h:form>
+        <h:form>
+            <p>
+                Also, if you wait
+                #{of:formatNumber(session.maxInactiveInterval / 60, '#')}
+                minutes or manually delete the
+                <code>JSESSIONID</code> cookie or press the below "Invalidate session" button
+                and then click any of the buttons on the demo, then you'll get a view expired exception which will also end up
+                in a specific error page.
+            </p>
+            <p>
+                <!--<input type="button" value="Invalidate session"-->
+                <!--onclick="$.get('#{request.contextPath}/invalidatesession?#{now.time}', alert('Session invalidated!'))" />-->
+                <h:commandButton value="Expire session now" action="#{exceptionBean.expireSessionNow()}">
+                    <f:ajax execute="@this" render="@this"/>
+                </h:commandButton>
+            </p>
+        </h:form>
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,25 @@
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:c="jakarta.tags.core"
+	xmlns:f="jakarta.faces.core"
+	xmlns:h="jakarta.faces.html"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:fn="http://xmlns.jcp.org/jsp/jstl/functions"
+	xmlns:o="http://omnifaces.org/ui"
+	xmlns:of="http://omnifaces.org/functions" 
+	xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/templates/errorpage.xhtml"
+>
+	<ui:define name="title"><h:outputText value="#{msg.error_session_expired}" /></ui:define>
+	<ui:define name="errorContent">
+        <h:messages />
+		<h:panelGroup layout="block">
+			<p:staticMessage severity="error" summary="#{msg.error_summary}" detail="#{msg.error_session_expired}"/>
+		</h:panelGroup>
+		<h:panelGroup layout="block" style="padding-top: 30px">
+		    <h3>
+				<h:outputLink value="#{requestScope['javax.servlet.error.request_uri']}">#{msg.back_to_initial_page}</h:outputLink>
+			</h3>
+		</h:panelGroup>
+	</ui:define>
+</ui:composition>

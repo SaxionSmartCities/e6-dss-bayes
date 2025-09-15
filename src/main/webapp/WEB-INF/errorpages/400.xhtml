@@ -1,0 +1,29 @@
+<ui:composition 
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:c="jakarta.tags.core"
+	xmlns:f="jakarta.faces.core"
+	xmlns:h="jakarta.faces.html"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:vine="jakarta.faces.composite/vine"
+	xmlns:ui="jakarta.faces.facelets"
+	xmlns:fn="http://xmlns.jcp.org/jsp/jstl/functions"
+	xmlns:o="http://omnifaces.org/ui"
+	xmlns:of="http://omnifaces.org/functions" 
+	template="/WEB-INF/templates/errorpage.xhtml"
+>
+	<ui:define name="title">#{msg.error_bad_request}</ui:define>
+	<ui:define name="errorContent">
+        <p:messages  id="errorMessages"/>
+		<h:panelGroup layout="block">
+			<p:staticMessage severity="error" summary="#{msg.error_summary}" detail="#{msg.error_bad_request_long}"/>
+		</h:panelGroup>
+		<ui:fragment rendered="#{not empty requestScope['javax.servlet.error.message']}">
+			<p>
+				#{msg.error_specific_message}: <code><h:outputText value="#{requestScope['javax.servlet.error.message']}" escape="false" /></code>
+			</p>
+		</ui:fragment>
+		<h:panelGroup layout="block" style="padding-top: 30px">
+		    <p:link outcome="home" value="#{msg.back_to_home_page}"/>
+		</h:panelGroup>
+	</ui:define>
+</ui:composition>

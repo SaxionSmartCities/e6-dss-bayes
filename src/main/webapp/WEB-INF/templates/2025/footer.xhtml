@@ -1,0 +1,17 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+
+>
+    <div class="layout-footer">
+        <div class="text-center">
+            <p><h:outputText escape="false" value="DSS - E6 - Interreg North-West Europe"/></p>
+            <p style="font-size: smaller">#{version.versionString} - #{version.versionDate} - #{version.commitId}</p>
+        </div>
+        <div class="text-right">
+            <h:outputLink value="https://www.nweurope.eu/">
+                <h:graphicImage library="default" name="images/interreg.png"/>
+            </h:outputLink>
+        </div>
+    </div>
+</ui:composition>

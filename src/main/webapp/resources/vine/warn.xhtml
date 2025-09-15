@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+  xmlns:ui="jakarta.faces.facelets"
+  xmlns:h="jakarta.faces.html" 
+  xmlns:f="jakarta.faces.core"
+  xmlns:p="http://primefaces.org/ui"
+  xmlns:vine="jakarta.faces.composite/vine"
+  xmlns:cc="jakarta.faces.composite">
+    <cc:interface>
+        <cc:attribute name="message" required="true" />
+    </cc:interface>
+    <cc:implementation>
+        <h:outputLink id="warn" escape="false" value="" onclick="return false;" styleClass="gv-tooltip">
+            <i class="fas fa-exclamation-triangle"/>
+            <p:tooltip for="warn">
+                <h:outputText escape="false" value="#{cc.attrs.message}" />
+            </p:tooltip>
+        </h:outputLink>
+    </cc:implementation>
+</html>

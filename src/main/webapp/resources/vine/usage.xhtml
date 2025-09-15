@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+	<!DOCTYPE html>
+	<html xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="jakarta.faces.facelets"
+		xmlns:h="jakarta.faces.html"
+		xmlns:f="jakarta.faces.core"
+		xmlns:p="http://primefaces.org/ui"
+		xmlns:vine="jakarta.faces.composite/vine"
+		xmlns:cc="jakarta.faces.composite"
+	>
+		<cc:interface>
+			<cc:attribute name="message" required="true" />
+			<cc:attribute name="escape" required="false" default="false"/>
+		</cc:interface>
+		<cc:implementation>
+			<h:panelGroup id="usage">
+				<i class="fas fa-question-circle ui-button-help gv-usage-icon" />
+				<p:tooltip for="usage" autoHide="false">
+					<h:outputText escape="#{cc.attrs.escape}" value="#{cc.attrs.message}" />
+				</p:tooltip>
+			</h:panelGroup>
+		</cc:implementation>
+</html>

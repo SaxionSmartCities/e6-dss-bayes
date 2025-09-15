@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+  xmlns:ui="jakarta.faces.facelets"
+  xmlns:h="jakarta.faces.html" 
+  xmlns:f="jakarta.faces.core"
+  xmlns:p="http://primefaces.org/ui"
+  xmlns:vine="jakarta.faces.composite/vine"
+  xmlns:cc="jakarta.faces.composite">
+<cc:interface>
+    <cc:attribute name="dialogHeader" default="#{msg.image_selector}" />
+    <cc:attribute name="value" default="#{msg.select}" />
+    <cc:attribute name="disabled" default="false" />
+    <cc:attribute name="purpose" required="true" />
+    <cc:attribute name="acceptedTypes" default="images" />
+    <cc:attribute name="update" default="@form" />
+    <cc:attribute name="domain" shortDescription="Domain of the images. ADMIN only."/>
+</cc:interface>
+<cc:implementation>
+	<p:commandButton id="selectLink" value="#{cc.attrs.value}" 
+	 	action="#{fileSelectorBacking.prepareSelection(cc.attrs.dialogHeader, cc.attrs.update, cc.attrs.purpose, cc.attrs.acceptedTypes, cc.attrs.domain)}"
+		process="@this" update="@this :fileSelectionDialogForm" disabled="#{cc.attrs.disabled}"
+        oncomplete="PF('fileSelectorDialog').show()" 
+    />
+	<p:commandButton id="clearLink" value="#{msg.clear}" action="#{fileSelectorBacking.clearSelection(cc.attrs.purpose)}"
+		process="@this" update="@this #{cc.attrs.update}" disabled="#{cc.attrs.disabled}"
+    />
+</cc:implementation>
+</html>
