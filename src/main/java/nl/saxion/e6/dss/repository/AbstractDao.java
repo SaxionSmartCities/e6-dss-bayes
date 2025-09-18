@@ -8,8 +8,12 @@ import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Root;
+import nl.saxion.e6.dss.filter.Cursor;
 import nl.saxion.e6.dss.filter.PagedResult;
+import nl.saxion.e6.dss.filter.SortDirection;
 import org.hibernate.jpa.AvailableHints;
+import org.hibernate.query.criteria.JpaCriteriaQuery;
+import org.hibernate.query.criteria.JpaPath;
 
 import java.util.*;
 import java.util.function.Function;
@@ -146,6 +150,30 @@ public abstract class AbstractDao<T, ID> {
             results = tq.getResultList();
         }
         return new PagedResult<>(results, maxResults, offset, totalCount);
+    }
+
+    /**
+     * Uses the Hibernate createCountQuery to perform the normal query plus a count query in one call.
+     *
+     * @param cq      Hibernate criteria query.
+     * @param path    Hibernate path of the identifier.
+     * @param sortDir The sorting direction of the identifier
+     * @param cursor  The cursor
+     * @return A PagedResult object with the total count as well as a result list.
+     */
+    public PagedResult<ID> queryIdList(JpaCriteriaQuery<ID> cq, JpaPath<ID> path, SortDirection sortDir, Cursor cursor) {
+        var cb = getEntityManager().getCriteriaBuilder();
+        Long totalCount = getEntityManager().createQuery(cq.createCountQuery()).getSingleResult();
+        var results = Collections.<ID>emptyList();
+        if (!cursor.isCountingQuery()) {
+            cq.select(path);
+            cq.orderBy((sortDir == SortDirection.ASC) ? cb.asc(path) : cb.desc(path));
+            var tq = getEntityManager().createQuery(cq);
+            tq.setFirstResult(cursor.getOffset());
+            tq.setMaxResults(cursor.getMaxResults());
+            results = tq.getResultList();
+        }
+        return new PagedResult<>(results, cursor, totalCount);
     }
 
     /**

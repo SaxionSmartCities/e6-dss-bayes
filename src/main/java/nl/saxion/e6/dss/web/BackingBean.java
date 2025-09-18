@@ -21,14 +21,14 @@ import java.util.List;
  */
 public class BackingBean {
     @Inject
-    private Logger logger;
+    protected Logger logger;
 
     public BackingBean() {
-        if (logger.isDebugEnabled()) {
-            FacesContext context = FacesContext.getCurrentInstance();
-            String viewId = context.getViewRoot().getViewId();
-            logger.debug(String.format("viewId = %s", viewId));
-        }
+//        if (logger.isDebugEnabled()) {
+//            FacesContext context = FacesContext.getCurrentInstance();
+//            String viewId = context.getViewRoot().getViewId();
+//            logger.debug("viewId = {}", viewId);
+//        }
     }
 
     public boolean isFormMessageBufferEmpty(String clientIdPrefix) {
@@ -60,7 +60,7 @@ public class BackingBean {
     }
 
     protected List<String> createdSortedList(Collection<String> cs) {
-        List<String> list = new ArrayList<String>(cs);
+        List<String> list = new ArrayList<>(cs);
         Collections.sort(list);
         return list;
     }

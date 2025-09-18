@@ -34,8 +34,13 @@ public class DebugLogger implements Serializable {
     @AroundInvoke
     public Object logMethodEntry(InvocationContext ic) throws Exception {
         if (logger.isDebugEnabled()) {
-            StringBuilder sb = new StringBuilder();
-            sb.append(ic.getTarget().getClass().getSimpleName());
+            var sb = new StringBuilder();
+            // Use superclass because the actual class is often a proxy
+            var clazz = ic.getTarget().getClass();
+            if (clazz.getSimpleName().contains("$Proxy$")) {
+                clazz = clazz.getSuperclass();
+            }
+            sb.append(clazz.getSimpleName());
             sb.append(".");
             sb.append(ic.getMethod().getName());
             sb.append("(");

@@ -8,28 +8,25 @@
 >
     <ui:define name="title">Error</ui:define>
     <ui:define name="content">
-        <h2 id="contentTitle"><ui:insert name="contentTitle">#{page.current.title}</ui:insert></h2>
+        <h2 id="contentTitle"><ui:insert name="contentTitle">#{pageContext.page.current.title}</ui:insert></h2>
         <ui:insert name="errorContent">
             <h3>
                 <h:outputLink
-                        value="#{requestScope['javax.servlet.error.request_uri']}">#{msg.reload_page}</h:outputLink>
+                        value="#{requestScope['jakarta.servlet.error.request_uri']}">#{msg.reload_page}</h:outputLink>
             </h3>
             <ul>
                 <li>Date/time: #{of:formatDate(now, 'yyyy-MM-dd HH:mm:ss')}</li>
                 <li>User agent: #{header['user-agent']}</li>
                 <li>User IP: #{empty header['x-forwarded-for'] ? request.remoteAddr : fn:split(header['x-forwarded-for'], ',')[0]}</li>
                 <li>Request URI: <a
-                        href="#{requestScope['javax.servlet.error.request_uri']}">#{requestScope['javax.servlet.error.request_uri']}</a>
-                </li>
-                <li>Request URI: <a
-                        href="#{requestScope['javax.servlet.error.request_uri']}">#{requestScope['javax.servlet.error.request_uri']}</a>
+                        href="#{requestScope['jakarta.servlet.error.request_uri']}">#{requestScope['jakarta.servlet.error.request_uri']}</a>
                 </li>
                 <li>Ajax request: #{facesContext.partialViewContext.ajaxRequest ? 'Yes' : 'No'}</li>
-                <li>Status code: #{requestScope['javax.servlet.error.status_code']}</li>
-                <li>Exception type: <code>#{requestScope['javax.servlet.error.exception_type']}</code></li>
-                <li>Exception message: <code>#{requestScope['javax.servlet.error.message']}</code></li>
+                <li>Status code: #{requestScope['jakarta.servlet.error.status_code']}</li>
+                <li>Exception type: <code>#{requestScope['jakarta.servlet.error.exception_type']}</code></li>
+                <li>Exception message: <code>#{requestScope['jakarta.servlet.error.message']}</code></li>
                 <li>Stack trace:
-                    <pre><code>#{of:printStackTrace(requestScope['javax.servlet.error.exception'])}</code></pre>
+                    <pre><code>#{of:printStackTrace(requestScope['jakarta.servlet.error.exception'])}</code></pre>
                 </li>
             </ul>
         </ui:insert>

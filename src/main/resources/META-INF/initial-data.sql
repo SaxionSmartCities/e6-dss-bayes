@@ -32,9 +32,21 @@ COPY public.unu_keys
     FROM 'E:\\Projects\\Saxion\\E6\\e6-dss-app\\data\\unu-keys.csv'
     WITH (HEADER True, FORMAT csv, DELIMITER ';');
 
-INSERT INTO device_category (id, description, category_eu6, category_eu10, standard)
-SELECT id, description, category_eu6, category_eu10, standard = 'Y'
+-- Copy the UNU table into our format. Note the splitting of the original description
+-- into a display name and an explanation
+INSERT INTO device_category (id, display_name, explanation, category_eu6, category_eu10, standard)
+SELECT id,
+       trim(split_part(description, '(', 1)),
+       '(' || trim(split_part(description, '(', 2)),
+       trim(category_eu6),
+       trim(category_eu10),
+       standard = 'Y'
 FROM unu_keys;
+
+-- Fix the case where the original UNU table did not contain an example.
+UPDATE device_category
+SET explanation = ''
+WHERE explanation = '(';
 
 INSERT INTO device_category_model (id, start_time, weibull_shape, weibull_scale, device_category)
 SELECT id,
@@ -44,8 +56,30 @@ SELECT id,
        id
 FROM unu_keys;
 
-DROP TABLE IF EXISTS public.unu_keys;
+--DROP TABLE IF EXISTS public.unu_keys;
 
 COPY public.ords_product_category (id, name, description, device_category)
     FROM 'E:\\Projects\\Saxion\\E6\\e6-dss-app\\data\\ords_product_category_unu_key_map.csv'
     WITH (HEADER True, FORMAT csv, DELIMITER ';');
+
+DROP TABLE IF EXISTS public.brand_raw;
+CREATE TABLE IF NOT EXISTS public.brand_raw
+(
+    brand          character varying(32) COLLATE pg_catalog."default" NOT NULL,
+    brand_category character varying(1) COLLATE pg_catalog."default"  NOT NULL,
+    CONSTRAINT raw_brand_pkey PRIMARY KEY (brand),
+    CONSTRAINT brand_unique UNIQUE (brand),
+    CONSTRAINT brad_category_check CHECK (brand_category IN ('A', 'B', 'C'))
+);
+
+COPY public.brand_raw (brand, brand_category)
+    FROM 'E:\\Projects\\Saxion\\E6\\e6-dss-app\\data\\ord_brands.csv'
+    WITH (HEADER True, FORMAT csv, DELIMITER ';');
+
+CREATE UNIQUE INDEX brand_name_unique_idx on brand (lower(id));
+
+INSERT INTO brand (id, display_name, brand_category)
+SELECT replace(lower(brand), ' ', ''), trim(brand), trim(brand_category)
+FROM brand_raw;
+
+DROP TABLE IF EXISTS public.brand_raw;

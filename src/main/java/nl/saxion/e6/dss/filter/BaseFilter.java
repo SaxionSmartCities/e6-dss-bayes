@@ -25,7 +25,7 @@ public class BaseFilter {
     public String toString() {
         StringBuilder builder = new StringBuilder();
         if (sortDir != null) {
-            builder.append("sortDir=");
+            builder.append("sort=");
             builder.append(sortDir);
         }
         return builder.toString();

@@ -8,57 +8,123 @@
     >
     <ui:define name="title">DSS Home</ui:define>
     <ui:define name="metadata">
+        <style>
+            .custom-radio {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, 300px);
+                grid-gap: 1rem;
+                justify-content: space-between;
+            }
+
+            .p-field-radiobutton {
+                display: inline-flex;
+            }
+
+            .ui-outputlabel-label {
+                font-weight: bold;
+            }
+        </style>
     </ui:define>
     <ui:define name="content">
         <h1>Device Registration</h1>
         <h:form id="device-registration-form">
             <div class="ui-fluid">
-                <div class="field">
-                    <p:outputLabel for="category" value="Device Category"/>
-                    <p:selectOneMenu id="category" required="true">
-                        <f:selectItem itemLabel="Select One" itemValue="#{null}" noSelectionOption="true"/>
-                        <f:selectItem itemLabel="Option 1" itemValue="Option 1"/>
-                        <f:selectItem itemLabel="Option 2" itemValue="Option 2"/>
-                        <f:selectItem itemLabel="Option 3" itemValue="Option 3"/>
-                    </p:selectOneMenu>
+                <div class="formgroup-inline">
+                    <div class="field">
+                        <p:selectOneRadio id="euCategory" value="#{deviceCategoryBacking.useEu10}"
+                                          layout="lineDirection">
+                            <f:selectItem itemLabel="Eu-6" itemValue="false"/>
+                            <f:selectItem itemLabel="Eu-10" itemValue="true"/>
+                            <p:ajax update="@form" process="@this"/>
+                        </p:selectOneRadio>
+                    </div>
+                    <div class="field">
+                        <p:selectBooleanCheckbox id="standard" value="#{deviceCategoryBacking.standardOnly}"
+                                                 itemLabel="Standard Only">
+                            <p:ajax update="@form" process="@this"/>
+                        </p:selectBooleanCheckbox>
+                    </div>
                 </div>
                 <div class="field">
-                    <p:outputLabel for="brand" value="Brand"/>
-                    <p:selectOneMenu id="brand" required="true" editable="true">
-                        <f:selectItem itemLabel="Select One" itemValue="#{null}"/>
-                        <f:selectItem itemLabel="Option 1" itemValue="Option 1"/>
-                        <f:selectItem itemLabel="Option 2" itemValue="Option 2"/>
-                        <f:selectItem itemLabel="Option 3" itemValue="Option 3"/>
-                    </p:selectOneMenu>
-                </div>
-                <div class="field">
-                    <p:outputLabel for="model" value="Model"/>
-                    <p:inputText id="model"/>
-                </div>
-                <div class="field">
-                    <h:outputText id="age-output" value="Estimated Age (years) "/>
-                    <h:inputHidden id="age"/>
-                    <p:slider id="age-slider" for="age" display="age-output" maxValue="25"
-                              displayTemplate="Estimated Age (years): {value}"/>
-                </div>
-                <div class="field">
-                    <p:outputLabel for="visual-condition" value="Visual Condition"/>
-                    <p:selectOneRadio id="visual-condition" value="Option1" layout="lineDirection">
-                        <f:selectItem itemLabel="Option1" itemValue="Option1"/>
-                        <f:selectItem itemLabel="Option2" itemValue="Option2"/>
-                        <f:selectItem itemLabel="Option3" itemValue="Option3"/>
-                        <f:selectItem itemLabel="Option4" itemValue="Option4"/>
+                    <p:outputLabel for="categoryEu" value="EU Main Category"/>
+                    <p:selectOneRadio id="categoryEu" required="true"
+                                      value="#{deviceCategoryBacking.selectedEuCategoryName}"
+                                      styleClass="custom-radio">
+                        <f:selectItems value="#{deviceCategoryBacking.euCategories}"/>
+                        <f:facet name="custom">
+                            <ui:repeat value="#{deviceCategoryBacking.euCategories}" var="eucc" varStatus="vs">
+                                <div class="p-field-radiobutton" role="radio">
+                                    <p:radioButton id="eucc" for="@form:categoryEu" itemIndex="#{vs.index}"/>
+                                    <p:outputLabel for="eucc">#{eucc}</p:outputLabel>
+                                </div>
+                            </ui:repeat>
+                        </f:facet>
+                        <p:ajax update="@form" process="@this"/>
                     </p:selectOneRadio>
                 </div>
-                <div class="field">
-                    <p:outputLabel for="usage-intensity" value="Usage Intensity"/>
-                    <p:selectOneRadio id="usage-intensity" value="Option1" layout="lineDirection">
-                        <f:selectItem itemLabel="Option1" itemValue="Option1"/>
-                        <f:selectItem itemLabel="Option2" itemValue="Option2"/>
-                        <f:selectItem itemLabel="Option3" itemValue="Option3"/>
-                        <f:selectItem itemLabel="Option4" itemValue="Option4"/>
-                    </p:selectOneRadio>
-                </div>
+                <ui:fragment rendered="#{not empty deviceCategoryBacking.selectedEuCategoryName}">
+                    <div class="field">
+                        <p:outputLabel for="category" value="Device Category"/>
+                        <p:selectOneRadio id="category" value="#{deviceCategoryBacking.selectedCategory}"
+                                          converter="deviceCategoryConverter" styleClass="custom-radio">
+                            <f:selectItems value="#{deviceCategoryBacking.categories}" var="dc"
+                                           itemLabel="#{dc.displayName}" itemValue="#{dc}"/>
+                            <f:facet name="custom">
+                                <ui:repeat value="#{deviceCategoryBacking.categories}" var="dcc" varStatus="vs">
+                                    <div class="p-field-radiobutton" role="radio">
+                                        <p:radioButton id="dcc" for="@form:category" itemIndex="#{vs.index}"/>
+                                        <p:outputLabel for="dcc">
+                                            <div class="flex flex-column">
+                                                <span>#{dcc.displayName}</span>
+                                                <span style="font-size: smaller">#{dcc.explanation}</span>
+                                            </div>
+                                        </p:outputLabel>
+                                    </div>
+                                </ui:repeat>
+                            </f:facet>
+                            <p:ajax update="@form" process="@this"/>
+                        </p:selectOneRadio>
+                    </div>
+                </ui:fragment>
+                <ui:fragment rendered="#{not empty deviceCategoryBacking.selectedCategory}">
+                    <div class="field">
+                        <p:outputLabel for="brand" value="Brand"/>
+                        <p:selectOneMenu id="brand" required="true" editable="true">
+                            <f:selectItem itemLabel="Select One" itemValue="#{null}"/>
+                            <f:selectItem itemLabel="Option 1" itemValue="Option 1"/>
+                            <f:selectItem itemLabel="Option 2" itemValue="Option 2"/>
+                            <f:selectItem itemLabel="Option 3" itemValue="Option 3"/>
+                        </p:selectOneMenu>
+                    </div>
+                    <div class="field">
+                        <p:outputLabel for="model" value="Model"/>
+                        <p:inputText id="model"/>
+                    </div>
+                    <div class="field">
+                        <h:outputText id="age-output" value="Estimated Age (years) "/>
+                        <h:inputHidden id="age"/>
+                        <p:slider id="age-slider" for="age" display="age-output" maxValue="25"
+                                  displayTemplate="Estimated Age (years): {value}"/>
+                    </div>
+                    <div class="field">
+                        <p:outputLabel for="visual-condition" value="Visual Condition"/>
+                        <p:selectOneRadio id="visual-condition" value="Option1" layout="lineDirection">
+                            <f:selectItem itemLabel="Option1" itemValue="Option1"/>
+                            <f:selectItem itemLabel="Option2" itemValue="Option2"/>
+                            <f:selectItem itemLabel="Option3" itemValue="Option3"/>
+                            <f:selectItem itemLabel="Option4" itemValue="Option4"/>
+                        </p:selectOneRadio>
+                    </div>
+                    <div class="field">
+                        <p:outputLabel for="usage-intensity" value="Usage Intensity"/>
+                        <p:selectOneRadio id="usage-intensity" value="Option1" layout="lineDirection">
+                            <f:selectItem itemLabel="Option1" itemValue="Option1"/>
+                            <f:selectItem itemLabel="Option2" itemValue="Option2"/>
+                            <f:selectItem itemLabel="Option3" itemValue="Option3"/>
+                            <f:selectItem itemLabel="Option4" itemValue="Option4"/>
+                        </p:selectOneRadio>
+                    </div>
+                </ui:fragment>
             </div>
         </h:form>
         <!--        <h2>Vertical Layout</h2>-->

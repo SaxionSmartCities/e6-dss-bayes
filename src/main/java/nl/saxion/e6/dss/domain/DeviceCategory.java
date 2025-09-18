@@ -33,12 +33,20 @@ public class DeviceCategory extends AbstractIdentifiable<Long> implements Serial
     private Long id;
 
     /**
-     * The description of the category.
+     * The display name of the category.
+     */
+    @NotNull
+    @Size(max = 64)
+    @Column(name = "display_name")
+    private String displayName;
+
+    /**
+     * The description of the category, using examples etc.
      */
     @NotNull
     @Size(max = 256)
-    @Column(name = "description")
-    private String description;
+    @Column(name = "explanation")
+    private String explanation;
 
     /**
      * The EEE category under EU-6.
@@ -57,7 +65,7 @@ public class DeviceCategory extends AbstractIdentifiable<Long> implements Serial
     private String categoryEu10;
 
     /**
-     * Is this a standard category or a professinal equipment category?
+     * Is this a standard category or a professional equipment category?
      */
     @NotNull
     @Column(name = "standard")
@@ -73,12 +81,28 @@ public class DeviceCategory extends AbstractIdentifiable<Long> implements Serial
         this.id = id;
     }
 
-    public String getDescription() {
-        return description;
+    public String getDisplayName() {
+        return displayName;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
+    public void setDisplayName(String displayName) {
+        this.displayName = displayName;
+    }
+
+    public boolean isStandard() {
+        return standard;
+    }
+
+    public void setStandard(boolean standard) {
+        this.standard = standard;
+    }
+
+    public String getExplanation() {
+        return explanation;
+    }
+
+    public void setExplanation(String description) {
+        this.explanation = description;
     }
 
     public String getCategoryEu6() {
