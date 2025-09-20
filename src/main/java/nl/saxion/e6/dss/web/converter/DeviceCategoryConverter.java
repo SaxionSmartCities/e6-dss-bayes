@@ -35,7 +35,7 @@ public class DeviceCategoryConverter implements Converter<DeviceCategory> {
             }
         }
         if (logger.isTraceEnabled()) {
-            logger.trace(String.format("AsObject Account %s --> %s", value, dc));
+            logger.trace("AsObject DeviceCategory {} --> {}", value, dc);
         }
         return dc;
     }

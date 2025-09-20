@@ -1,0 +1,51 @@
+package nl.saxion.e6.dss.web.converter;
+
+import jakarta.faces.component.UIComponent;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.convert.Converter;
+import jakarta.faces.convert.FacesConverter;
+import jakarta.inject.Inject;
+import nl.saxion.e6.dss.domain.Brand;
+import nl.saxion.e6.dss.service.DeviceService;
+import org.slf4j.Logger;
+
+
+/**
+ * Converter class for a theme. It uses an EJB for the actual conversion, with help of OmniFaces.
+ * IMPORTANT: Model object must implement equals()!!!!
+ *
+ * @author Jaap Reitsma
+ *
+ */
+@FacesConverter(value = "brandConverter")
+public class BrandConverter implements Converter<Brand> {
+    @Inject
+    private Logger logger;
+
+    @Inject
+    private DeviceService deviceService;
+
+    @Override
+    public Brand getAsObject(FacesContext context, UIComponent component, String value) {
+        Brand b = null;
+        if (value != null && !value.isEmpty()) {
+            b = deviceService.findBrand(value);
+        }
+        if (logger.isDebugEnabled()) {
+            logger.debug("AsObject Brand {} --> {}", value, b);
+        }
+        return b;
+    }
+
+    @Override
+    public String getAsString(FacesContext context, UIComponent component, Brand modelValue) {
+        String value = null;
+        if (modelValue != null) {
+            value = modelValue.getId();
+            if (logger.isDebugEnabled()) {
+                logger.debug("AsString Brand {} --> {}}", modelValue.getId(), value);
+            }
+        }
+        return value;
+    }
+}

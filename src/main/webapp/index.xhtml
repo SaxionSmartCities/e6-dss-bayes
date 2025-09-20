@@ -4,6 +4,7 @@
         xmlns:h="jakarta.faces.html"
         xmlns:p="http://primefaces.org/ui"
         xmlns:ui="jakarta.faces.facelets"
+        xmlns:o="http://omnifaces.org/ui"
         template="/WEB-INF/templates/basicpage.xhtml">
     >
     <ui:define name="title">DSS Home</ui:define>
@@ -26,6 +27,51 @@
         </style>
     </ui:define>
     <ui:define name="content">
+        <p:dialog id="brandPopupDialog" widgetVar="brandPopup" modal="false"
+                  header="Add Brand Dialog">
+            <o:form id="brandPopupForm" includeViewParams="true" includeRequestParams="true">
+                <div class="ui-fluid">
+                    <div class="field">
+                        <p:outputLabel for="brandName" value="Brand"/>
+                        <p:inputText id="brandName" value="#{brandBacking.brandName}" required="true"/>
+                    </div>
+                    <div class="field">
+                        <p:outputLabel for="category" value="Brand Reputation"/>
+                        <p:selectOneRadio id="category" required="true"
+                                          value="#{brandBacking.brandCategory}"
+                                          styleClass="custom-radio" converter="brandCategoryConverter">
+                            <f:selectItems value="#{brandBacking.brandCategories}"/>
+                            <f:facet name="custom">
+                                <ui:repeat value="#{brandBacking.brandCategories}" var="bc" varStatus="vs">
+                                    <div class="p-field-radiobutton" role="radio">
+                                        <p:radioButton id="bcc" for="@form:category" itemIndex="#{vs.index}"/>
+                                        <p:outputLabel for="bcc">#{bc.displayName}</p:outputLabel>
+                                    </div>
+                                </ui:repeat>
+                            </f:facet>
+                            <!--                            <p:ajax update="@form" process="@this"/>-->
+                        </p:selectOneRadio>
+                    </div>
+                    <div class="formgroup-inline">
+                        <div class="field">
+                            <p:commandButton id="save-brand" value="Save" icon="pi pi-save"
+                                             action="#{brandBacking.saveBrand}"
+                                             oncomplete="if (args &amp;&amp; !args.validationFailed) { PF('brandPopup').hide(); }"
+                                             update="@form"/>
+                        </div>
+                        <div class="field">
+                            <p:commandButton id="cancel-brand" value="Cancel" icon="pi pi-times" immediate="true"
+                                             onclick="PF('brandPopup').hide()"/>
+                        </div>
+                    </div>
+                </div>
+                <h:panelGrid columns="1">
+                    <h:panelGroup layout="block">
+                    </h:panelGroup>
+                </h:panelGrid>
+            </o:form>
+        </p:dialog>
+
         <h1>Device Registration</h1>
         <h:form id="device-registration-form">
             <div class="ui-fluid">
@@ -88,17 +134,29 @@
                 </ui:fragment>
                 <ui:fragment rendered="#{not empty deviceCategoryBacking.selectedCategory}">
                     <div class="field">
-                        <p:outputLabel for="brand" value="Brand"/>
-                        <p:selectOneMenu id="brand" required="true" editable="true">
-                            <f:selectItem itemLabel="Select One" itemValue="#{null}"/>
-                            <f:selectItem itemLabel="Option 1" itemValue="Option 1"/>
-                            <f:selectItem itemLabel="Option 2" itemValue="Option 2"/>
-                            <f:selectItem itemLabel="Option 3" itemValue="Option 3"/>
-                        </p:selectOneMenu>
+                        <p:outputLabel value="Brand" for="@next"/>
+                        <p:autoComplete id="brand" widgetVar="brand" minQueryLength="1"
+                                        value="#{deviceCategoryBacking.selectedBrand}"
+                                        completeMethod="#{deviceCategoryBacking.completeBrandList}"
+                                        var="b" itemLabel="#{b.displayName}" itemValue="#{b}"
+                                        converter="brandConverter"
+                                        queryDelay="300"
+                                        scrollHeight="350"
+                                        placeholder="Enter first characters of brand name">
+                            <p:ajax event="itemSelect" listener="#{deviceCategoryBacking.handleSelectBrand}"
+                                    update="@form"/>
+                            <f:facet name="footer">
+                                <p:commandButton icon="fas fa-cog" value="Add Brand..."
+                                                 process="@this" update=":brandPopupDialog"
+                                                 onclick="PF('brand').close()"
+                                                 oncomplete="PF('brandPopup').show()"
+                                />
+                            </f:facet>
+                        </p:autoComplete>
                     </div>
                     <div class="field">
                         <p:outputLabel for="model" value="Model"/>
-                        <p:inputText id="model"/>
+                        <p:inputText id="model" placeholder="Enter model type if known"/>
                     </div>
                     <div class="field">
                         <h:outputText id="age-output" value="Estimated Age (years) "/>

@@ -1,14 +1,18 @@
 package nl.saxion.e6.dss.web;
 
 import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import nl.saxion.e6.dss.domain.Brand;
 import nl.saxion.e6.dss.domain.DeviceCategory;
 import nl.saxion.e6.dss.filter.Cursor;
 import nl.saxion.e6.dss.filter.DeviceCategoryFilter;
 import nl.saxion.e6.dss.filter.SortDirection;
 import nl.saxion.e6.dss.service.DeviceService;
+import nl.saxion.e6.dss.utils.Logging;
+import org.primefaces.event.SelectEvent;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -24,7 +28,7 @@ import java.util.List;
  */
 @Named
 @ViewScoped
-//@Logging
+@Logging
 public class DeviceCategoryBacking extends BackingBean implements Serializable {
     @Serial
     private static final long serialVersionUID = 3519700713373872298L;
@@ -40,6 +44,8 @@ public class DeviceCategoryBacking extends BackingBean implements Serializable {
     private String selectedEuCategoryName;
     private final List<DeviceCategory> categories = new ArrayList<>();
     private DeviceCategory selectedCategory;
+    private Brand selectedBrand;
+    private List<Brand> brandList = new ArrayList<>();
 
     public DeviceCategoryBacking() {
     }
@@ -114,5 +120,25 @@ public class DeviceCategoryBacking extends BackingBean implements Serializable {
         this.selectedCategory = null;
         this.euCategories.clear();
         this.categories.clear();
+    }
+
+    public Brand getSelectedBrand() {
+        return selectedBrand;
+    }
+
+    public void setSelectedBrand(Brand selectedBrand) {
+        this.selectedBrand = selectedBrand;
+    }
+
+    public List<Brand> completeBrandList(String query) {
+        this.brandList = deviceService.searchBrand(query);
+        return this.brandList;
+    }
+
+    public void handleSelectBrand(SelectEvent<Brand> event) {
+        Brand b = event.getObject();
+        FacesMessage msg = new FacesMessage("Selected", "Item:" + b.getId());
+        logger.debug("handleSelectBrand() called with {}", b.getId());
+        this.selectedBrand = b;
     }
 }

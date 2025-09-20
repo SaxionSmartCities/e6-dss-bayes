@@ -15,11 +15,26 @@ import java.io.Serializable;
 @NamedEntityGraph(
         name = Brand.DEFAULT_GRAPH
 )
+@NamedEntityGraph(
+        name = Brand.BRAND_AND_CATEGORY,
+        attributeNodes = {
+                @NamedAttributeNode(value = "brandCategory", subgraph = "subgraph.category"),
+                @NamedAttributeNode(value = "displayName"),
+                @NamedAttributeNode(value = "id")
+        }, subgraphs = {
+        @NamedSubgraph(
+                name = "subgraph.category",
+                attributeNodes = {
+                        @NamedAttributeNode(value = "name"),
+                        @NamedAttributeNode(value = "displayName")
+                })
+})
 @Table(name = "brand")
 @Vetoed
 @Cacheable(true)
 public class Brand extends AbstractIdentifiable<String> implements Serializable {
     public static final String DEFAULT_GRAPH = "brand-default-graph";
+    public static final String BRAND_AND_CATEGORY = "brand-and-category-graph";
     @Serial
     private static final long serialVersionUID = -9058584216078884171L;
 
@@ -63,5 +78,14 @@ public class Brand extends AbstractIdentifiable<String> implements Serializable 
 
     public void setBrandCategory(BrandCategory brandCategory) {
         this.brandCategory = brandCategory;
+    }
+
+    @Override
+    public String toString() {
+        return "Brand{" +
+                "id='" + id + '\'' +
+                ", displayName='" + displayName + '\'' +
+                ", brandCategory=" + brandCategory +
+                '}';
     }
 }
