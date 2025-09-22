@@ -120,5 +120,13 @@ public class DeviceCategory extends AbstractIdentifiable<Long> implements Serial
     public void setCategoryEu10(String categoryEu10) {
         this.categoryEu10 = categoryEu10;
     }
+
+    @Override
+    public String toString() {
+        return "DeviceCategory{" +
+                "UNU-key='" + String.format("%04d", id) +
+                "'}";
+    }
 }
+
 

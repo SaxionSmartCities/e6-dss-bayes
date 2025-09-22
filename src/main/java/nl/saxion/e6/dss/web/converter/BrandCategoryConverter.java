@@ -31,8 +31,8 @@ public class BrandCategoryConverter implements Converter<BrandCategory> {
         if (value != null && !value.isEmpty()) {
             b = deviceService.findBrandCategory(value);
         }
-        if (logger.isDebugEnabled()) {
-            logger.debug("AsObject BrandCategory {} --> {}", value, b);
+        if (logger.isTraceEnabled()) {
+            logger.trace("AsObject BrandCategory {} --> {}", value, b);
         }
         return b;
     }
@@ -42,8 +42,8 @@ public class BrandCategoryConverter implements Converter<BrandCategory> {
         String value = null;
         if (modelValue != null) {
             value = modelValue.getId();
-            if (logger.isDebugEnabled()) {
-                logger.debug("AsString BrandCategory {} --> {}}", modelValue.getId(), value);
+            if (logger.isTraceEnabled()) {
+                logger.trace("AsString BrandCategory {} --> {}}", modelValue.getId(), value);
             }
         }
         return value;

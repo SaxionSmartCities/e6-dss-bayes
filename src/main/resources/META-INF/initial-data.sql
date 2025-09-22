@@ -48,14 +48,14 @@ UPDATE device_category
 SET explanation = ''
 WHERE explanation = '(';
 
+-- Instead of messing with the locale we just replace the ',' with a '.'.
 INSERT INTO device_category_model (id, start_time, weibull_shape, weibull_scale, device_category)
 SELECT id,
        current_timestamp,
-       to_number(shape, '9DS'),
-       to_number(scale, '99DS'),
+       to_number(replace(shape, ',', '.'), '999.99'),
+       to_number(replace(scale, ',', '.'), '999.99'),
        id
 FROM unu_keys;
-
 --DROP TABLE IF EXISTS public.unu_keys;
 
 COPY public.ords_product_category (id, name, description, device_category)

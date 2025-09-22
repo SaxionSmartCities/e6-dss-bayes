@@ -57,4 +57,10 @@ public class BrandCategory extends AbstractIdentifiable<String> implements Seria
         this.displayName = displayName;
     }
 
+    @Override
+    public String toString() {
+        return "BrandCategory{" +
+                "name='" + name + '\'' +
+                '}';
+    }
 }

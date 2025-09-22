@@ -33,7 +33,7 @@
     <!-- Standard JSF settings. (Omnifaces) -->
     <context-param>
         <param-name>jakarta.faces.FACELETS_BUFFER_SIZE</param-name>
-        <param-value>65535</param-value> <!-- 64KB. -->
+        <param-value>512000</param-value> <!-- 64KB. -->
     </context-param>
     <!-- See http://balusc.omnifaces.org/2015/10/the-empty-string-madness.html -->
     <context-param>

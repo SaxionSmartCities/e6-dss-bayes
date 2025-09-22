@@ -31,8 +31,8 @@ public class BrandConverter implements Converter<Brand> {
         if (value != null && !value.isEmpty()) {
             b = deviceService.findBrand(value);
         }
-        if (logger.isDebugEnabled()) {
-            logger.debug("AsObject Brand {} --> {}", value, b);
+        if (logger.isTraceEnabled()) {
+            logger.trace("AsObject Brand {} --> {}", value, b);
         }
         return b;
     }
@@ -42,8 +42,8 @@ public class BrandConverter implements Converter<Brand> {
         String value = null;
         if (modelValue != null) {
             value = modelValue.getId();
-            if (logger.isDebugEnabled()) {
-                logger.debug("AsString Brand {} --> {}}", modelValue.getId(), value);
+            if (logger.isTraceEnabled()) {
+                logger.trace("AsString Brand {} --> {}}", modelValue.getId(), value);
             }
         }
         return value;

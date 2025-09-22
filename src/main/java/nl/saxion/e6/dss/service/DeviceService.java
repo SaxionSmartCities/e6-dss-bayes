@@ -7,15 +7,11 @@ import jakarta.inject.Inject;
 import jakarta.persistence.NoResultException;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
-import nl.saxion.e6.dss.domain.Brand;
-import nl.saxion.e6.dss.domain.BrandCategory;
-import nl.saxion.e6.dss.domain.DeviceCategory;
+import nl.saxion.e6.dss.domain.*;
 import nl.saxion.e6.dss.filter.Cursor;
 import nl.saxion.e6.dss.filter.DeviceCategoryFilter;
 import nl.saxion.e6.dss.filter.PagedResult;
-import nl.saxion.e6.dss.repository.BrandCategoryDao;
-import nl.saxion.e6.dss.repository.BrandDao;
-import nl.saxion.e6.dss.repository.DeviceCategoryDao;
+import nl.saxion.e6.dss.repository.*;
 import nl.saxion.e6.dss.utils.Logging;
 import org.slf4j.Logger;
 
@@ -47,7 +43,13 @@ public class DeviceService {
     private DeviceCategoryDao deviceCategoryDao;
 
     @Inject
+    private DeviceCategoryModelDao deviceCategoryModelDao;
+
+    @Inject
     private BrandCategoryDao brandCategoryDao;
+
+    @Inject
+    private BrandCategoryModelDao brandCategoryModelDao;
 
     @Inject
     private BrandDao brandDao;
@@ -97,5 +99,13 @@ public class DeviceService {
 
     public BrandCategory findBrandCategory(String name) {
         return brandCategoryDao.find(name).orElseThrow(() -> new NoResultException("Brand Category: " + name));
+    }
+
+    public BrandCategoryModel findLatestByBrandCategory(BrandCategory category) {
+        return brandCategoryModelDao.findLatestByBrandCategory(category);
+    }
+
+    public DeviceCategoryModel findLatestByDeviceCategory(DeviceCategory category) {
+        return deviceCategoryModelDao.findLatestByDeviceCategory(category);
     }
 }

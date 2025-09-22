@@ -17,12 +17,34 @@
                 justify-content: space-between;
             }
 
+            .custom-radio.small {
+                grid-template-columns: repeat(auto-fill, 150px);
+            }
+
             .p-field-radiobutton {
                 display: inline-flex;
             }
 
             .ui-outputlabel-label {
                 font-weight: bold;
+            }
+
+            .formgroup-inline .field.slider > label {
+                margin-bottom: 0.5rem;
+            }
+
+            .ui-slider.ui-slider-horizontal.age-slider {
+                height: 1rem;
+            }
+
+            .ui-slider.ui-slider-horizontal.age-slider .ui-slider-handle {
+                top: -0.5rem;
+                margin-left: -0.5rem;
+            }
+
+            .ui-slider.age-slider .ui-slider-handle {
+                width: 2rem;
+                height: 2rem;
             }
         </style>
     </ui:define>
@@ -158,11 +180,39 @@
                         <p:outputLabel for="model" value="Model"/>
                         <p:inputText id="model" placeholder="Enter model type if known"/>
                     </div>
+                    <!--                    <div class="formgroup-inline">-->
+                    <!--                        <div class="field slider">-->
+                    <!--                            <p:outputLabel for="age" value="Estimated Age (years)"/>-->
+                    <!--                            <p:slider id="age-slider" for="age" maxValue="25" styleClass="age-slider"/>-->
+                    <!--                        </div>-->
+                    <!--                        <div class="field">-->
+                    <!--                            <p:inputText id="age" size="2"/>-->
+                    <!--                        </div>-->
+                    <!--                    </div>-->
                     <div class="field">
-                        <h:outputText id="age-output" value="Estimated Age (years) "/>
-                        <h:inputHidden id="age"/>
-                        <p:slider id="age-slider" for="age" display="age-output" maxValue="25"
-                                  displayTemplate="Estimated Age (years): {value}"/>
+                        <p:outputLabel for="ageCategory" value="Age Category (years)"/>
+                        <!--                        <p:selectOneRadio id="ageCategory" value="#{deviceCategoryBacking.selectedAgeCategory}"-->
+                        <!--                                          layout="responsive" columns="6">-->
+                        <!--                            <f:selectItem itemLabel="Unknown" itemValue="Unknown" noSelectionOption="true"/>-->
+                        <!--                            <f:selectItems value="#{deviceCategoryBacking.ageCategories}" var="ac" itemLabel="#{ac}"-->
+                        <!--                                           itemValue="#{ac}"/>-->
+                        <!--                        </p:selectOneRadio>-->
+                        <p:selectOneRadio id="ageCategory" value="#{deviceCategoryBacking.selectedAgeCategory}"
+                                          styleClass="custom-radio small">
+                            <f:selectItems value="#{deviceCategoryBacking.ageCategories}" var="ac" itemLabel="#{ac}"
+                                           itemValue="#{ac}"/>
+                            <f:facet name="custom">
+                                <ui:repeat value="#{deviceCategoryBacking.ageCategories}" var="acc" varStatus="vs">
+                                    <div class="p-field-radiobutton" role="radio">
+                                        <p:radioButton id="acc" for="@form:ageCategory" itemIndex="#{vs.index}"/>
+                                        <p:outputLabel for="acc">
+                                            #{acc}
+                                        </p:outputLabel>
+                                    </div>
+                                </ui:repeat>
+                            </f:facet>
+                            <p:ajax update="@form" process="@this"/>
+                        </p:selectOneRadio>
                     </div>
                     <div class="field">
                         <p:outputLabel for="visual-condition" value="Visual Condition"/>
