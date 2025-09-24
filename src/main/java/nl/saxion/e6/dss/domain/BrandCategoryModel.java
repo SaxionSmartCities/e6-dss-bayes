@@ -28,8 +28,8 @@ public class BrandCategoryModel extends ModelPeriod<Long> implements Serializabl
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "brand_category_model_sg")
     private Long id;
 
-    @JoinColumn(name = "brand_category", foreignKey = @ForeignKey(name = "bcm_brand_category_fk"))
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @Enumerated(EnumType.STRING)
+    @Column(name = "brand_category")
     private BrandCategory brandCategory;
 
     @NotNull

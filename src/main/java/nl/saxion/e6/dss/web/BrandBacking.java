@@ -1,6 +1,7 @@
 package nl.saxion.e6.dss.web;
 
 import jakarta.annotation.PostConstruct;
+import jakarta.faces.model.SelectItem;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
@@ -13,6 +14,7 @@ import nl.saxion.e6.dss.web.util.FacesUtils;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 
@@ -33,19 +35,18 @@ public class BrandBacking extends BackingBean implements Serializable {
 
     private String brandName;
     private BrandCategory brandCategory;
-    private List<BrandCategory> brandCategories = new ArrayList<>();
+    private final List<SelectItem> brandCategories = new ArrayList<>();
 
     public BrandBacking() {
+        Arrays.stream(BrandCategory.values()).forEach((bc) ->
+                brandCategories.add(new SelectItem(bc, FacesUtils.findLabel("msg", bc.name()))));
     }
 
     @PostConstruct
     public void init() {
     }
 
-    public List<BrandCategory> getBrandCategories() {
-        if (brandCategories.isEmpty()) {
-            brandCategories.addAll(deviceService.listBrandCategories());
-        }
+    public List<SelectItem> getBrandCategories() {
         return brandCategories;
     }
 

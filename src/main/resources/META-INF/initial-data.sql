@@ -1,10 +1,3 @@
-INSERT INTO public.brand_category(name, display_name)
-VALUES ('A', 'High quality');
-INSERT INTO public.brand_category(name, display_name)
-VALUES ('B', 'Standard quality');
-INSERT INTO public.brand_category(name, display_name)
-VALUES ('C', 'Budget quality');
-
 INSERT INTO public.brand_category_model(id, start_time, end_time, brand_category, weibull_scale_factor,
                                         weibull_shape_factor)
 VALUES (1, current_timestamp, null, 'A', 1.3, 1.25);

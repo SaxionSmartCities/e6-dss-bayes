@@ -1,8 +1,10 @@
 package nl.saxion.e6.dss.web.converter;
 
+import jakarta.faces.application.FacesMessage;
 import jakarta.faces.component.UIComponent;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.convert.Converter;
+import jakarta.faces.convert.ConverterException;
 import jakarta.faces.convert.FacesConverter;
 import jakarta.inject.Inject;
 import nl.saxion.e6.dss.domain.Brand;
@@ -29,7 +31,11 @@ public class BrandConverter implements Converter<Brand> {
     public Brand getAsObject(FacesContext context, UIComponent component, String value) {
         Brand b = null;
         if (value != null && !value.isEmpty()) {
-            b = deviceService.findBrand(value);
+            b = deviceService.findBrand(value).orElse(null);
+        }
+        if (b == null) {
+            throw new ConverterException(
+                    new FacesMessage("Invalid brand name"));
         }
         if (logger.isTraceEnabled()) {
             logger.trace("AsObject Brand {} --> {}", value, b);

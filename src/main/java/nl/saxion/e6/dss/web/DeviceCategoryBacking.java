@@ -1,23 +1,23 @@
 package nl.saxion.e6.dss.web;
 
 import jakarta.annotation.PostConstruct;
+import jakarta.faces.model.SelectItem;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
-import nl.saxion.e6.dss.domain.Brand;
-import nl.saxion.e6.dss.domain.BrandCategoryModel;
-import nl.saxion.e6.dss.domain.DeviceCategory;
-import nl.saxion.e6.dss.domain.DeviceCategoryModel;
+import nl.saxion.e6.dss.domain.*;
 import nl.saxion.e6.dss.filter.Cursor;
 import nl.saxion.e6.dss.filter.DeviceCategoryFilter;
 import nl.saxion.e6.dss.filter.SortDirection;
 import nl.saxion.e6.dss.service.DeviceService;
+import nl.saxion.e6.dss.utils.Logging;
 import nl.saxion.e6.dss.web.util.FacesUtils;
 import org.primefaces.event.SelectEvent;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 
@@ -29,7 +29,7 @@ import java.util.List;
  */
 @Named
 @ViewScoped
-//@Logging
+@Logging
 public class DeviceCategoryBacking extends BackingBean implements Serializable {
     @Serial
     private static final long serialVersionUID = 3519700713373872298L;
@@ -44,16 +44,34 @@ public class DeviceCategoryBacking extends BackingBean implements Serializable {
     private final List<String> euCategories = new ArrayList<>();
     private String selectedEuCategoryName;
     private final List<DeviceCategory> categories = new ArrayList<>();
-    private DeviceCategory selectedCategory;
+    private DeviceCategory selectedDeviceCategory;
     private Brand selectedBrand;
-    private List<Brand> brandList = new ArrayList<>();
     private DeviceCategoryModel deviceCategoryModel;
+    private final List<SelectItem> brandCategories = new ArrayList<>();
+    private BrandCategory selectedBrandCategory;
     private BrandCategoryModel brandCategoryModel;
-    private List<String> ageCategories = new ArrayList<>();
-    private int selectedAgeCategoryIndex = -1;
-    private String selectedAgeCategory = "Unknown";
+    private String brandType;
+    private final List<SelectItem> ageCategories = new ArrayList<>();
+    private AgeCategory selectedAgeCategory;
+    private final List<SelectItem> visualConditions = new ArrayList<>();
+    private VisualCondition selectedVisualCondition;
+    private final List<SelectItem> usageIntensities = new ArrayList<>();
+    private UsageIntensity selectedUsageIntensity;
 
     public DeviceCategoryBacking() {
+        String unknownLabel = FacesUtils.findLabel("msg", "UNKNOWN");
+
+        brandCategories.add(new SelectItem(null, unknownLabel));
+        Arrays.stream(BrandCategory.values()).forEach((bc) ->
+                brandCategories.add(new SelectItem(bc, FacesUtils.findLabel("msg", bc.name()))));
+
+        visualConditions.add(new SelectItem(null, unknownLabel));
+        Arrays.stream(VisualCondition.values()).forEach((vc) ->
+                visualConditions.add(new SelectItem(vc, FacesUtils.findLabel("msg", vc.name()))));
+
+        usageIntensities.add(new SelectItem(null, unknownLabel));
+        Arrays.stream(UsageIntensity.values()).forEach((ui) ->
+                usageIntensities.add(new SelectItem(ui, FacesUtils.findLabel("msg", ui.name()))));
     }
 
     @PostConstruct
@@ -80,7 +98,7 @@ public class DeviceCategoryBacking extends BackingBean implements Serializable {
             var cursor = new Cursor();
             categories.addAll(deviceService.getDeviceCategories(null, filter, cursor).getData());
             if (categories.size() == 1) {
-                selectedCategory = categories.get(0);
+                selectedDeviceCategory = categories.get(0);
             }
         }
         return categories;
@@ -92,22 +110,20 @@ public class DeviceCategoryBacking extends BackingBean implements Serializable {
 
     public void setSelectedEuCategoryName(String name) {
         selectedEuCategoryName = name;
-        selectedCategory = null;
+        selectedDeviceCategory = null;
         categories.clear();
     }
 
-    public DeviceCategory getSelectedCategory() {
-        return selectedCategory;
+    public DeviceCategory getSelectedDeviceCategory() {
+        return selectedDeviceCategory;
     }
 
-    double[] E6Serie = {1.0, 1.5, 2.2, 3.3, 4.7, 6.8, 10.0, 15.0, 22.0};
-    double[] E12Serie = {1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2, 10.0, 12.0, 15.0, 22.0};
-
-    public void setSelectedCategory(DeviceCategory category) {
-        selectedCategory = category;
+    public void setSelectedDeviceCategory(DeviceCategory category) {
+        selectedDeviceCategory = category;
         try {
             deviceCategoryModel = deviceService.findLatestByDeviceCategory(category);
-            ageCategories = createAgeCategories(deviceCategoryModel.getWeibullScale());
+            ageCategories.clear();
+            ageCategories.addAll(createAgeCategories(deviceCategoryModel.getWeibullScale()));
         } catch (Exception ex) {
             FacesUtils.addError("Error retrieving latest device category model", ex, logger);
         }
@@ -120,7 +136,7 @@ public class DeviceCategoryBacking extends BackingBean implements Serializable {
     public void setUseEu10(boolean useEu10) {
         this.useEu10 = useEu10;
         selectedEuCategoryName = null;
-        selectedCategory = null;
+        selectedDeviceCategory = null;
         euCategories.clear();
         categories.clear();
     }
@@ -132,7 +148,7 @@ public class DeviceCategoryBacking extends BackingBean implements Serializable {
     public void setStandardOnly(boolean standardOnly) {
         this.standardOnly = standardOnly;
         selectedEuCategoryName = null;
-        selectedCategory = null;
+        selectedDeviceCategory = null;
         euCategories.clear();
         categories.clear();
     }
@@ -143,15 +159,18 @@ public class DeviceCategoryBacking extends BackingBean implements Serializable {
 
     public void setSelectedBrand(Brand selectedBrand) {
         this.selectedBrand = selectedBrand;
+        if (this.selectedBrand != null) {
+            this.selectedBrandCategory = selectedBrand.getBrandCategory();
+        }
     }
 
     public List<Brand> completeBrandList(String query) {
-        this.brandList = deviceService.searchBrand(query);
-        return this.brandList;
+        return deviceService.searchBrand(query);
     }
 
     public void handleSelectBrand(SelectEvent<Brand> event) {
         this.selectedBrand = event.getObject();
+        logger.debug("handleSelectBrand - Selected brand is: {}", selectedBrand.getId());
     }
 
     public DeviceCategoryModel getDeviceCategoryModel() {
@@ -162,43 +181,86 @@ public class DeviceCategoryBacking extends BackingBean implements Serializable {
         return brandCategoryModel;
     }
 
-    private static final double[] ageSerie = {0.3, 0.7, 1.0, 1.5};
+    public String getBrandType() {
+        return brandType;
+    }
 
-    public List<String> createAgeCategories(double scale) {
-        ArrayList<String> sc = new ArrayList<>();
+    public void setBrandType(String brandType) {
+        this.brandType = brandType;
+    }
+
+    // This series is correlated to the AgeCategory enum values!
+    private static final double[] ageSeries = {0.3, 0.7, 1.0, 1.5};
+
+    public List<SelectItem> createAgeCategories(double scale) {
+        ArrayList<SelectItem> sc = new ArrayList<>();
         int prevMax = 0;
-        sc.add("Unknown");
-        for (double v : ageSerie) {
+        sc.add(new SelectItem(null, FacesUtils.findLabel("msg", "UNKNOWN")));
+        for (int ix = 0; ix < ageSeries.length; ix++) {
+            double v = ageSeries[ix];
             int mn = prevMax;
             int mx = Math.toIntExact(Math.round((float) v * scale));
-            sc.add(String.format("%d - %d", mn, mx));
+            AgeCategory ac = AgeCategory.values()[ix];
+            String label = String.format("%s (%d - %d)", FacesUtils.findLabel("msg", ac.name()), mn, mx);
+            sc.add(new SelectItem(ac.name(), label));
             prevMax = mx;
         }
-        sc.add(String.format("%d+", prevMax));
+        AgeCategory ac = AgeCategory.values()[ageSeries.length - 1];
+        String label = String.format("%s (%d+)", FacesUtils.findLabel("msg", ac.name()), prevMax);
+        sc.add(new SelectItem(ac, label));
 //        for (int ix = 0; ix < sc.size(); ix++) {
 //            System.out.printf("%d. %s\n", ix, sc.get(ix));
 //        }
+
         return sc;
     }
 
-    public List<String> getAgeCategories() {
+    public List<SelectItem> getVisualConditions() {
+        return visualConditions;
+    }
+
+    public void setSelectedVisualCondition(VisualCondition selectedVisualCondition) {
+        this.selectedVisualCondition = selectedVisualCondition;
+    }
+
+    public VisualCondition getSelectedVisualCondition() {
+        return selectedVisualCondition;
+    }
+
+    public List<SelectItem> getUsageIntensities() {
+        return usageIntensities;
+    }
+
+    public UsageIntensity getSelectedUsageIntensity() {
+        return selectedUsageIntensity;
+    }
+
+    public void setSelectedUsageIntensity(UsageIntensity selectedUsageIntensity) {
+        this.selectedUsageIntensity = selectedUsageIntensity;
+    }
+
+    public List<SelectItem> getAgeCategories() {
         return ageCategories;
     }
 
-    public String getSelectedAgeCategory() {
+    public AgeCategory getSelectedAgeCategory() {
         return selectedAgeCategory;
     }
 
-    public void setSelectedAgeCategory(String selectedAgeCategory) {
+    public void setSelectedAgeCategory(AgeCategory selectedAgeCategory) {
         this.selectedAgeCategory = selectedAgeCategory;
-        logger.debug("Selected age category is: {}", selectedAgeCategory);
     }
 
-    public int getSelectedAgeCategoryIndex() {
-        return selectedAgeCategoryIndex;
+    public List<SelectItem> getBrandCategories() {
+        return brandCategories;
     }
 
-    public void setSelectedAgeCategoryIndex(int selectedAgeCategoryIndex) {
-        this.selectedAgeCategoryIndex = selectedAgeCategoryIndex;
+    public BrandCategory getSelectedBrandCategory() {
+        return selectedBrandCategory;
     }
+
+    public void setSelectedBrandCategory(BrandCategory selectedBrandCategory) {
+        this.selectedBrandCategory = selectedBrandCategory;
+    }
+
 }

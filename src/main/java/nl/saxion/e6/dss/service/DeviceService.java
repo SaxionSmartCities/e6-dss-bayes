@@ -11,11 +11,15 @@ import nl.saxion.e6.dss.domain.*;
 import nl.saxion.e6.dss.filter.Cursor;
 import nl.saxion.e6.dss.filter.DeviceCategoryFilter;
 import nl.saxion.e6.dss.filter.PagedResult;
-import nl.saxion.e6.dss.repository.*;
+import nl.saxion.e6.dss.repository.BrandCategoryModelDao;
+import nl.saxion.e6.dss.repository.BrandDao;
+import nl.saxion.e6.dss.repository.DeviceCategoryDao;
+import nl.saxion.e6.dss.repository.DeviceCategoryModelDao;
 import nl.saxion.e6.dss.utils.Logging;
 import org.slf4j.Logger;
 
 import java.util.List;
+import java.util.Optional;
 
 
 /**
@@ -44,9 +48,6 @@ public class DeviceService {
 
     @Inject
     private DeviceCategoryModelDao deviceCategoryModelDao;
-
-    @Inject
-    private BrandCategoryDao brandCategoryDao;
 
     @Inject
     private BrandCategoryModelDao brandCategoryModelDao;
@@ -81,24 +82,16 @@ public class DeviceService {
         return new PagedResult<>(results, cursor, ids.getTotalCount());
     }
 
-    public Brand findBrand(String name) {
-        return brandDao.loadGraph(name, Brand.BRAND_AND_CATEGORY).orElseThrow(() -> new NoResultException("Brand: " + name));
+    public Optional<Brand> findBrand(String name) {
+        return brandDao.loadGraph(name, Brand.DEFAULT_GRAPH);
     }
 
     public List<Brand> searchBrand(String startsWith) {
         return brandDao.searchBrandByDisplayName(startsWith);
     }
 
-    public List<BrandCategory> listBrandCategories() {
-        return brandCategoryDao.findAll();
-    }
-
     public void saveBrand(Brand brand) {
         brandDao.save(brand);
-    }
-
-    public BrandCategory findBrandCategory(String name) {
-        return brandCategoryDao.find(name).orElseThrow(() -> new NoResultException("Brand Category: " + name));
     }
 
     public BrandCategoryModel findLatestByBrandCategory(BrandCategory category) {
