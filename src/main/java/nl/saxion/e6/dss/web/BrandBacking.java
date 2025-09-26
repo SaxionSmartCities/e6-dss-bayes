@@ -8,7 +8,6 @@ import jakarta.inject.Named;
 import nl.saxion.e6.dss.domain.Brand;
 import nl.saxion.e6.dss.domain.BrandCategory;
 import nl.saxion.e6.dss.service.DeviceService;
-import nl.saxion.e6.dss.utils.Logging;
 import nl.saxion.e6.dss.web.util.FacesUtils;
 
 import java.io.Serial;
@@ -26,7 +25,7 @@ import java.util.List;
  */
 @Named
 @ViewScoped
-@Logging
+//@Logging
 public class BrandBacking extends BackingBean implements Serializable {
     @Serial
     private static final long serialVersionUID = 2620263036021662114L;

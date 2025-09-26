@@ -9,6 +9,12 @@ public class SmileTest {
 //        System.out.println("Insert your licensing key below.");
         // License issued by BayesFusion Licensing Server
         // This code must be executed before any other jSMILE object is created
+
+        // Read from wildfly config folder
+//        String fileName = System.getProperty("jboss.server.config.dir") + "/my.properties";
+//        try(FileInputStream fis = new FileInputStream(fileName)) {
+//            properties.load(fis);
+//        }
         var license = new smile.License(
                 "SMILE LICENSE e821b7ca b87f8415 0878ad26 " +
                         "THIS IS AN ACADEMIC LICENSE AND CAN BE USED " +

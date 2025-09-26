@@ -169,9 +169,9 @@
                                             queryDelay="300"
                                             scrollHeight="350"
                                             placeholder="Enter first characters of brand name"
-                                            styleClass="#{empty deviceCategoryBacking.selectedBrand ? 'ui-state-error' : ''}">
+                            >
                                 <!--                                <p:ajax event="itemSelect" listener="#{deviceCategoryBacking.handleSelectBrand}"/>-->
-                                <p:ajax update="brand-category" process="@this"/>
+                                <p:ajax update="@form" process="@this"/>
                                 <f:facet name="footer">
                                     <p:commandButton icon="fas fa-cog" value="Add Brand..."
                                                      process="@this" update=":brandPopupDialog"
@@ -180,11 +180,11 @@
                                     />
                                 </f:facet>
                             </p:autoComplete>
-                            <small><p:message for="brand"/></small>
                         </div>
                         <div class="field" style="min-width: 250px">
                             <p:outputLabel for="model" value="Model"/>
-                            <p:inputText id="model" placeholder="Enter model type if known"/>
+                            <p:inputText id="model" placeholder="Enter model type if known"
+                                         value="#{deviceCategoryBacking.brandType}"/>
                         </div>
                     </div>
                     <div class="field">

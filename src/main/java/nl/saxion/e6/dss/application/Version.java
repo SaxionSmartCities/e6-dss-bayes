@@ -93,6 +93,11 @@ public class Version {
         return properties.getProperty("git.commit.id");
     }
 
+    public String getShortCommitId() {
+        String cid = properties.getProperty("git.commit.id");
+        return cid.startsWith("<") ? cid : cid.substring(0, 6);
+    }
+
     /**
      * Gets a version property value.
      *

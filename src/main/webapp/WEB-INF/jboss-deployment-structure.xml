@@ -1,0 +1,14 @@
+<!-- This deployment files makes sure that the smile library (as a wildfly module) can be accessed from the web application -->
+<!-- The Smile library is deployed as a module to ensure that the native library (a dll) is loaded only once. -->
+<!-- The actual loading happens when the SmileHelper class is loaded. The static initializer initializes the license. -->
+<jboss-deployment-structure>
+    <!-- This corresponds to the top level deployment. For a war this is the war's module, for an ear -->
+    <!-- This is the top level ear module, which contains all the classes in the EAR's lib folder     -->
+    <deployment>
+        <!-- This allows you to define additional dependencies, it is the same as using the Dependencies: manifest attribute -->
+        <dependencies>
+            <module name="smile"/>
+        </dependencies>
+    </deployment>
+</jboss-deployment-structure>
+

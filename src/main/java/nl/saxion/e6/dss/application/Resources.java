@@ -37,4 +37,7 @@ public class Resources {
     @PersistenceContext(unitName = "pu-dss")
     private EntityManager em;
 
+    static {
+        smile.SmileHelper.triggerSmileLibrary();
+    }
 }

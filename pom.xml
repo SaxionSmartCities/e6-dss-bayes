@@ -246,11 +246,11 @@
             <version>${version.primefaces}</version>
             <classifier>jakarta</classifier>
         </dependency>
-        <dependency>
-            <groupId>org.primefaces.themes</groupId>
-            <artifactId>all-themes</artifactId>
-            <version>${version.primefaces-themes}</version>
-        </dependency>
+        <!--        <dependency>-->
+        <!--            <groupId>org.primefaces.themes</groupId>-->
+        <!--            <artifactId>all-themes</artifactId>-->
+        <!--            <version>${version.primefaces-themes}</version>-->
+        <!--        </dependency>-->
         <dependency>
             <groupId>org.webjars.npm</groupId>
             <artifactId>primeflex</artifactId>
@@ -279,8 +279,15 @@
             <groupId>com.bayesfusion</groupId>
             <artifactId>jsmile</artifactId>
             <version>2.2.0</version>
+            <scope>provided</scope>
         </dependency>
 
+        <dependency>
+            <groupId>smile</groupId>
+            <artifactId>smile-helper</artifactId>
+            <version>1.0.0</version>
+            <scope>provided</scope>
+        </dependency>
 
         <!-- Test scope dependencies -->
         <dependency>
@@ -397,30 +404,30 @@
                     </execution>
                 </executions>
             </plugin>
-            <!--            <plugin>-->
-            <!--                <groupId>io.github.git-commit-id</groupId>-->
-            <!--                <artifactId>git-commit-id-maven-plugin</artifactId>-->
-            <!--                <version>${version.git-commit-id.plugin}</version>-->
-            <!--                <executions>-->
-            <!--                    <execution>-->
-            <!--                        <id>get-the-git-infos</id>-->
-            <!--                        <goals>-->
-            <!--                            <goal>revision</goal>-->
-            <!--                        </goals>-->
-            <!--                        <phase>initialize</phase>-->
-            <!--                    </execution>-->
-            <!--                </executions>-->
-            <!--                <configuration>-->
-            <!--                    <generateGitPropertiesFile>false</generateGitPropertiesFile>-->
-            <!--                    &lt;!&ndash; 	                    <generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties</generateGitPropertiesFilename> &ndash;&gt;-->
-            <!--                    &lt;!&ndash; 	                    <includeOnlyProperties> &ndash;&gt;-->
-            <!--                    &lt;!&ndash; 	                        <includeOnlyProperty>^git.build.(time|version)$</includeOnlyProperty> &ndash;&gt;-->
-            <!--                    &lt;!&ndash; 	                        <includeOnlyProperty>^git.commit.id.(abbrev|full)$</includeOnlyProperty> &ndash;&gt;-->
-            <!--                    &lt;!&ndash; 	                        <includeOnlyProperty>^git.(tags|branch|dirty)$</includeOnlyProperty> &ndash;&gt;-->
-            <!--                    &lt;!&ndash; 	                    </includeOnlyProperties> &ndash;&gt;-->
-            <!--                    <commitIdGenerationMode>flat</commitIdGenerationMode>-->
-            <!--                </configuration>-->
-            <!--            </plugin>-->
+            <plugin>
+                <groupId>io.github.git-commit-id</groupId>
+                <artifactId>git-commit-id-maven-plugin</artifactId>
+                <version>${version.git-commit-id.plugin}</version>
+                <executions>
+                    <execution>
+                        <id>get-the-git-infos</id>
+                        <goals>
+                            <goal>revision</goal>
+                        </goals>
+                        <phase>initialize</phase>
+                    </execution>
+                </executions>
+                <configuration>
+                    <generateGitPropertiesFile>false</generateGitPropertiesFile>
+                    <!-- 	                    <generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties</generateGitPropertiesFilename> -->
+                    <!-- 	                    <includeOnlyProperties> -->
+                    <!-- 	                        <includeOnlyProperty>^git.build.(time|version)$</includeOnlyProperty> -->
+                    <!-- 	                        <includeOnlyProperty>^git.commit.id.(abbrev|full)$</includeOnlyProperty> -->
+                    <!-- 	                        <includeOnlyProperty>^git.(tags|branch|dirty)$</includeOnlyProperty> -->
+                    <!-- 	                    </includeOnlyProperties> -->
+                    <commitIdGenerationMode>flat</commitIdGenerationMode>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 

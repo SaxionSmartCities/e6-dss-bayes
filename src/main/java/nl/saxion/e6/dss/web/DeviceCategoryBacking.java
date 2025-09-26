@@ -10,7 +10,6 @@ import nl.saxion.e6.dss.filter.Cursor;
 import nl.saxion.e6.dss.filter.DeviceCategoryFilter;
 import nl.saxion.e6.dss.filter.SortDirection;
 import nl.saxion.e6.dss.service.DeviceService;
-import nl.saxion.e6.dss.utils.Logging;
 import nl.saxion.e6.dss.web.util.FacesUtils;
 import org.primefaces.event.SelectEvent;
 
@@ -29,7 +28,7 @@ import java.util.List;
  */
 @Named
 @ViewScoped
-@Logging
+//@Logging
 public class DeviceCategoryBacking extends BackingBean implements Serializable {
     @Serial
     private static final long serialVersionUID = 3519700713373872298L;
@@ -58,6 +57,9 @@ public class DeviceCategoryBacking extends BackingBean implements Serializable {
     private final List<SelectItem> usageIntensities = new ArrayList<>();
     private UsageIntensity selectedUsageIntensity;
 
+    @Inject
+    private BayesBacking bayesBacking;
+
     public DeviceCategoryBacking() {
         String unknownLabel = FacesUtils.findLabel("msg", "UNKNOWN");
 
@@ -76,6 +78,7 @@ public class DeviceCategoryBacking extends BackingBean implements Serializable {
 
     @PostConstruct
     public void init() {
+        bayesBacking.test();
     }
 
     public List<String> getEuCategories() {

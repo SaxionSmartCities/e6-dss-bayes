@@ -15,7 +15,6 @@ import nl.saxion.e6.dss.repository.BrandCategoryModelDao;
 import nl.saxion.e6.dss.repository.BrandDao;
 import nl.saxion.e6.dss.repository.DeviceCategoryDao;
 import nl.saxion.e6.dss.repository.DeviceCategoryModelDao;
-import nl.saxion.e6.dss.utils.Logging;
 import org.slf4j.Logger;
 
 import java.util.List;
@@ -32,7 +31,7 @@ import java.util.Optional;
  */
 
 @Stateless
-@Logging
+//@Logging
 public class DeviceService {
     public static final Integer MAX_RESULTS = 10;
 
