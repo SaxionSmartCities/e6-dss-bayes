@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:cc="jakarta.faces.composite"
+      xmlns:h="jakarta.faces.html"
+>
+<cc:interface>
+    <cc:attribute name="color" default=""/>
+    <cc:attribute name="label" default=""/>
+</cc:interface>
+<cc:implementation>
+    <div style="display: flex; flex-flow: row nowrap; justify-content: space-between; align-items: center; width: 350px;">
+        <span style="flex: 1 1 auto"><strong><h:outputText value="#{cc.attrs.label}"/></strong></span>
+        <div style="display:flex; flex-flow: row nowrap; flex: none; border: 2px solid grey; border-radius: 5px; gap: 5px; padding: 5px; background-color: darkgray;">
+             <span style="flex: none; border-radius: 50%; width: 40px; height: 40px; background-color: #{cc.attrs.color eq 'red' ? 'red' : 'lightgrey'}; border: 1px solid grey"/>
+            <span style="flex: none; border-radius: 50%; width: 40px; height: 40px; background-color: #{cc.attrs.color eq 'orange' ? 'orange' : 'lightgrey'}; border: 1px solid grey"/>
+            <span style="flex: none; border-radius: 50%; width: 40px; height: 40px; background-color: #{cc.attrs.color eq 'green' ? 'green' : 'lightgrey'}; border: 1px solid grey"/>
+        </div>
+    </div>
+</cc:implementation>
+</html>

@@ -43,6 +43,8 @@ body {
     flex-direction: column;
     padding-left: 1rem;
     margin-right: 1rem;
+    /* Limit the width for readability */
+    max-width: 80rem;
 }
 
 .page-nav {

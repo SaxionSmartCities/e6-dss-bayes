@@ -9,7 +9,8 @@ import java.io.Serial;
 import java.io.Serializable;
 
 /**
- * The device category defines the name of category of domestics devices, e.g. Washing Machine.
+ * This class represents the relation between our device categories and the Open Repair Product categories.
+ * Open Repair has fewer categories.
  */
 @Entity
 @NamedEntityGraph(

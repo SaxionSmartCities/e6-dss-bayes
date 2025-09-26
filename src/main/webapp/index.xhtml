@@ -5,6 +5,7 @@
         xmlns:p="http://primefaces.org/ui"
         xmlns:ui="jakarta.faces.facelets"
         xmlns:o="http://omnifaces.org/ui"
+        xmlns:vine="jakarta.faces.composite/vine"
         template="/WEB-INF/templates/basicpage.xhtml">
     >
     <ui:define name="title">DSS Home</ui:define>
@@ -113,7 +114,7 @@
                         <div class="ui-fluid">
                             <div class="formgroup-inline">
                                 <div class="field">
-                                    <p:selectOneRadio id="euCategory" value="#{deviceCategoryBacking.useEu10}"
+                                    <p:selectOneRadio id="euCategory" value="#{deviceRegistrationBacking.useEu10}"
                                                       layout="lineDirection">
                                         <f:selectItem itemLabel="Eu-6" itemValue="false"/>
                                         <f:selectItem itemLabel="Eu-10" itemValue="true"/>
@@ -121,7 +122,8 @@
                                     </p:selectOneRadio>
                                 </div>
                                 <div class="field">
-                                    <p:selectBooleanCheckbox id="standard" value="#{deviceCategoryBacking.standardOnly}"
+                                    <p:selectBooleanCheckbox id="standard"
+                                                             value="#{deviceRegistrationBacking.standardOnly}"
                                                              itemLabel="Standard Only">
                                         <p:ajax update="@form" process="@this"/>
                                     </p:selectBooleanCheckbox>
@@ -130,11 +132,11 @@
                             <div class="field">
                                 <p:outputLabel for="categoryEu" value="EU Main Category"/>
                                 <p:selectOneRadio id="categoryEu" required="true"
-                                                  value="#{deviceCategoryBacking.selectedEuCategoryName}"
+                                                  value="#{deviceRegistrationBacking.selectedEuCategoryName}"
                                                   styleClass="custom-radio">
-                                    <f:selectItems value="#{deviceCategoryBacking.euCategories}"/>
+                                    <f:selectItems value="#{deviceRegistrationBacking.euCategories}"/>
                                     <f:facet name="custom">
-                                        <ui:repeat value="#{deviceCategoryBacking.euCategories}" var="eucc"
+                                        <ui:repeat value="#{deviceRegistrationBacking.euCategories}" var="eucc"
                                                    varStatus="vs">
                                             <div class="p-field-radiobutton" role="radio">
                                                 <p:radioButton id="eucc" for="@form:categoryEu"
@@ -147,17 +149,17 @@
                                 </p:selectOneRadio>
                             </div>
                             <ui:fragment id="eu-category-fragment"
-                                         rendered="#{not empty deviceCategoryBacking.selectedEuCategoryName}">
+                                         rendered="#{not empty deviceRegistrationBacking.selectedEuCategoryName}">
                                 <div class="field">
                                     <p:outputLabel for="category" value="Device Category"/>
                                     <p:selectOneRadio id="category"
-                                                      value="#{deviceCategoryBacking.selectedDeviceCategory}"
+                                                      value="#{deviceRegistrationBacking.selectedDeviceCategory}"
                                                       converter="deviceCategoryConverter" styleClass="custom-radio"
                                                       required="true">
-                                        <f:selectItems value="#{deviceCategoryBacking.categories}" var="dc"
+                                        <f:selectItems value="#{deviceRegistrationBacking.categories}" var="dc"
                                                        itemLabel="#{dc.displayName}" itemValue="#{dc}"/>
                                         <f:facet name="custom">
-                                            <ui:repeat value="#{deviceCategoryBacking.categories}" var="dcc"
+                                            <ui:repeat value="#{deviceRegistrationBacking.categories}" var="dcc"
                                                        varStatus="vs">
                                                 <div class="p-field-radiobutton" role="radio">
                                                     <p:radioButton id="dcc" for="@form:category"
@@ -182,7 +184,7 @@
                     <p:panel header="Brand Selection">
                         <div class="two-column-grid panel">
                             <div><strong>Device Category</strong></div>
-                            <div>#{deviceCategoryBacking.selectedDeviceCategory.displayName}</div>
+                            <div>#{deviceRegistrationBacking.selectedDeviceCategory.displayName}</div>
                         </div>
                         <div class="ui-fluid">
                             <div class="formgroup-inline">
@@ -190,8 +192,8 @@
                                 <div class="field" style="min-width: 250px">
                                     <p:outputLabel value="Brand" for="@next"/>
                                     <p:autoComplete id="brand" widgetVar="brand" minQueryLength="1" required="true"
-                                                    value="#{deviceCategoryBacking.selectedBrand}"
-                                                    completeMethod="#{deviceCategoryBacking.completeBrandList}"
+                                                    value="#{deviceRegistrationBacking.selectedBrand}"
+                                                    completeMethod="#{deviceRegistrationBacking.completeBrandList}"
                                                     var="b" itemLabel="#{b.displayName}" itemValue="#{b}"
                                                     converter="brandConverter" converterMessage="Invalid brand name"
                                                     queryDelay="300"
@@ -212,17 +214,17 @@
                                 <div class="field" style="min-width: 250px">
                                     <p:outputLabel for="model" value="Model/Type"/>
                                     <p:inputText id="model" placeholder="Enter model type if known"
-                                                 value="#{deviceCategoryBacking.brandType}"/>
+                                                 value="#{deviceRegistrationBacking.brandType}"/>
                                 </div>
                             </div>
                             <div class="field">
                                 <p:outputLabel for="brand-category" value="Brand Category"/>
                                 <p:selectOneRadio id="brand-category"
-                                                  value="#{deviceCategoryBacking.selectedBrandCategory}"
+                                                  value="#{deviceRegistrationBacking.selectedBrandCategory}"
                                                   styleClass="custom-radio small">
-                                    <f:selectItems value="#{deviceCategoryBacking.brandCategories}"/>
+                                    <f:selectItems value="#{deviceRegistrationBacking.brandCategories}"/>
                                     <f:facet name="custom">
-                                        <ui:repeat value="#{deviceCategoryBacking.brandCategories}" var="bcc"
+                                        <ui:repeat value="#{deviceRegistrationBacking.brandCategories}" var="bcc"
                                                    varStatus="vs">
                                             <div class="p-field-radiobutton" role="radio">
                                                 <p:radioButton id="bcc" for="@form:brand-category"
@@ -243,15 +245,15 @@
                     <p:panel header="Device Condition Details">
                         <div class="two-column-grid panel">
                             <div><strong>Device Category</strong></div>
-                            <div>#{deviceCategoryBacking.selectedDeviceCategory.displayName}</div>
+                            <div>#{deviceRegistrationBacking.selectedDeviceCategory.displayName}</div>
                             <div><strong>Brand</strong></div>
-                            <div>#{deviceCategoryBacking.selectedBrand.displayName}
-                                <h:outputText rendered="#{not empty deviceCategoryBacking.brandType}">
-                                    (#{deviceCategoryBacking.brandType})
+                            <div>#{deviceRegistrationBacking.selectedBrand.displayName}
+                                <h:outputText rendered="#{not empty deviceRegistrationBacking.brandType}">
+                                    (#{deviceRegistrationBacking.brandType})
                                 </h:outputText>
                             </div>
                             <div><strong>Brand Reputation</strong></div>
-                            <div>#{msg[deviceCategoryBacking.selectedBrandCategory]}</div>
+                            <div>#{msg[deviceRegistrationBacking.selectedBrandCategory]}</div>
                         </div>
                         <div class="ui-fluid">
                             <!--                    <div class="formgroup-inline">-->
@@ -265,11 +267,12 @@
                             <!--                    </div>-->
                             <div class="field">
                                 <p:outputLabel for="age-category" value="Age Category (years)"/>
-                                <p:selectOneRadio id="age-category" value="#{deviceCategoryBacking.selectedAgeCategory}"
+                                <p:selectOneRadio id="age-category"
+                                                  value="#{deviceRegistrationBacking.selectedAgeCategory}"
                                                   styleClass="custom-radio small">
-                                    <f:selectItems value="#{deviceCategoryBacking.ageCategories}"/>
+                                    <f:selectItems value="#{deviceRegistrationBacking.ageCategories}"/>
                                     <f:facet name="custom">
-                                        <ui:repeat value="#{deviceCategoryBacking.ageCategories}" var="acc"
+                                        <ui:repeat value="#{deviceRegistrationBacking.ageCategories}" var="acc"
                                                    varStatus="vs">
                                             <div class="p-field-radiobutton" role="radio">
                                                 <p:radioButton id="acc" for="@form:age-category"
@@ -283,15 +286,15 @@
                                     <p:ajax update="@form" process="@this"/>
                                 </p:selectOneRadio>
                             </div>
-                            <ui:fragment rendered="#{not empty deviceCategoryBacking.selectedAgeCategory}">
+                            <ui:fragment rendered="#{not empty deviceRegistrationBacking.selectedAgeCategory}">
                                 <div class="field">
                                     <p:outputLabel for="visual-condition" value="Visual Condition"/>
                                     <p:selectOneRadio id="visual-condition"
-                                                      value="#{deviceCategoryBacking.selectedVisualCondition}"
+                                                      value="#{deviceRegistrationBacking.selectedVisualCondition}"
                                                       styleClass="custom-radio small">
-                                        <f:selectItems value="#{deviceCategoryBacking.visualConditions}"/>
+                                        <f:selectItems value="#{deviceRegistrationBacking.visualConditions}"/>
                                         <f:facet name="custom">
-                                            <ui:repeat value="#{deviceCategoryBacking.visualConditions}" var="vcs"
+                                            <ui:repeat value="#{deviceRegistrationBacking.visualConditions}" var="vcs"
                                                        varStatus="vs">
                                                 <div class="p-field-radiobutton" role="radio">
                                                     <p:radioButton id="vcs" for="@form:visual-condition"
@@ -305,15 +308,16 @@
                                         <p:ajax update="@form" process="@this"/>
                                     </p:selectOneRadio>
                                 </div>
-                                <ui:fragment rendered="#{not empty deviceCategoryBacking.selectedVisualCondition}">
+                                <ui:fragment rendered="#{not empty deviceRegistrationBacking.selectedVisualCondition}">
                                     <div class="field">
                                         <p:outputLabel for="usage-intensity" value="Usage Intensity"/>
                                         <p:selectOneRadio id="usage-intensity"
-                                                          value="#{deviceCategoryBacking.selectedUsageIntensity}"
+                                                          value="#{deviceRegistrationBacking.selectedUsageIntensity}"
                                                           styleClass="custom-radio small">
-                                            <f:selectItems value="#{deviceCategoryBacking.usageIntensities}"/>
+                                            <f:selectItems value="#{deviceRegistrationBacking.usageIntensities}"/>
                                             <f:facet name="custom">
-                                                <ui:repeat value="#{deviceCategoryBacking.usageIntensities}" var="uis"
+                                                <ui:repeat value="#{deviceRegistrationBacking.usageIntensities}"
+                                                           var="uis"
                                                            varStatus="vs">
                                                     <div class="p-field-radiobutton" role="radio">
                                                         <p:radioButton id="uis" for="@form:usage-intensity"
@@ -329,6 +333,15 @@
                                     </div>
                                 </ui:fragment>
                             </ui:fragment>
+                            <p:divider/>
+                            <div class="traffic-lights">
+                                <vine:traffic-light label="Commercial viability"
+                                                    color="#{deviceRegistrationBacking.saleabilityColor}"/>
+                                <vine:traffic-light label="Spare parts quality"
+                                                    color="#{deviceRegistrationBacking.sparePartsQualityColor}"/>
+                                <vine:traffic-light label="Risk of warranty return"
+                                                    color="#{deviceRegistrationBacking.deviceFailInWarrantyColor}"/>
+                            </div>
                         </div>
                     </p:panel>
                 </p:tab>

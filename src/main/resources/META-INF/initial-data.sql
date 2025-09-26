@@ -76,3 +76,11 @@ SELECT replace(lower(brand), ' ', ''), trim(brand), trim(brand_category)
 FROM brand_raw;
 
 DROP TABLE IF EXISTS public.brand_raw;
+
+INSERT INTO model_version (id, model_timestamp, version_id, description)
+VALUES (nextval('model__version_seq'), current_timestamp, 1, 'Initial version');
+
+INSERT INTO model_parameter_set (id, start_time, default_warranty_months, default_weibull_scale, default_weibull_shape,
+                                 max_fail_in_warranty_chance, min_saleability_good_chance, min_spare_parts_good_chance)
+VALUES (nextval('model_parameter_set_seq'), current_timestamp, 12, 10.0, 2.0,
+        0.05, 0.50, 0.50);

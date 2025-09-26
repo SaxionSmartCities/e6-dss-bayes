@@ -1,7 +1,5 @@
 package nl.saxion.e6.dss.service;
 
-import jakarta.annotation.Resource;
-import jakarta.ejb.SessionContext;
 import jakarta.ejb.Stateless;
 import jakarta.inject.Inject;
 import jakarta.persistence.NoResultException;
@@ -11,12 +9,11 @@ import nl.saxion.e6.dss.domain.*;
 import nl.saxion.e6.dss.filter.Cursor;
 import nl.saxion.e6.dss.filter.DeviceCategoryFilter;
 import nl.saxion.e6.dss.filter.PagedResult;
-import nl.saxion.e6.dss.repository.BrandCategoryModelDao;
-import nl.saxion.e6.dss.repository.BrandDao;
-import nl.saxion.e6.dss.repository.DeviceCategoryDao;
-import nl.saxion.e6.dss.repository.DeviceCategoryModelDao;
+import nl.saxion.e6.dss.repository.*;
 import org.slf4j.Logger;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,8 +29,10 @@ import java.util.Optional;
 
 @Stateless
 //@Logging
-public class DeviceService {
-    public static final Integer MAX_RESULTS = 10;
+public class DeviceService implements Serializable {
+    @Serial
+    private static final long serialVersionUID = -3160993096687246228L;
+    public static final Integer MAX_RESULTS = 100;
 
     @SuppressWarnings("unused")
     @Inject
@@ -54,8 +53,8 @@ public class DeviceService {
     @Inject
     private BrandDao brandDao;
 
-    @Resource
-    protected SessionContext sessionContext;
+    @Inject
+    private ModelParameterSetDao modelParameterSetDao;
 
     public DeviceCategory findDeviceCategory(long id) {
         return deviceCategoryDao.find(id).orElseThrow(() -> new NoResultException("DeviceCategory: " + id));
@@ -100,4 +99,9 @@ public class DeviceService {
     public DeviceCategoryModel findLatestByDeviceCategory(DeviceCategory category) {
         return deviceCategoryModelDao.findLatestByDeviceCategory(category);
     }
+
+    public ModelParameterSet findLatestModelParameterSet() {
+        return modelParameterSetDao.findLatest();
+    }
+
 }

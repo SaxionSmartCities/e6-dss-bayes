@@ -30,7 +30,7 @@ public class ModelParameterSet extends ModelPeriod<Long> implements Serializable
     @NotNull
     @Positive
     @Column(name = "default_warranty_months")
-    private double defaultWarrantyMonths = 12;
+    private int defaultWarrantyMonths = 12;
 
     @NotNull
     @Positive
@@ -65,5 +65,51 @@ public class ModelParameterSet extends ModelPeriod<Long> implements Serializable
         this.id = id;
     }
 
+    public int getDefaultWarrantyMonths() {
+        return defaultWarrantyMonths;
+    }
 
+    public void setDefaultWarrantyMonths(int defaultWarrantyMonths) {
+        this.defaultWarrantyMonths = defaultWarrantyMonths;
+    }
+
+    public double getDefaultWeibullScale() {
+        return defaultWeibullScale;
+    }
+
+    public void setDefaultWeibullScale(double defaultWeibullScale) {
+        this.defaultWeibullScale = defaultWeibullScale;
+    }
+
+    public double getDefaultWeibullShape() {
+        return defaultWeibullShape;
+    }
+
+    public void setDefaultWeibullShape(double defaultWeibullShape) {
+        this.defaultWeibullShape = defaultWeibullShape;
+    }
+
+    public double getMaxFailInWarrantyChance() {
+        return maxFailInWarrantyChance;
+    }
+
+    public void setMaxFailInWarrantyChance(double maxFailInWarrantyChance) {
+        this.maxFailInWarrantyChance = maxFailInWarrantyChance;
+    }
+
+    public double getMinSaleabilityGoodChance() {
+        return minSaleabilityGoodChance;
+    }
+
+    public void setMinSaleabilityGoodChance(double minSaleabilityGoodChance) {
+        this.minSaleabilityGoodChance = minSaleabilityGoodChance;
+    }
+
+    public double getMinSparePartsGood_Chance() {
+        return minSparePartsGood_Chance;
+    }
+
+    public void setMinSparePartsGood_Chance(double minSparePartsGood_Chance) {
+        this.minSparePartsGood_Chance = minSparePartsGood_Chance;
+    }
 }

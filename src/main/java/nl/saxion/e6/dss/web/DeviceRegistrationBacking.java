@@ -29,7 +29,7 @@ import java.util.List;
 @Named
 @ViewScoped
 //@Logging
-public class DeviceCategoryBacking extends BackingBean implements Serializable {
+public class DeviceRegistrationBacking extends BackingBean implements Serializable {
     @Serial
     private static final long serialVersionUID = 3519700713373872298L;
 
@@ -56,11 +56,12 @@ public class DeviceCategoryBacking extends BackingBean implements Serializable {
     private VisualCondition selectedVisualCondition;
     private final List<SelectItem> usageIntensities = new ArrayList<>();
     private UsageIntensity selectedUsageIntensity;
+    private ModelParameterSet modelParameterSet;
 
     @Inject
     private BayesBacking bayesBacking;
 
-    public DeviceCategoryBacking() {
+    public DeviceRegistrationBacking() {
         String unknownLabel = FacesUtils.findLabel("msg", "UNKNOWN");
 
         brandCategories.add(new SelectItem(null, unknownLabel));
@@ -74,11 +75,12 @@ public class DeviceCategoryBacking extends BackingBean implements Serializable {
         usageIntensities.add(new SelectItem(null, unknownLabel));
         Arrays.stream(UsageIntensity.values()).forEach((ui) ->
                 usageIntensities.add(new SelectItem(ui, FacesUtils.findLabel("msg", ui.name()))));
+
     }
 
     @PostConstruct
     public void init() {
-        bayesBacking.test();
+        modelParameterSet = deviceService.findLatestModelParameterSet();
     }
 
     public List<String> getEuCategories() {
@@ -127,6 +129,13 @@ public class DeviceCategoryBacking extends BackingBean implements Serializable {
             deviceCategoryModel = deviceService.findLatestByDeviceCategory(category);
             ageCategories.clear();
             ageCategories.addAll(createAgeCategories(deviceCategoryModel.getWeibullScale()));
+            bayesBacking.setWeibull(deviceCategoryModel.getWeibullScale(), deviceCategoryModel.getWeibullShape());
+            Integer warrantyMonths = deviceCategoryModel.getWarrantyMonths();
+            if (warrantyMonths == null) {
+                warrantyMonths = modelParameterSet.getDefaultWarrantyMonths();
+            }
+            bayesBacking.setWarrantyTime(Double.valueOf(warrantyMonths));
+
         } catch (Exception ex) {
             FacesUtils.addError("Error retrieving latest device category model", ex, logger);
         }
@@ -163,7 +172,7 @@ public class DeviceCategoryBacking extends BackingBean implements Serializable {
     public void setSelectedBrand(Brand selectedBrand) {
         this.selectedBrand = selectedBrand;
         if (this.selectedBrand != null) {
-            this.selectedBrandCategory = selectedBrand.getBrandCategory();
+            setSelectedBrandCategory(selectedBrand.getBrandCategory());
         }
     }
 
@@ -224,6 +233,8 @@ public class DeviceCategoryBacking extends BackingBean implements Serializable {
 
     public void setSelectedVisualCondition(VisualCondition selectedVisualCondition) {
         this.selectedVisualCondition = selectedVisualCondition;
+        bayesBacking.setVisualCondition(selectedVisualCondition);
+        bayesBacking.updateBeliefs();
     }
 
     public VisualCondition getSelectedVisualCondition() {
@@ -240,6 +251,8 @@ public class DeviceCategoryBacking extends BackingBean implements Serializable {
 
     public void setSelectedUsageIntensity(UsageIntensity selectedUsageIntensity) {
         this.selectedUsageIntensity = selectedUsageIntensity;
+        bayesBacking.setUsageIntensity(selectedUsageIntensity);
+        bayesBacking.updateBeliefs();
     }
 
     public List<SelectItem> getAgeCategories() {
@@ -252,6 +265,8 @@ public class DeviceCategoryBacking extends BackingBean implements Serializable {
 
     public void setSelectedAgeCategory(AgeCategory selectedAgeCategory) {
         this.selectedAgeCategory = selectedAgeCategory;
+        bayesBacking.setAgeCategory(selectedAgeCategory);
+        bayesBacking.updateBeliefs();
     }
 
     public List<SelectItem> getBrandCategories() {
@@ -262,8 +277,39 @@ public class DeviceCategoryBacking extends BackingBean implements Serializable {
         return selectedBrandCategory;
     }
 
-    public void setSelectedBrandCategory(BrandCategory selectedBrandCategory) {
-        this.selectedBrandCategory = selectedBrandCategory;
+    public void setSelectedBrandCategory(BrandCategory category) {
+        this.selectedBrandCategory = category;
+        try {
+            bayesBacking.setBrandReputation(category);
+            bayesBacking.updateBeliefs();
+//            var model = deviceService.findLatestByBrandCategory(category);
+//            bayesBacking.setBrandReputationFactors(model.getWeibullScaleFactor(), model.getWeibullShapeFactor());
+        } catch (Exception ex) {
+            FacesUtils.addError("Error setting Bayes brand reputation", ex, logger);
+        }
     }
 
+    private static final double qualityMargin = 0.05;
+    private static final double failMargin = 0.01;
+
+    public String getSaleabilityColor() {
+        var prob = bayesBacking.getSaleabilityPosterior();
+        logger.debug("Prob(Saleability) = {}", prob);
+        var t = modelParameterSet.getMinSaleabilityGoodChance();
+        return prob >= t + qualityMargin ? "green" : (prob >= t - qualityMargin ? "orange" : "red");
+    }
+
+    public String getSparePartsQualityColor() {
+        var prob = bayesBacking.getSparePartsQualityPosterior();
+        logger.debug("Prob(Spare parts quality) = {}", prob);
+        var t = modelParameterSet.getMinSparePartsGood_Chance();
+        return prob >= t + qualityMargin ? "green" : (prob >= t - qualityMargin ? "orange" : "red");
+    }
+
+    public String getDeviceFailInWarrantyColor() {
+        var prob = bayesBacking.getDeviceFailInWarrantyPosterior();
+        logger.debug("Prob(Device Fail in Warranty) = {}", prob);
+        var t = modelParameterSet.getMaxFailInWarrantyChance();
+        return prob <= t - failMargin ? "green" : (prob <= t + failMargin ? "orange" : "red");
+    }
 }

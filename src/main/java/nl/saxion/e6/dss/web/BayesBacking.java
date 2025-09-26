@@ -1,12 +1,23 @@
 package nl.saxion.e6.dss.web;
 
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.SessionScoped;
 import jakarta.inject.Named;
+import nl.saxion.e6.dss.domain.AgeCategory;
+import nl.saxion.e6.dss.domain.BrandCategory;
+import nl.saxion.e6.dss.domain.UsageIntensity;
+import nl.saxion.e6.dss.domain.VisualCondition;
 import nl.saxion.e6.dss.utils.Logging;
+import nl.saxion.e6.dss.web.util.FacesUtils;
 import smile.Network;
+import smile.SMILEException;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.nio.file.FileSystems;
+import java.util.Map;
+import java.util.stream.IntStream;
 
 
 /**
@@ -23,7 +34,150 @@ public class BayesBacking extends BackingBean implements Serializable {
     @Serial
     private static final long serialVersionUID = 2620263036021662114L;
 
+    private Network net;
+
     public BayesBacking() {
+    }
+
+    @PostConstruct
+    public void init() {
+        var configDir = System.getProperty("jboss.server.config.dir");
+        var modelFileName = "e6-dss.xdsl";
+        var modelPath = FileSystems.getDefault().getPath(configDir, modelFileName);
+        try {
+            net = new Network();
+            net.readFile(modelPath.toString());
+            net.setEvidence("deviceWorking", "OK");
+        } catch (Exception ex) {
+            FacesUtils.logError("Error creating XDSL network", ex, logger);
+            throw ex;
+        }
+    }
+
+    @PreDestroy
+    public void close() {
+        if (net != null) {
+            net.close();
+        }
+    }
+
+    public void clearAllEvidence() {
+        net.clearAllEvidence();
+    }
+
+    public void setWarrantyTime(Double warrantyInMonths) {
+        net.setContEvidence("warrantyTime", warrantyInMonths / 12.0);
+    }
+
+    public void setWeibull(Double scale, Double shape) {
+        net.setContEvidence("deviceCategoryScale", scale);
+        net.setContEvidence("deviceCategoryShape", shape);
+    }
+
+    public void setBrandReputationFactors(Double scaleFactor, Double shapeFactor) {
+        throw new UnsupportedOperationException("Not implemented yet in our Bayes network");
+    }
+
+    public void setBrandReputation(BrandCategory category) {
+        final Map<BrandCategory, String> map = Map.of(
+                BrandCategory.A, "A_Brand",
+                BrandCategory.B, "B_Brand",
+                BrandCategory.C, "Budget");
+        var outcomeId = getMappedValue("BrandCategory", map, category);
+        setEvidence("brand", outcomeId);
+    }
+
+    public void setAge(Double age) {
+        net.setContEvidence("actualAge", age);
+    }
+
+    public void setAgeCategory(AgeCategory category) {
+        final Map<AgeCategory, String> map = Map.of(
+                AgeCategory.YOUNG, "Young",
+                AgeCategory.MIDLIFE, "Midlife",
+                AgeCategory.AGING, "Aging",
+                AgeCategory.OLD, "Old",
+                AgeCategory.ANTIQUE, "Antique");
+        var outcomeId = getMappedValue("AgeCategory", map, category);
+        setEvidence("actualAgeCategory", outcomeId);
+    }
+
+    public void setVisualCondition(VisualCondition condition) {
+        final Map<VisualCondition, String> map = Map.of(
+                VisualCondition.AS_NEW, "AsNew",
+                VisualCondition.GOOD, "Good",
+                VisualCondition.FAIR, "Fair",
+                VisualCondition.POOR, "Poor");
+        var outcomeId = getMappedValue("VisualCondition", map, condition);
+        setEvidence("visualCondition", outcomeId);
+    }
+
+    public void setUsageIntensity(UsageIntensity usage) {
+        final Map<UsageIntensity, String> map = Map.of(
+                UsageIntensity.HARDLY_USED, "HardlyUsed",
+                UsageIntensity.LIGHT, "Light",
+                UsageIntensity.MODERATE, "Moderate",
+                UsageIntensity.HEAVY, "Heavy");
+        var outcomeId = getMappedValue("UsageIntensity", map, usage);
+        setEvidence("usageIntensity", outcomeId);
+    }
+
+    private <T> String getMappedValue(String mapName, Map<T, String> map, T key) {
+        String outcomeId = null;
+        if (key != null) {
+            outcomeId = map.get(key);
+            if (outcomeId == null) {
+                throw new IllegalStateException(String.format("%s has no outcome ID: %s", mapName, key));
+            }
+        }
+        return outcomeId;
+    }
+
+    private void setEvidence(String nodeId, String outcomeId) {
+        try {
+            if (outcomeId == null) {
+                net.clearEvidence(nodeId);
+            } else {
+                net.setEvidence(nodeId, outcomeId);
+            }
+        } catch (SMILEException ex) {
+            if (ex.getErrorCode() == -26) {
+                FacesUtils.logError(String.format("Error setting evidence for %s: Conflicting evidence", nodeId), ex, logger);
+            } else {
+                FacesUtils.logError(String.format("Error setting evidence for %s", nodeId), ex, logger);
+            }
+        }
+    }
+
+    private double getPosterior(String nodeId, String outcomeId) {
+        double posterior = 0;
+        if (net.isEvidence(nodeId)) {
+            posterior = net.getEvidenceId(nodeId).equals(outcomeId) ? 1.0 : 0.0;
+        } else if (net.isValueValid(nodeId)) {
+            var posteriors = net.getNodeValue(nodeId);
+            // Filter the list and lookup the first(and only) index for a matching outcome_id
+            var optIndex = IntStream.range(0, posteriors.length)
+                    .filter(ix -> net.getOutcomeId(nodeId, ix).equals(outcomeId))
+                    .findFirst();
+            posterior = optIndex.isPresent() ? posteriors[optIndex.getAsInt()] : 0.0;
+        }
+        return posterior;
+    }
+
+    public void updateBeliefs() {
+        net.updateBeliefs();
+    }
+
+    public double getSaleabilityPosterior() {
+        return getPosterior("saleability", "Good");
+    }
+
+    public double getSparePartsQualityPosterior() {
+        return getPosterior("sparePartsQuality", "Good");
+    }
+
+    public double getDeviceFailInWarrantyPosterior() {
+        return getPosterior("deviceStillWorking", "Fail");
     }
 
     public void test() {
