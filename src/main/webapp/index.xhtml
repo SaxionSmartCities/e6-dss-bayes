@@ -46,6 +46,17 @@
                 width: 2rem;
                 height: 2rem;
             }
+
+            .two-column-grid {
+                display: grid;
+                grid-template-columns: 10rem 20rem;
+                grid-gap: 1rem;
+                justify-content: flex-start;
+            }
+
+            .panel {
+                margin-bottom: 2rem;
+            }
         </style>
     </ui:define>
     <ui:define name="content">
@@ -96,181 +107,232 @@
 
         <h1>Device Registration</h1>
         <h:form id="device-registration-form">
-            <div class="ui-fluid">
-                <div class="formgroup-inline">
-                    <div class="field">
-                        <p:selectOneRadio id="euCategory" value="#{deviceCategoryBacking.useEu10}"
-                                          layout="lineDirection">
-                            <f:selectItem itemLabel="Eu-6" itemValue="false"/>
-                            <f:selectItem itemLabel="Eu-10" itemValue="true"/>
-                            <p:ajax update="@form" process="@this"/>
-                        </p:selectOneRadio>
-                    </div>
-                    <div class="field">
-                        <p:selectBooleanCheckbox id="standard" value="#{deviceCategoryBacking.standardOnly}"
-                                                 itemLabel="Standard Only">
-                            <p:ajax update="@form" process="@this"/>
-                        </p:selectBooleanCheckbox>
-                    </div>
-                </div>
-                <div class="field">
-                    <p:outputLabel for="categoryEu" value="EU Main Category"/>
-                    <p:selectOneRadio id="categoryEu" required="true"
-                                      value="#{deviceCategoryBacking.selectedEuCategoryName}"
-                                      styleClass="custom-radio">
-                        <f:selectItems value="#{deviceCategoryBacking.euCategories}"/>
-                        <f:facet name="custom">
-                            <ui:repeat value="#{deviceCategoryBacking.euCategories}" var="eucc" varStatus="vs">
-                                <div class="p-field-radiobutton" role="radio">
-                                    <p:radioButton id="eucc" for="@form:categoryEu" itemIndex="#{vs.index}"/>
-                                    <p:outputLabel for="eucc">#{eucc}</p:outputLabel>
+            <p:wizard widgetVar="wizard">
+                <p:tab id="device-category-tab" title="Device Category">
+                    <p:panel header="Device Category Selection">
+                        <div class="ui-fluid">
+                            <div class="formgroup-inline">
+                                <div class="field">
+                                    <p:selectOneRadio id="euCategory" value="#{deviceCategoryBacking.useEu10}"
+                                                      layout="lineDirection">
+                                        <f:selectItem itemLabel="Eu-6" itemValue="false"/>
+                                        <f:selectItem itemLabel="Eu-10" itemValue="true"/>
+                                        <p:ajax update="@form" process="@this"/>
+                                    </p:selectOneRadio>
                                 </div>
-                            </ui:repeat>
-                        </f:facet>
-                        <p:ajax update="@form" process="@this"/>
-                    </p:selectOneRadio>
-                </div>
-                <ui:fragment id="eu-category-fragment"
-                             rendered="#{not empty deviceCategoryBacking.selectedEuCategoryName}">
-                    <div class="field">
-                        <p:outputLabel for="category" value="Device Category"/>
-                        <p:selectOneRadio id="category" value="#{deviceCategoryBacking.selectedDeviceCategory}"
-                                          converter="deviceCategoryConverter" styleClass="custom-radio" required="true">
-                            <f:selectItems value="#{deviceCategoryBacking.categories}" var="dc"
-                                           itemLabel="#{dc.displayName}" itemValue="#{dc}"/>
-                            <f:facet name="custom">
-                                <ui:repeat value="#{deviceCategoryBacking.categories}" var="dcc" varStatus="vs">
-                                    <div class="p-field-radiobutton" role="radio">
-                                        <p:radioButton id="dcc" for="@form:category" itemIndex="#{vs.index}"/>
-                                        <p:outputLabel for="dcc">
-                                            <div class="flex flex-column">
-                                                <span>#{dcc.displayName}</span>
-                                                <span style="font-size: smaller">#{dcc.explanation}</span>
+                                <div class="field">
+                                    <p:selectBooleanCheckbox id="standard" value="#{deviceCategoryBacking.standardOnly}"
+                                                             itemLabel="Standard Only">
+                                        <p:ajax update="@form" process="@this"/>
+                                    </p:selectBooleanCheckbox>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <p:outputLabel for="categoryEu" value="EU Main Category"/>
+                                <p:selectOneRadio id="categoryEu" required="true"
+                                                  value="#{deviceCategoryBacking.selectedEuCategoryName}"
+                                                  styleClass="custom-radio">
+                                    <f:selectItems value="#{deviceCategoryBacking.euCategories}"/>
+                                    <f:facet name="custom">
+                                        <ui:repeat value="#{deviceCategoryBacking.euCategories}" var="eucc"
+                                                   varStatus="vs">
+                                            <div class="p-field-radiobutton" role="radio">
+                                                <p:radioButton id="eucc" for="@form:categoryEu"
+                                                               itemIndex="#{vs.index}"/>
+                                                <p:outputLabel for="eucc">#{eucc}</p:outputLabel>
                                             </div>
-                                        </p:outputLabel>
-                                    </div>
-                                </ui:repeat>
-                            </f:facet>
-                            <p:ajax update="@form" process="@this"/>
-                        </p:selectOneRadio>
-                    </div>
-                </ui:fragment>
-                <ui:fragment id="device-category-fragment"
-                             rendered="#{not empty deviceCategoryBacking.selectedDeviceCategory}">
-                    <div class="formgroup-inline">
-                        <!--                    <div style="max-width: 30rem">-->
-                        <div class="field" style="min-width: 250px">
-                            <p:outputLabel value="Brand" for="@next"/>
-                            <p:autoComplete id="brand" widgetVar="brand" minQueryLength="1" required="true"
-                                            value="#{deviceCategoryBacking.selectedBrand}"
-                                            completeMethod="#{deviceCategoryBacking.completeBrandList}"
-                                            var="b" itemLabel="#{b.displayName}" itemValue="#{b}"
-                                            converter="brandConverter" converterMessage="Invalid brand name"
-                                            queryDelay="300"
-                                            scrollHeight="350"
-                                            placeholder="Enter first characters of brand name"
-                            >
-                                <!--                                <p:ajax event="itemSelect" listener="#{deviceCategoryBacking.handleSelectBrand}"/>-->
-                                <p:ajax update="@form" process="@this"/>
-                                <f:facet name="footer">
-                                    <p:commandButton icon="fas fa-cog" value="Add Brand..."
-                                                     process="@this" update=":brandPopupDialog"
-                                                     onclick="PF('brand').close()"
-                                                     oncomplete="PF('brandPopup').show()"
-                                    />
-                                </f:facet>
-                            </p:autoComplete>
+                                        </ui:repeat>
+                                    </f:facet>
+                                    <p:ajax update="@form" process="@this"/>
+                                </p:selectOneRadio>
+                            </div>
+                            <ui:fragment id="eu-category-fragment"
+                                         rendered="#{not empty deviceCategoryBacking.selectedEuCategoryName}">
+                                <div class="field">
+                                    <p:outputLabel for="category" value="Device Category"/>
+                                    <p:selectOneRadio id="category"
+                                                      value="#{deviceCategoryBacking.selectedDeviceCategory}"
+                                                      converter="deviceCategoryConverter" styleClass="custom-radio"
+                                                      required="true">
+                                        <f:selectItems value="#{deviceCategoryBacking.categories}" var="dc"
+                                                       itemLabel="#{dc.displayName}" itemValue="#{dc}"/>
+                                        <f:facet name="custom">
+                                            <ui:repeat value="#{deviceCategoryBacking.categories}" var="dcc"
+                                                       varStatus="vs">
+                                                <div class="p-field-radiobutton" role="radio">
+                                                    <p:radioButton id="dcc" for="@form:category"
+                                                                   itemIndex="#{vs.index}"/>
+                                                    <p:outputLabel for="dcc">
+                                                        <div class="flex flex-column">
+                                                            <span>#{dcc.displayName}</span>
+                                                            <span style="font-size: smaller">#{dcc.explanation}</span>
+                                                        </div>
+                                                    </p:outputLabel>
+                                                </div>
+                                            </ui:repeat>
+                                        </f:facet>
+                                        <p:ajax update="@form" process="@this" oncomplete="PF('wizard').next()"/>
+                                    </p:selectOneRadio>
+                                </div>
+                            </ui:fragment>
                         </div>
-                        <div class="field" style="min-width: 250px">
-                            <p:outputLabel for="model" value="Model"/>
-                            <p:inputText id="model" placeholder="Enter model type if known"
-                                         value="#{deviceCategoryBacking.brandType}"/>
+                    </p:panel>
+                </p:tab>
+                <p:tab id="brand-tab" title="Brand">
+                    <p:panel header="Brand Selection">
+                        <div class="two-column-grid panel">
+                            <div><strong>Device Category</strong></div>
+                            <div>#{deviceCategoryBacking.selectedDeviceCategory.displayName}</div>
                         </div>
-                    </div>
-                    <div class="field">
-                        <p:outputLabel for="brand-category" value="Brand Category"/>
-                        <p:selectOneRadio id="brand-category" value="#{deviceCategoryBacking.selectedBrandCategory}"
-                                          styleClass="custom-radio small">
-                            <f:selectItems value="#{deviceCategoryBacking.brandCategories}"/>
-                            <f:facet name="custom">
-                                <ui:repeat value="#{deviceCategoryBacking.brandCategories}" var="bcc"
-                                           varStatus="vs">
-                                    <div class="p-field-radiobutton" role="radio">
-                                        <p:radioButton id="bcc" for="@form:brand-category" itemIndex="#{vs.index}"/>
-                                        <p:outputLabel for="bcc">
-                                            #{bcc.label}
-                                        </p:outputLabel>
+                        <div class="ui-fluid">
+                            <div class="formgroup-inline">
+                                <!--                    <div style="max-width: 30rem">-->
+                                <div class="field" style="min-width: 250px">
+                                    <p:outputLabel value="Brand" for="@next"/>
+                                    <p:autoComplete id="brand" widgetVar="brand" minQueryLength="1" required="true"
+                                                    value="#{deviceCategoryBacking.selectedBrand}"
+                                                    completeMethod="#{deviceCategoryBacking.completeBrandList}"
+                                                    var="b" itemLabel="#{b.displayName}" itemValue="#{b}"
+                                                    converter="brandConverter" converterMessage="Invalid brand name"
+                                                    queryDelay="300"
+                                                    scrollHeight="350"
+                                                    placeholder="Enter first characters of brand name"
+                                    >
+                                        <!--                                <p:ajax event="itemSelect" listener="#{deviceCategoryBacking.handleSelectBrand}"/>-->
+                                        <p:ajax update="@form" process="@this"/>
+                                        <f:facet name="footer">
+                                            <p:commandButton icon="fas fa-cog" value="Add Brand..."
+                                                             process="@this" update=":brandPopupDialog"
+                                                             onclick="PF('brand').close()"
+                                                             oncomplete="PF('brandPopup').show()"
+                                            />
+                                        </f:facet>
+                                    </p:autoComplete>
+                                </div>
+                                <div class="field" style="min-width: 250px">
+                                    <p:outputLabel for="model" value="Model/Type"/>
+                                    <p:inputText id="model" placeholder="Enter model type if known"
+                                                 value="#{deviceCategoryBacking.brandType}"/>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <p:outputLabel for="brand-category" value="Brand Category"/>
+                                <p:selectOneRadio id="brand-category"
+                                                  value="#{deviceCategoryBacking.selectedBrandCategory}"
+                                                  styleClass="custom-radio small">
+                                    <f:selectItems value="#{deviceCategoryBacking.brandCategories}"/>
+                                    <f:facet name="custom">
+                                        <ui:repeat value="#{deviceCategoryBacking.brandCategories}" var="bcc"
+                                                   varStatus="vs">
+                                            <div class="p-field-radiobutton" role="radio">
+                                                <p:radioButton id="bcc" for="@form:brand-category"
+                                                               itemIndex="#{vs.index}"/>
+                                                <p:outputLabel for="bcc">
+                                                    #{bcc.label}
+                                                </p:outputLabel>
+                                            </div>
+                                        </ui:repeat>
+                                    </f:facet>
+                                    <p:ajax update="@none" process="@this"/>
+                                </p:selectOneRadio>
+                            </div>
+                        </div>
+                    </p:panel>
+                </p:tab>
+                <p:tab id="condition-tab" title="Condition">
+                    <p:panel header="Device Condition Details">
+                        <div class="two-column-grid panel">
+                            <div><strong>Device Category</strong></div>
+                            <div>#{deviceCategoryBacking.selectedDeviceCategory.displayName}</div>
+                            <div><strong>Brand</strong></div>
+                            <div>#{deviceCategoryBacking.selectedBrand.displayName}
+                                <h:outputText rendered="#{not empty deviceCategoryBacking.brandType}">
+                                    (#{deviceCategoryBacking.brandType})
+                                </h:outputText>
+                            </div>
+                            <div><strong>Brand Reputation</strong></div>
+                            <div>#{msg[deviceCategoryBacking.selectedBrandCategory]}</div>
+                        </div>
+                        <div class="ui-fluid">
+                            <!--                    <div class="formgroup-inline">-->
+                            <!--                        <div class="field slider">-->
+                            <!--                            <p:outputLabel for="age" value="Estimated Age (years)"/>-->
+                            <!--                            <p:slider id="age-slider" for="age" maxValue="25" styleClass="age-slider"/>-->
+                            <!--                        </div>-->
+                            <!--                        <div class="field">-->
+                            <!--                            <p:inputText id="age" size="2"/>-->
+                            <!--                        </div>-->
+                            <!--                    </div>-->
+                            <div class="field">
+                                <p:outputLabel for="age-category" value="Age Category (years)"/>
+                                <p:selectOneRadio id="age-category" value="#{deviceCategoryBacking.selectedAgeCategory}"
+                                                  styleClass="custom-radio small">
+                                    <f:selectItems value="#{deviceCategoryBacking.ageCategories}"/>
+                                    <f:facet name="custom">
+                                        <ui:repeat value="#{deviceCategoryBacking.ageCategories}" var="acc"
+                                                   varStatus="vs">
+                                            <div class="p-field-radiobutton" role="radio">
+                                                <p:radioButton id="acc" for="@form:age-category"
+                                                               itemIndex="#{vs.index}"/>
+                                                <p:outputLabel for="acc">
+                                                    #{acc.label}
+                                                </p:outputLabel>
+                                            </div>
+                                        </ui:repeat>
+                                    </f:facet>
+                                    <p:ajax update="@form" process="@this"/>
+                                </p:selectOneRadio>
+                            </div>
+                            <ui:fragment rendered="#{not empty deviceCategoryBacking.selectedAgeCategory}">
+                                <div class="field">
+                                    <p:outputLabel for="visual-condition" value="Visual Condition"/>
+                                    <p:selectOneRadio id="visual-condition"
+                                                      value="#{deviceCategoryBacking.selectedVisualCondition}"
+                                                      styleClass="custom-radio small">
+                                        <f:selectItems value="#{deviceCategoryBacking.visualConditions}"/>
+                                        <f:facet name="custom">
+                                            <ui:repeat value="#{deviceCategoryBacking.visualConditions}" var="vcs"
+                                                       varStatus="vs">
+                                                <div class="p-field-radiobutton" role="radio">
+                                                    <p:radioButton id="vcs" for="@form:visual-condition"
+                                                                   itemIndex="#{vs.index}"/>
+                                                    <p:outputLabel for="vcs">
+                                                        #{vcs.label}
+                                                    </p:outputLabel>
+                                                </div>
+                                            </ui:repeat>
+                                        </f:facet>
+                                        <p:ajax update="@form" process="@this"/>
+                                    </p:selectOneRadio>
+                                </div>
+                                <ui:fragment rendered="#{not empty deviceCategoryBacking.selectedVisualCondition}">
+                                    <div class="field">
+                                        <p:outputLabel for="usage-intensity" value="Usage Intensity"/>
+                                        <p:selectOneRadio id="usage-intensity"
+                                                          value="#{deviceCategoryBacking.selectedUsageIntensity}"
+                                                          styleClass="custom-radio small">
+                                            <f:selectItems value="#{deviceCategoryBacking.usageIntensities}"/>
+                                            <f:facet name="custom">
+                                                <ui:repeat value="#{deviceCategoryBacking.usageIntensities}" var="uis"
+                                                           varStatus="vs">
+                                                    <div class="p-field-radiobutton" role="radio">
+                                                        <p:radioButton id="uis" for="@form:usage-intensity"
+                                                                       itemIndex="#{vs.index}"/>
+                                                        <p:outputLabel for="uis">
+                                                            #{uis.label}
+                                                        </p:outputLabel>
+                                                    </div>
+                                                </ui:repeat>
+                                            </f:facet>
+                                            <p:ajax update="@form" process="@this"/>
+                                        </p:selectOneRadio>
                                     </div>
-                                </ui:repeat>
-                            </f:facet>
-                            <p:ajax update="@none" process="@this"/>
-                        </p:selectOneRadio>
-                    </div>
-                    <!--                    <div class="formgroup-inline">-->
-                    <!--                        <div class="field slider">-->
-                    <!--                            <p:outputLabel for="age" value="Estimated Age (years)"/>-->
-                    <!--                            <p:slider id="age-slider" for="age" maxValue="25" styleClass="age-slider"/>-->
-                    <!--                        </div>-->
-                    <!--                        <div class="field">-->
-                    <!--                            <p:inputText id="age" size="2"/>-->
-                    <!--                        </div>-->
-                    <!--                    </div>-->
-                    <div class="field">
-                        <p:outputLabel for="age-category" value="Age Category (years)"/>
-                        <p:selectOneRadio id="age-category" value="#{deviceCategoryBacking.selectedAgeCategory}"
-                                          styleClass="custom-radio small">
-                            <f:selectItems value="#{deviceCategoryBacking.ageCategories}"/>
-                            <f:facet name="custom">
-                                <ui:repeat value="#{deviceCategoryBacking.ageCategories}" var="acc" varStatus="vs">
-                                    <div class="p-field-radiobutton" role="radio">
-                                        <p:radioButton id="acc" for="@form:age-category" itemIndex="#{vs.index}"/>
-                                        <p:outputLabel for="acc">
-                                            #{acc.label}
-                                        </p:outputLabel>
-                                    </div>
-                                </ui:repeat>
-                            </f:facet>
-                            <p:ajax update="@none" process="@this"/>
-                        </p:selectOneRadio>
-                    </div>
-                    <div class="field">
-                        <p:outputLabel for="visual-condition" value="Visual Condition"/>
-                        <p:selectOneRadio id="visual-condition" value="#{deviceCategoryBacking.selectedVisualCondition}"
-                                          styleClass="custom-radio small">
-                            <f:selectItems value="#{deviceCategoryBacking.visualConditions}"/>
-                            <f:facet name="custom">
-                                <ui:repeat value="#{deviceCategoryBacking.visualConditions}" var="vcs" varStatus="vs">
-                                    <div class="p-field-radiobutton" role="radio">
-                                        <p:radioButton id="vcs" for="@form:visual-condition" itemIndex="#{vs.index}"/>
-                                        <p:outputLabel for="vcs">
-                                            #{vcs.label}
-                                        </p:outputLabel>
-                                    </div>
-                                </ui:repeat>
-                            </f:facet>
-                            <p:ajax update="@none" process="@this"/>
-                        </p:selectOneRadio>
-                    </div>
-                    <div class="field">
-                        <p:outputLabel for="usage-intensity" value="Usage Intensity"/>
-                        <p:selectOneRadio id="usage-intensity" value="#{deviceCategoryBacking.selectedUsageIntensity}"
-                                          styleClass="custom-radio small">
-                            <f:selectItems value="#{deviceCategoryBacking.usageIntensities}"/>
-                            <f:facet name="custom">
-                                <ui:repeat value="#{deviceCategoryBacking.usageIntensities}" var="uis" varStatus="vs">
-                                    <div class="p-field-radiobutton" role="radio">
-                                        <p:radioButton id="uis" for="@form:usage-intensity" itemIndex="#{vs.index}"/>
-                                        <p:outputLabel for="uis">
-                                            #{uis.label}
-                                        </p:outputLabel>
-                                    </div>
-                                </ui:repeat>
-                            </f:facet>
-                            <p:ajax update="@none" process="@this"/>
-                        </p:selectOneRadio>
-                    </div>
-                </ui:fragment>
-            </div>
+                                </ui:fragment>
+                            </ui:fragment>
+                        </div>
+                    </p:panel>
+                </p:tab>
+            </p:wizard>
         </h:form>
         <!--        <h2>Vertical Layout</h2>-->
         <!--        <h:form>-->
