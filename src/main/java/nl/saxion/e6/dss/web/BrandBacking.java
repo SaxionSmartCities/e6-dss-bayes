@@ -9,6 +9,7 @@ import nl.saxion.e6.dss.domain.Brand;
 import nl.saxion.e6.dss.domain.BrandCategory;
 import nl.saxion.e6.dss.service.DeviceService;
 import nl.saxion.e6.dss.web.util.FacesUtils;
+import org.slf4j.Logger;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -29,6 +30,8 @@ import java.util.List;
 public class BrandBacking extends BackingBean implements Serializable {
     @Serial
     private static final long serialVersionUID = 2620263036021662114L;
+    @Inject
+    private Logger logger;
     @Inject
     private DeviceService deviceService;
 

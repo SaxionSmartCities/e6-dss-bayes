@@ -12,6 +12,8 @@ import nl.saxion.e6.dss.filter.SortDirection;
 import nl.saxion.e6.dss.service.DeviceService;
 import nl.saxion.e6.dss.web.util.FacesUtils;
 import org.primefaces.event.SelectEvent;
+import org.primefaces.event.SlideEndEvent;
+import org.slf4j.Logger;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -32,6 +34,8 @@ import java.util.List;
 public class DeviceRegistrationBacking extends BackingBean implements Serializable {
     @Serial
     private static final long serialVersionUID = 3519700713373872298L;
+    @Inject
+    private Logger logger;
 
     @Inject
     private DeviceService deviceService;
@@ -57,6 +61,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     private final List<SelectItem> usageIntensities = new ArrayList<>();
     private UsageIntensity selectedUsageIntensity;
     private ModelParameterSet modelParameterSet;
+    private Integer selectedAge;
 
     @Inject
     private BayesBacking bayesBacking;
@@ -92,7 +97,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
 
     public List<DeviceCategory> getCategories() {
         if (categories.isEmpty() && selectedEuCategoryName != null) {
-            logger.debug("getCategories() called with selectedEu6CategoryName {}", selectedEuCategoryName);
+//            logger.debug("getCategories() called with selectedEu6CategoryName {}", selectedEuCategoryName);
             var filter = new DeviceCategoryFilter(SortDirection.ASC);
             if (useEu10) {
                 filter.setCategoryEu10(selectedEuCategoryName);
@@ -204,7 +209,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     // This series is correlated to the AgeCategory enum values!
     private static final double[] ageSeries = {0.3, 0.7, 1.0, 1.5};
 
-    public List<SelectItem> createAgeCategories(double scale) {
+    private List<SelectItem> createAgeCategories(double scale) {
         ArrayList<SelectItem> sc = new ArrayList<>();
         int prevMax = 0;
         sc.add(new SelectItem(null, FacesUtils.findLabel("msg", "UNKNOWN")));
@@ -217,7 +222,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
             sc.add(new SelectItem(ac.name(), label));
             prevMax = mx;
         }
-        AgeCategory ac = AgeCategory.values()[ageSeries.length - 1];
+        AgeCategory ac = AgeCategory.values()[ageSeries.length];
         String label = String.format("%s (%d+)", FacesUtils.findLabel("msg", ac.name()), prevMax);
         sc.add(new SelectItem(ac, label));
 //        for (int ix = 0; ix < sc.size(); ix++) {
@@ -226,6 +231,34 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
 
         return sc;
     }
+
+    private AgeCategory findAgeCategory(int age) {
+        double normAge = age / deviceCategoryModel.getWeibullScale();
+        int ix;
+        for (ix = 0; ix < ageSeries.length; ix++) {
+            if (normAge < ageSeries[ix]) {
+                break;
+            }
+        }
+        return ix < ageSeries.length ? AgeCategory.values()[ix] : AgeCategory.ANTIQUE;
+    }
+
+    private Integer findAverageAge(AgeCategory ac) {
+        if (ac == null) {
+            return null;
+        }
+        int ix = ac.ordinal();
+        double age;
+        if (ix >= ageSeries.length) {
+            age = ageSeries[ageSeries.length - 1] * 1.2 * deviceCategoryModel.getWeibullScale();
+        } else {
+            double upperAge = ageSeries[ix];
+            double lowerAge = ix > 0 ? ageSeries[ix - 1] : 0;
+            age = (lowerAge + ((upperAge - lowerAge) / 2)) * deviceCategoryModel.getWeibullScale();
+        }
+        return Math.toIntExact(Math.round(age));
+    }
+
 
     public List<SelectItem> getVisualConditions() {
         return visualConditions;
@@ -255,6 +288,26 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         bayesBacking.updateBeliefs();
     }
 
+    public Integer getSelectedAge() {
+        return selectedAge;
+    }
+
+    public void setSelectedAge(Integer age) {
+        updateAge(age);
+        updateAgeCategory(findAgeCategory(age));
+    }
+
+    public void updateAge(Integer age) {
+        this.selectedAge = age;
+        bayesBacking.setAge(age == null ? null : Double.valueOf(age));
+        bayesBacking.updateBeliefs();
+    }
+
+    public void onSlideEnd(SlideEndEvent event) {
+        int value = (int) event.getValue();
+        setSelectedAge(value);
+    }
+
     public List<SelectItem> getAgeCategories() {
         return ageCategories;
     }
@@ -263,10 +316,15 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         return selectedAgeCategory;
     }
 
-    public void setSelectedAgeCategory(AgeCategory selectedAgeCategory) {
+    public void setSelectedAgeCategory(AgeCategory ac) {
+        updateAgeCategory(ac);
+        updateAge(findAverageAge(ac));
+        // bayesBacking.setAgeCategory(selectedAgeCategory);
+        // bayesBacking.updateBeliefs();
+    }
+
+    public void updateAgeCategory(AgeCategory selectedAgeCategory) {
         this.selectedAgeCategory = selectedAgeCategory;
-        bayesBacking.setAgeCategory(selectedAgeCategory);
-        bayesBacking.updateBeliefs();
     }
 
     public List<SelectItem> getBrandCategories() {
@@ -281,6 +339,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         this.selectedBrandCategory = category;
         try {
             bayesBacking.setBrandReputation(category);
+            bayesBacking.setDeviceWorking(true);
             bayesBacking.updateBeliefs();
 //            var model = deviceService.findLatestByBrandCategory(category);
 //            bayesBacking.setBrandReputationFactors(model.getWeibullScaleFactor(), model.getWeibullShapeFactor());
@@ -294,21 +353,21 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
 
     public String getSaleabilityColor() {
         var prob = bayesBacking.getSaleabilityPosterior();
-        logger.debug("Prob(Saleability) = {}", prob);
+//        logger.debug("Prob(Saleability) = {}", prob);
         var t = modelParameterSet.getMinSaleabilityGoodChance();
         return prob >= t + qualityMargin ? "green" : (prob >= t - qualityMargin ? "orange" : "red");
     }
 
     public String getSparePartsQualityColor() {
         var prob = bayesBacking.getSparePartsQualityPosterior();
-        logger.debug("Prob(Spare parts quality) = {}", prob);
+//        logger.debug("Prob(Spare parts quality) = {}", prob);
         var t = modelParameterSet.getMinSparePartsGood_Chance();
         return prob >= t + qualityMargin ? "green" : (prob >= t - qualityMargin ? "orange" : "red");
     }
 
     public String getDeviceFailInWarrantyColor() {
         var prob = bayesBacking.getDeviceFailInWarrantyPosterior();
-        logger.debug("Prob(Device Fail in Warranty) = {}", prob);
+//        logger.debug("Prob(Device Fail in Warranty) = {}", prob);
         var t = modelParameterSet.getMaxFailInWarrantyChance();
         return prob <= t - failMargin ? "green" : (prob <= t + failMargin ? "orange" : "red");
     }

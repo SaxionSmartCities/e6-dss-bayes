@@ -5,6 +5,7 @@
         xmlns:p="http://primefaces.org/ui"
         xmlns:ui="jakarta.faces.facelets"
         xmlns:o="http://omnifaces.org/ui"
+        xmlns:of="http://omnifaces.org/functions"
         xmlns:vine="jakarta.faces.composite/vine"
         template="/WEB-INF/templates/basicpage.xhtml">
     >
@@ -57,6 +58,10 @@
 
             .panel {
                 margin-bottom: 2rem;
+            }
+
+            .field.slider {
+                width: 40rem;
             }
         </style>
     </ui:define>
@@ -256,15 +261,19 @@
                             <div>#{msg[deviceRegistrationBacking.selectedBrandCategory]}</div>
                         </div>
                         <div class="ui-fluid">
-                            <!--                    <div class="formgroup-inline">-->
-                            <!--                        <div class="field slider">-->
-                            <!--                            <p:outputLabel for="age" value="Estimated Age (years)"/>-->
-                            <!--                            <p:slider id="age-slider" for="age" maxValue="25" styleClass="age-slider"/>-->
-                            <!--                        </div>-->
-                            <!--                        <div class="field">-->
-                            <!--                            <p:inputText id="age" size="2"/>-->
-                            <!--                        </div>-->
-                            <!--                    </div>-->
+                            <div class="formgroup-inline">
+                                <div class="field slider">
+                                    <p:outputLabel for="age" value="Estimated Age (years)"/>
+                                    <p:slider id="age-slider" for="age" maxValue="25" styleClass="age-slider">
+                                        <p:ajax event="slideEnd" listener="#{deviceRegistrationBacking.onSlideEnd}"
+                                                update="@form" process="@this"/>
+                                    </p:slider>
+                                </div>
+                                <div class="field">
+                                    <p:inputText id="age" size="2" value="#{deviceRegistrationBacking.selectedAge}">
+                                    </p:inputText>
+                                </div>
+                            </div>
                             <div class="field">
                                 <p:outputLabel for="age-category" value="Age Category (years)"/>
                                 <p:selectOneRadio id="age-category"
@@ -336,11 +345,17 @@
                             <p:divider/>
                             <div class="traffic-lights">
                                 <vine:traffic-light label="Commercial viability"
-                                                    color="#{deviceRegistrationBacking.saleabilityColor}"/>
+                                                    color="#{deviceRegistrationBacking.saleabilityColor}"
+                                                    value="#{of:formatNumber(bayesBacking.saleabilityPosterior, '#.000')}"
+                                />
                                 <vine:traffic-light label="Spare parts quality"
-                                                    color="#{deviceRegistrationBacking.sparePartsQualityColor}"/>
+                                                    color="#{deviceRegistrationBacking.sparePartsQualityColor}"
+                                                    value="#{of:formatNumber(bayesBacking.sparePartsQualityPosterior, '#.000')}"
+                                />
                                 <vine:traffic-light label="Risk of warranty return"
-                                                    color="#{deviceRegistrationBacking.deviceFailInWarrantyColor}"/>
+                                                    color="#{deviceRegistrationBacking.deviceFailInWarrantyColor}"
+                                                    value="#{of:formatNumber(bayesBacking.deviceFailInWarrantyPosterior, '#.000')}"
+                                />
                             </div>
                         </div>
                     </p:panel>

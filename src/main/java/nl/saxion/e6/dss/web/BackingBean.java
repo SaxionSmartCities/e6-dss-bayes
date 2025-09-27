@@ -21,7 +21,7 @@ import java.util.List;
  */
 public class BackingBean {
     @Inject
-    protected Logger logger;
+    private Logger logger;
 
     public BackingBean() {
 //        if (logger.isDebugEnabled()) {

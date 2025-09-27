@@ -23,8 +23,14 @@ public class FacesUtils {
     }
 
     public static void logError(String msg, Exception e, Logger logger) {
-        if (logger != null) {
-            String message = String.join("\n\t", ExceptionUtil.unwindException(msg, e));
+        String message = String.join("\n\t", ExceptionUtil.unwindException(msg, e));
+        if (logger == null) {
+            System.err.println(message);
+            if (e instanceof RuntimeException) {
+                e.printStackTrace();
+            }
+
+        } else {
             if (e instanceof RuntimeException) {
                 logger.error(message, e);
             } else {

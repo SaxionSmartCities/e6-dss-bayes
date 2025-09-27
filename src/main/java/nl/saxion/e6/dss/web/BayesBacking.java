@@ -8,7 +8,6 @@ import nl.saxion.e6.dss.domain.AgeCategory;
 import nl.saxion.e6.dss.domain.BrandCategory;
 import nl.saxion.e6.dss.domain.UsageIntensity;
 import nl.saxion.e6.dss.domain.VisualCondition;
-import nl.saxion.e6.dss.utils.Logging;
 import nl.saxion.e6.dss.web.util.FacesUtils;
 import smile.Network;
 import smile.SMILEException;
@@ -29,10 +28,12 @@ import java.util.stream.IntStream;
  */
 @Named
 @SessionScoped
-@Logging
-public class BayesBacking extends BackingBean implements Serializable {
+//@Logging
+public class BayesBacking implements Serializable {
     @Serial
     private static final long serialVersionUID = 2620263036021662114L;
+//    @Inject
+//    private Logger logger;
 
     private Network net;
 
@@ -47,9 +48,8 @@ public class BayesBacking extends BackingBean implements Serializable {
         try {
             net = new Network();
             net.readFile(modelPath.toString());
-            net.setEvidence("deviceWorking", "OK");
         } catch (Exception ex) {
-            FacesUtils.logError("Error creating XDSL network", ex, logger);
+            FacesUtils.logError("Error creating XDSL network", ex, null);
             throw ex;
         }
     }
@@ -87,8 +87,20 @@ public class BayesBacking extends BackingBean implements Serializable {
         setEvidence("brand", outcomeId);
     }
 
+    public void setDeviceWorking(Boolean working) {
+        String outcomeId = null;
+        if (working != null) {
+            outcomeId = working ? "OK" : "Fail";
+        }
+        setEvidence("deviceWorking", outcomeId);
+    }
+
     public void setAge(Double age) {
-        net.setContEvidence("actualAge", age);
+        if (age == null) {
+            net.clearEvidence("actualAge");
+        } else {
+            net.setContEvidence("actualAge", age);
+        }
     }
 
     public void setAgeCategory(AgeCategory category) {
@@ -142,9 +154,9 @@ public class BayesBacking extends BackingBean implements Serializable {
             }
         } catch (SMILEException ex) {
             if (ex.getErrorCode() == -26) {
-                FacesUtils.logError(String.format("Error setting evidence for %s: Conflicting evidence", nodeId), ex, logger);
+                FacesUtils.logError(String.format("Error setting evidence for %s: Conflicting evidence", nodeId), ex, null);
             } else {
-                FacesUtils.logError(String.format("Error setting evidence for %s", nodeId), ex, logger);
+                FacesUtils.logError(String.format("Error setting evidence for %s", nodeId), ex, null);
             }
         }
     }
@@ -164,6 +176,11 @@ public class BayesBacking extends BackingBean implements Serializable {
         return posterior;
     }
 
+    //    @Asynchronous
+    // Asynchrounous gives a complex error message:
+    // WELD-001527: Managed bean declaring a passivating scope has a non-serializable interceptor.
+    // Bean:  Managed Bean [class nl.saxion.e6.dss.web.BayesBacking] with qualifiers [@Default @Any @Named]
+    // Interceptor: InterceptorMetadataImpl [javaClass=class org.glassfish.enterprise.concurrent.AsynchronousInterceptor]"}}
     public void updateBeliefs() {
         net.updateBeliefs();
     }
