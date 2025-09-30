@@ -12,7 +12,7 @@ import java.util.List;
 
 @ApplicationScoped
 @Typed(BrandDao.class)
-public class BrandDao extends AbstractDao<Brand, String> {
+public class BrandDao extends AbstractDao<Brand, Long> {
 
     @SuppressWarnings("unused")
     @Inject
@@ -22,7 +22,7 @@ public class BrandDao extends AbstractDao<Brand, String> {
     private EntityManager em;
 
     public BrandDao() {
-        super(String.class, Brand.class);
+        super(Long.class, Brand.class);
     }
 
     @Override

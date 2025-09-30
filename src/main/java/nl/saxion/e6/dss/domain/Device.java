@@ -97,6 +97,7 @@ public class Device extends AbstractIdentifiable<Long> implements Serializable {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private Brand brand;
 
+    @Size(max = 64)
     @JoinColumn(name = "category", foreignKey = @ForeignKey(name = "device_category_fk"))
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     public DeviceCategory category;

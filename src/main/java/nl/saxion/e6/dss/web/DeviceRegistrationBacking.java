@@ -10,6 +10,7 @@ import nl.saxion.e6.dss.filter.Cursor;
 import nl.saxion.e6.dss.filter.DeviceCategoryFilter;
 import nl.saxion.e6.dss.filter.SortDirection;
 import nl.saxion.e6.dss.service.DeviceService;
+import nl.saxion.e6.dss.utils.Logging;
 import nl.saxion.e6.dss.web.util.FacesUtils;
 import org.primefaces.event.SelectEvent;
 import org.primefaces.event.SlideEndEvent;
@@ -30,7 +31,7 @@ import java.util.List;
  */
 @Named
 @ViewScoped
-//@Logging
+@Logging
 public class DeviceRegistrationBacking extends BackingBean implements Serializable {
     @Serial
     private static final long serialVersionUID = 3519700713373872298L;
@@ -49,6 +50,8 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     private final List<DeviceCategory> categories = new ArrayList<>();
     private DeviceCategory selectedDeviceCategory;
     private Brand selectedBrand;
+    private DeviceType selectedDeviceType;
+
     private DeviceCategoryModel deviceCategoryModel;
     private final List<SelectItem> brandCategories = new ArrayList<>();
     private BrandCategory selectedBrandCategory;
@@ -62,6 +65,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     private UsageIntensity selectedUsageIntensity;
     private ModelParameterSet modelParameterSet;
     private Integer selectedAge;
+    private boolean busy;
 
     @Inject
     private BayesBacking bayesBacking;
@@ -120,7 +124,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
 
     public void setSelectedEuCategoryName(String name) {
         selectedEuCategoryName = name;
-        selectedDeviceCategory = null;
+//        selectedDeviceCategory = null;
         categories.clear();
     }
 
@@ -140,7 +144,9 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
                 warrantyMonths = modelParameterSet.getDefaultWarrantyMonths();
             }
             bayesBacking.setWarrantyTime(Double.valueOf(warrantyMonths));
-
+            bayesBacking.setDeviceWorking(true);
+            // The next call takes 1-3 seconds!
+            bayesBacking.updateBeliefs();
         } catch (Exception ex) {
             FacesUtils.addError("Error retrieving latest device category model", ex, logger);
         }
@@ -178,6 +184,8 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         this.selectedBrand = selectedBrand;
         if (this.selectedBrand != null) {
             setSelectedBrandCategory(selectedBrand.getBrandCategory());
+        } else {
+            setSelectedBrandCategory(null);
         }
     }
 
@@ -187,7 +195,41 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
 
     public void handleSelectBrand(SelectEvent<Brand> event) {
         this.selectedBrand = event.getObject();
-        logger.debug("handleSelectBrand - Selected brand is: {}", selectedBrand.getId());
+        logger.debug("handleSelectBrand - Selected brand is: {}", selectedBrand != null ? selectedBrand.getId() : "<null>");
+        if (this.selectedBrand != null) {
+            setSelectedBrandCategory(selectedBrand.getBrandCategory());
+        } else {
+            setSelectedBrandCategory(null);
+        }
+    }
+
+    public DeviceType getSelectedDeviceType() {
+        return selectedDeviceType;
+    }
+
+    public void setSelectedDeviceType(DeviceType selectedDeviceType) {
+        this.selectedDeviceType = selectedDeviceType;
+    }
+
+    public List<DeviceType> completeDeviceTypeList(String query) {
+        return deviceService.searchDeviceType(query);
+    }
+
+    public void handleSelectDeviceType(SelectEvent<DeviceType> event) {
+        this.selectedDeviceType = event.getObject();
+        logger.debug("handleSelectDeviceType - Selected type is: {}", selectedDeviceType != null ? selectedDeviceType.getId() : "<null>");
+        if (this.selectedDeviceType != null) {
+            // Lookup the device category
+            DeviceCategory dc = deviceService.findDeviceCategory(selectedDeviceType.getDeviceCategory().getId());
+            if (useEu10) {
+                setSelectedEuCategoryName(dc.getCategoryEu10());
+            } else {
+                setSelectedEuCategoryName(dc.getCategoryEu6());
+            }
+            setSelectedDeviceCategory(dc);
+        } else {
+            setSelectedDeviceCategory(null);
+        }
     }
 
     public DeviceCategoryModel getDeviceCategoryModel() {
@@ -339,8 +381,6 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         this.selectedBrandCategory = category;
         try {
             bayesBacking.setBrandReputation(category);
-            bayesBacking.setDeviceWorking(true);
-            bayesBacking.updateBeliefs();
 //            var model = deviceService.findLatestByBrandCategory(category);
 //            bayesBacking.setBrandReputationFactors(model.getWeibullScaleFactor(), model.getWeibullShapeFactor());
         } catch (Exception ex) {
@@ -370,5 +410,11 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
 //        logger.debug("Prob(Device Fail in Warranty) = {}", prob);
         var t = modelParameterSet.getMaxFailInWarrantyChance();
         return prob <= t - failMargin ? "green" : (prob <= t + failMargin ? "orange" : "red");
+    }
+
+    public int getWarrantyPeriod() {
+        return deviceCategoryModel != null && deviceCategoryModel.getWarrantyMonths() != null
+                ? deviceCategoryModel.getWarrantyMonths()
+                : modelParameterSet.getDefaultWarrantyMonths();
     }
 }

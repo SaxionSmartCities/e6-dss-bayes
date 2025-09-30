@@ -73,7 +73,6 @@ public class BrandBacking extends BackingBean implements Serializable {
             Brand b = new Brand();
             b.setDisplayName(brandName);
             b.setBrandCategory(brandCategory);
-            b.setId(brandName.toLowerCase().replaceAll("\\s", ""));
             deviceService.saveBrand(b);
         } catch (Exception e) {
             FacesUtils.addError("Error saving account", e, logger);

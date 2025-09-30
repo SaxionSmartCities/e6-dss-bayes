@@ -9,6 +9,7 @@ import jakarta.faces.convert.FacesConverter;
 import jakarta.inject.Inject;
 import nl.saxion.e6.dss.domain.Brand;
 import nl.saxion.e6.dss.service.DeviceService;
+import org.apache.commons.lang3.math.NumberUtils;
 import org.slf4j.Logger;
 
 
@@ -31,7 +32,9 @@ public class BrandConverter implements Converter<Brand> {
     public Brand getAsObject(FacesContext context, UIComponent component, String value) {
         Brand b = null;
         if (value != null && !value.isEmpty()) {
-            b = deviceService.findBrand(value).orElse(null);
+            if (NumberUtils.isCreatable(value)) {
+                b = deviceService.findBrand(Long.parseLong(value)).orElse(null);
+            }
         }
         if (b == null) {
             throw new ConverterException(
@@ -47,7 +50,7 @@ public class BrandConverter implements Converter<Brand> {
     public String getAsString(FacesContext context, UIComponent component, Brand modelValue) {
         String value = null;
         if (modelValue != null) {
-            value = modelValue.getId();
+            value = modelValue.getId().toString();
             if (logger.isTraceEnabled()) {
                 logger.trace("AsString Brand {} --> {}}", modelValue.getId(), value);
             }

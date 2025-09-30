@@ -15,10 +15,15 @@ import java.io.Serializable;
 @NamedEntityGraph(
         name = Brand.DEFAULT_GRAPH
 )
-@Table(name = "brand")
+@Table(name = "brand",
+        uniqueConstraints = {
+                // The database constraint should ignore the case.
+                @UniqueConstraint(name = "cs_brand_name_unique", columnNames = {"name"})
+        })
 @Vetoed
+@SequenceGenerator(name = "brand_sg", sequenceName = "brand_seq", allocationSize = 1, initialValue = 50)
 @Cacheable(true)
-public class Brand extends AbstractIdentifiable<String> implements Serializable {
+public class Brand extends AbstractIdentifiable<Long> implements Serializable {
     public static final String DEFAULT_GRAPH = "brand-default-graph";
     @Serial
     private static final long serialVersionUID = -9058584216078884171L;
@@ -27,7 +32,16 @@ public class Brand extends AbstractIdentifiable<String> implements Serializable 
      * The canonical brand name, lowercase, no spaces.
      */
     @Id
-    private String id;
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "brand_sg")
+    private Long id;
+
+    /**
+     * The brand in lower case without spaces, for checking uniqueness.
+     */
+    @NotNull
+    @Size(max = 64)
+    @Column(name = "name")
+    private String name;
 
     /**
      * The brand name as displayed in the GUI.
@@ -41,12 +55,22 @@ public class Brand extends AbstractIdentifiable<String> implements Serializable 
     @Column(name = "brand_category")
     private BrandCategory brandCategory;
 
-    public String getId() {
+    @Override
+    public Long getId() {
         return id;
     }
 
-    public void setId(String id) {
+    @Override
+    public void setId(Long id) {
         this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 
     public String getDisplayName() {

@@ -10,6 +10,7 @@ import nl.saxion.e6.dss.filter.Cursor;
 import nl.saxion.e6.dss.filter.DeviceCategoryFilter;
 import nl.saxion.e6.dss.filter.PagedResult;
 import nl.saxion.e6.dss.repository.*;
+import nl.saxion.e6.dss.utils.Logging;
 import org.slf4j.Logger;
 
 import java.io.Serial;
@@ -28,7 +29,7 @@ import java.util.Optional;
  */
 
 @Stateless
-//@Logging
+@Logging
 public class DeviceService implements Serializable {
     @Serial
     private static final long serialVersionUID = -3160993096687246228L;
@@ -56,6 +57,9 @@ public class DeviceService implements Serializable {
     @Inject
     private ModelParameterSetDao modelParameterSetDao;
 
+    @Inject
+    private DeviceTypeDao deviceTypeDao;
+
     public DeviceCategory findDeviceCategory(long id) {
         return deviceCategoryDao.find(id).orElseThrow(() -> new NoResultException("DeviceCategory: " + id));
     }
@@ -80,8 +84,8 @@ public class DeviceService implements Serializable {
         return new PagedResult<>(results, cursor, ids.getTotalCount());
     }
 
-    public Optional<Brand> findBrand(String name) {
-        return brandDao.loadGraph(name, Brand.DEFAULT_GRAPH);
+    public Optional<Brand> findBrand(Long id) {
+        return brandDao.loadGraph(id, Brand.DEFAULT_GRAPH);
     }
 
     public List<Brand> searchBrand(String startsWith) {
@@ -89,6 +93,7 @@ public class DeviceService implements Serializable {
     }
 
     public void saveBrand(Brand brand) {
+        brand.setName(brand.getDisplayName().toLowerCase().replaceAll("\\s", ""));
         brandDao.save(brand);
     }
 
@@ -104,4 +109,11 @@ public class DeviceService implements Serializable {
         return modelParameterSetDao.findLatest();
     }
 
+    public Optional<DeviceType> findDeviceType(Long id) {
+        return deviceTypeDao.loadGraph(id, DeviceType.DEFAULT_GRAPH);
+    }
+
+    public List<DeviceType> searchDeviceType(String contains) {
+        return deviceTypeDao.searchDeviceTypeByDisplayName(contains);
+    }
 }

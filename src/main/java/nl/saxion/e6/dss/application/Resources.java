@@ -11,6 +11,7 @@ import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import smilehelper.SmileHelper;
 
 /**
  * This class uses CDI to alias Java EE resources, such as the persistence context, to CDI beans
@@ -38,6 +39,6 @@ public class Resources {
     private EntityManager em;
 
     static {
-        smile.SmileHelper.triggerSmileLibrary();
+        SmileHelper.triggerSmileLibrary();
     }
 }

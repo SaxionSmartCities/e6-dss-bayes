@@ -11,14 +11,14 @@ VALUES (3, current_timestamp, null, 'C', 0.77, 0.8);
 DROP TABLE IF EXISTS public.unu_keys;
 CREATE TABLE IF NOT EXISTS public.unu_keys
 (
-    id            bigint                                              NOT NULL,
+    unu_key       bigint                                              NOT NULL,
     description   character varying(256) COLLATE pg_catalog."default" NOT NULL,
     category_eu6  character varying(64) COLLATE pg_catalog."default"  NOT NULL,
     category_eu10 character varying(64) COLLATE pg_catalog."default"  NOT NULL,
     shape         character varying(8)                                NOT NULL,
     scale         character varying(8)                                NOT NULL,
     standard      character varying(1) COLLATE pg_catalog."default"   NOT NULL,
-    CONSTRAINT unu_keys_pkey PRIMARY KEY (id)
+    CONSTRAINT unu_keys_pkey PRIMARY KEY (unu_key)
 );
 
 COPY public.unu_keys
@@ -28,7 +28,7 @@ COPY public.unu_keys
 -- Copy the UNU table into our format. Note the splitting of the original description
 -- into a display name and an explanation
 INSERT INTO device_category (id, display_name, explanation, category_eu6, category_eu10, standard)
-SELECT id,
+SELECT unu_key,
        trim(split_part(description, '(', 1)),
        '(' || trim(split_part(description, '(', 2)),
        trim(category_eu6),
@@ -43,11 +43,11 @@ WHERE explanation = '(';
 
 -- Instead of messing with the locale we just replace the ',' with a '.'.
 INSERT INTO device_category_model (id, start_time, weibull_shape, weibull_scale, device_category)
-SELECT id,
+SELECT unu_key,
        current_timestamp,
        to_number(replace(shape, ',', '.'), '999.99'),
        to_number(replace(scale, ',', '.'), '999.99'),
-       id
+       unu_key
 FROM unu_keys;
 --DROP TABLE IF EXISTS public.unu_keys;
 
@@ -69,10 +69,8 @@ COPY public.brand_raw (brand, brand_category)
     FROM 'E:\\Projects\\Saxion\\E6\\e6-dss-app\\data\\ord_brands.csv'
     WITH (HEADER True, FORMAT csv, DELIMITER ';');
 
-CREATE UNIQUE INDEX brand_name_unique_idx on brand (lower(id));
-
-INSERT INTO brand (id, display_name, brand_category)
-SELECT replace(lower(brand), ' ', ''), trim(brand), trim(brand_category)
+INSERT INTO brand (id, name, display_name, brand_category)
+SELECT nextval('brand_seq'), replace(lower(brand), ' ', ''), trim(brand), trim(brand_category)
 FROM brand_raw;
 
 DROP TABLE IF EXISTS public.brand_raw;
@@ -82,5 +80,23 @@ VALUES (nextval('model__version_seq'), current_timestamp, 1, 'Initial version');
 
 INSERT INTO model_parameter_set (id, start_time, default_warranty_months, default_weibull_scale, default_weibull_shape,
                                  max_fail_in_warranty_chance, min_saleability_good_chance, min_spare_parts_good_chance)
-VALUES (nextval('model_parameter_set_seq'), current_timestamp, 12, 10.0, 2.0,
+VALUES (nextval('model_parameter_set_seq'), current_timestamp, 6, 10.0, 2.0,
         0.075, 0.50, 0.50);
+
+DROP TABLE IF EXISTS public.device_type_raw;
+CREATE TABLE IF NOT EXISTS public.device_type_raw
+(
+    unu_key     bigint                                             NOT NULL,
+    device_type character varying(64) COLLATE pg_catalog."default" NOT NULL,
+    CONSTRAINT device_type_unique UNIQUE (device_type)
+);
+
+COPY public.device_type_raw (unu_key, device_type)
+    FROM 'E:\\Projects\\Saxion\\E6\\e6-dss-app\\data\\unukeys-products.csv'
+    WITH (HEADER True, FORMAT csv, DELIMITER ';');
+
+INSERT INTO device_type (id, name, display_name, device_category)
+SELECT nextval('device_type_seq'), replace(lower(device_type), ' ', ''), device_type, unu_key
+FROM device_type_raw;
+
+--DROP TABLE IF EXISTS public.device_type_raw;
