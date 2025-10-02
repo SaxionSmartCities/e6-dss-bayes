@@ -1,16 +1,20 @@
 package nl.saxion.e6.dss.web;
 
 import jakarta.annotation.PostConstruct;
+import jakarta.enterprise.event.Observes;
+import jakarta.enterprise.event.Reception;
 import jakarta.faces.model.SelectItem;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import nl.saxion.e6.dss.annotation.EuCategorization;
 import nl.saxion.e6.dss.domain.*;
 import nl.saxion.e6.dss.filter.Cursor;
 import nl.saxion.e6.dss.filter.DeviceCategoryFilter;
 import nl.saxion.e6.dss.filter.SortDirection;
 import nl.saxion.e6.dss.service.DeviceService;
 import nl.saxion.e6.dss.web.util.FacesUtils;
+import org.primefaces.event.FlowEvent;
 import org.primefaces.event.SelectEvent;
 import org.primefaces.event.SlideEndEvent;
 import org.slf4j.Logger;
@@ -42,10 +46,9 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     private DeviceService deviceService;
     @Inject
     private LocaleBacking localeBacking;
+    @Inject
+    private SettingsBacking settingsBacking;
 
-    private boolean useEu10 = true;
-    private boolean standardOnly = true;
-    private final List<String> euCategories = new ArrayList<>();
     private String selectedEuCategoryName;
     private final List<DeviceCategory> categories = new ArrayList<>();
     private DeviceCategory selectedDeviceCategory;
@@ -63,6 +66,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     private VisualCondition selectedVisualCondition;
     private final List<SelectItem> usageIntensities = new ArrayList<>();
     private UsageIntensity selectedUsageIntensity;
+
     private ModelParameterSet modelParameterSet;
     private Integer selectedAge;
     private boolean busy;
@@ -111,23 +115,33 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         modelParameterSet = deviceService.findLatestModelParameterSet();
     }
 
-    public List<String> getEuCategories() {
-        if (euCategories.isEmpty()) {
-            euCategories.addAll(deviceService.listEuCategories(isUseEu10(), isStandardOnly()));
+    public String onFlowProcess(FlowEvent event) {
+        String nextStep = event.getNewStep();
+        if (nextStep.equals("device-category-tab") && selectedDeviceType != null) {
+            String oldStep = event.getOldStep();
+            if (oldStep.equals("brand-tab")) {
+                nextStep = "age-tab";
+            } else {
+                nextStep = "brand-tab";
+            }
         }
-        return euCategories;
+        return nextStep;
+    }
+
+    public void refreshOnEuCategorizationChange(@Observes(notifyObserver = Reception.IF_EXISTS) @EuCategorization String category) {
+        categories.clear();
     }
 
     public List<DeviceCategory> getCategories() {
         if (categories.isEmpty() && selectedEuCategoryName != null) {
 //            logger.debug("getCategories() called with selectedEu6CategoryName {}", selectedEuCategoryName);
             var filter = new DeviceCategoryFilter(SortDirection.ASC);
-            if (useEu10) {
+            if (settingsBacking.isEu10CategorisationPreferred()) {
                 filter.setCategoryEu10(selectedEuCategoryName);
             } else {
                 filter.setCategoryEu6(selectedEuCategoryName);
             }
-            filter.setStandardOnly(standardOnly);
+            filter.setStandardOnly(settingsBacking.isStandardCategoriesOnly());
             var cursor = new Cursor();
             categories.addAll(deviceService.getDeviceCategories(null, filter, cursor).getData());
             if (categories.size() == 1) {
@@ -173,30 +187,6 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         } catch (Exception ex) {
             FacesUtils.addError("Error retrieving latest device category model", ex, logger);
         }
-    }
-
-    public boolean isUseEu10() {
-        return useEu10;
-    }
-
-    public void setUseEu10(boolean useEu10) {
-        this.useEu10 = useEu10;
-        selectedEuCategoryName = null;
-        selectedDeviceCategory = null;
-        euCategories.clear();
-        categories.clear();
-    }
-
-    public boolean isStandardOnly() {
-        return standardOnly;
-    }
-
-    public void setStandardOnly(boolean standardOnly) {
-        this.standardOnly = standardOnly;
-        selectedEuCategoryName = null;
-        selectedDeviceCategory = null;
-        euCategories.clear();
-        categories.clear();
     }
 
     public Brand getSelectedBrand() {
@@ -248,7 +238,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         if (this.selectedDeviceType != null) {
             // Lookup the device category
             DeviceCategory dc = deviceService.findDeviceCategory(selectedDeviceType.getDeviceCategory().getId());
-            if (useEu10) {
+            if (settingsBacking.isEu10CategorisationPreferred()) {
                 setSelectedEuCategoryName(dc.getCategoryEu10());
             } else {
                 setSelectedEuCategoryName(dc.getCategoryEu6());
@@ -428,6 +418,12 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     private static final double qualityMargin = 0.05;
     private static final double failMargin = 0.01;
 
+    public String getEstimatedQualityColor() {
+        var prob = bayesBacking.getEstimatedQualityPosterior();
+        var t = 0.5;
+        return prob >= t + qualityMargin ? "green" : (prob >= t - qualityMargin ? "orange" : "red");
+    }
+
     public String getSaleabilityColor() {
         var prob = bayesBacking.getSaleabilityPosterior();
 //        logger.debug("Prob(Saleability) = {}", prob);
@@ -488,4 +484,9 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     public void setExpertExplanation(String explanation) {
         this.expertExplanation = explanation;
     }
+
+    public ModelParameterSet getModelParameterSet() {
+        return modelParameterSet;
+    }
+
 }

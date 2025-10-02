@@ -10,6 +10,7 @@
     <cc:attribute name="label" default=""/>
     <cc:attribute name="value" default=""/>
     <cc:attribute name="explain" default=""/>
+    <cc:attribute name="threshold" default=""/>
 </cc:interface>
 <cc:implementation>
     <style>
@@ -47,7 +48,11 @@
             <span class="light" style="background-color: #{cc.attrs.color eq 'green' ? 'green' : 'inherit'};"/>
         </div>
         <span><h:outputText value="#{cc.attrs.value}" rendered="#{not empty cc.attrs.value}"/></span>
-        <small><h:outputText value="#{cc.attrs.explain}" rendered="#{not empty cc.attrs.explain}"/></small>
+        <div>
+            <small><h:outputText value="#{cc.attrs.explain}" rendered="#{not empty cc.attrs.explain}"/></small>
+            <br/>
+            <small><h:outputText value="Threshold: #{cc.attrs.threshold}" rendered="#{not empty cc.attrs.threshold}"/></small>
+        </div>
     </div>
 </cc:implementation>
 </html>

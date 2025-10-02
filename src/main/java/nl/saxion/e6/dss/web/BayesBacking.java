@@ -201,6 +201,10 @@ public class BayesBacking implements Serializable {
         return getPosterior("deviceStillWorking", "Fail");
     }
 
+    public double getEstimatedQualityPosterior() {
+        return getPosterior("estimatedQuality", "High");
+    }
+
     public void test() {
         try (Network net = new Network()) {
             net.readFile("E:\\Projects\\Saxion\\E6\\E6-dss-app\\data\\VentureBN.xdsl");

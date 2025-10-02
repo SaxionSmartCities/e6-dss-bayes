@@ -5,20 +5,29 @@
         xmlns:vine="jakarta.faces.composite/vine"
 >
     <div class="traffic-lights">
-        <vine:traffic-light label="Commercial viability"
+        <vine:traffic-light label="Estimated quality"
+                            color="#{deviceRegistrationBacking.estimatedQualityColor}"
+                            value="#{of:formatNumber(bayesBacking.estimatedQualityPosterior, '#0.000')}"
+                            explain="The estimation of the overall quality of the device."
+                            threshold="#{of:formatNumber(deviceRegistrationBacking.modelParameterSet.minSaleabilityGoodChance, '#0.00')}"
+        />
+        <vine:traffic-light label="Marketability"
                             color="#{deviceRegistrationBacking.saleabilityColor}"
-                            value="#{of:formatNumber(bayesBacking.saleabilityPosterior, '#.000')}"
+                            value="#{of:formatNumber(bayesBacking.saleabilityPosterior, '#0.000')}"
                             explain="Is the device attractive for buyers or is it just occupying shelf-space?"
+                            threshold="#{of:formatNumber(deviceRegistrationBacking.modelParameterSet.minSaleabilityGoodChance, '#0.00')}"
         />
         <vine:traffic-light label="Spare parts quality"
                             color="#{deviceRegistrationBacking.sparePartsQualityColor}"
-                            value="#{of:formatNumber(bayesBacking.sparePartsQualityPosterior, '#.000')}"
+                            value="#{of:formatNumber(bayesBacking.sparePartsQualityPosterior, '#0.000')}"
                             explain="Does the device has potential for harvesting spare parts?"
+                            threshold="#{of:formatNumber(deviceRegistrationBacking.modelParameterSet.minSparePartsGood_Chance, '#0.00')}"
         />
-        <vine:traffic-light label="Risk of warranty return"
+        <vine:traffic-light label="Risk of warranty claim"
                             color="#{deviceRegistrationBacking.deviceFailInWarrantyColor}"
-                            value="#{of:formatNumber(bayesBacking.deviceFailInWarrantyPosterior, '#.000')}"
+                            value="#{of:formatNumber(bayesBacking.deviceFailInWarrantyPosterior, '#0.000')}"
                             explain="Is the risk of an early failure during the warranty period acceptable?"
+                            threshold="#{of:formatNumber(deviceRegistrationBacking.modelParameterSet.maxFailInWarrantyChance, '#0.00')}"
         />
     </div>
 </ui:composition>

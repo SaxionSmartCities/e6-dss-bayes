@@ -4,49 +4,98 @@
         xmlns:ui="jakarta.faces.facelets"
         xmlns:fn="jakarta.tags.functions"
 >
-    <div class="two-column-grid panel">
-        <ui:fragment rendered="#{not empty deviceRegistrationBacking.selectedBrand and fn:contains(content, 'BR')}">
-            <div><strong>Brand</strong></div>
-            <div>#{deviceRegistrationBacking.selectedBrand.displayName}
-                <h:outputText rendered="#{not empty deviceRegistrationBacking.modelType}">
-                    (#{deviceRegistrationBacking.modelType})
-                </h:outputText>
-            </div>
-        </ui:fragment>
-        <ui:fragment
-                rendered="#{not empty deviceRegistrationBacking.selectedBrandCategory  and fn:contains(content, 'BR')}">
-            <div><strong>Brand Reputation</strong></div>
-            <div>#{msg[deviceRegistrationBacking.selectedBrandCategory]}</div>
-        </ui:fragment>
-        <ui:fragment
-                rendered="#{not empty deviceRegistrationBacking.selectedDeviceType and fn:contains(content, 'BR')}">
-            <div><strong>Device Type</strong></div>
-            <div>#{deviceRegistrationBacking.selectedDeviceType.displayName}</div>
-        </ui:fragment>
-        <ui:fragment
-                rendered="#{not empty deviceRegistrationBacking.selectedDeviceCategory and fn:contains(content, 'DC')}">
-            <div><strong>Device Category</strong></div>
-            <div>#{deviceRegistrationBacking.selectedDeviceCategory.displayName}</div>
-            <ui:fragment rendered="#{not empty deviceRegistrationBacking.warrantyPeriod}">
-                <div><strong>Warranty (months)</strong></div>
-                <div>#{deviceRegistrationBacking.warrantyPeriod}</div>
+    <style>
+        .two-column-grid {
+            display: grid;
+            grid-template-columns: 10rem 20rem;
+            grid-gap: 1rem;
+            justify-items: left;
+            align-content: start;
+        }
+
+        .panel {
+            margin-bottom: 1rem;
+        }
+    </style>
+    <div class="flex flex-row flex-wrap">
+        <div class="two-column-grid panel">
+            <ui:fragment rendered="#{fn:contains(content, 'BR')}">
+                <div><strong>Brand</strong></div>
+                <div>
+                    <h:outputText rendered="#{empty deviceRegistrationBacking.selectedBrand}"
+                                  value="#{msg.UNKNOWN}"/>
+                    <h:outputText rendered="#{not empty deviceRegistrationBacking.selectedBrand}"
+                                  value="#{deviceRegistrationBacking.selectedBrand.displayName}"/>
+                    <h:outputText rendered="#{not empty deviceRegistrationBacking.modelType}">
+                        (#{deviceRegistrationBacking.modelType})
+                    </h:outputText>
+                </div>
             </ui:fragment>
-        </ui:fragment>
-        <ui:fragment
-                rendered="#{not empty deviceRegistrationBacking.selectedAgeCategory and fn:contains(content, 'AG')}">
-            <div><strong>Age</strong></div>
-            <div>#{deviceRegistrationBacking.selectedAge} years (#{msg[deviceRegistrationBacking.selectedAgeCategory]})</div>
-        </ui:fragment>
-        <ui:fragment
-                rendered="#{not empty deviceRegistrationBacking.selectedVisualCondition and fn:contains(content, 'VC')}">
-            <div><strong>Visual condition</strong></div>
-            <div>#{msg[deviceRegistrationBacking.selectedVisualCondition]}</div>
-        </ui:fragment>
-        <ui:fragment
-                rendered="#{not empty deviceRegistrationBacking.selectedUsageIntensity and fn:contains(content, 'UI')}">
-            <div><strong>Usage intensity</strong></div>
-            <div>#{msg[deviceRegistrationBacking.selectedUsageIntensity]}</div>
-        </ui:fragment>
+            <ui:fragment rendered="#{fn:contains(content, 'BR')}">
+                <div><strong>Brand Reputation</strong></div>
+                <div>
+                    <h:outputText rendered="#{empty deviceRegistrationBacking.selectedBrandCategory}"
+                                  value="#{msg.UNKNOWN}"/>
+                    <h:outputText rendered="#{not empty deviceRegistrationBacking.selectedBrandCategory}"
+                                  value="#{msg[deviceRegistrationBacking.selectedBrandCategory]}"/>
+                </div>
+            </ui:fragment>
+            <ui:fragment rendered="#{fn:contains(content, 'BR')}">
+                <div><strong>Device Type</strong></div>
+                <div>
+                    <h:outputText rendered="#{empty deviceRegistrationBacking.selectedDeviceType}"
+                                  value="#{msg.UNKNOWN}"/>
+                    <h:outputText rendered="#{not empty deviceRegistrationBacking.selectedDeviceType}"
+                                  value="#{deviceRegistrationBacking.selectedDeviceType.displayName}"/>
+                </div>
+            </ui:fragment>
+            <ui:fragment rendered="#{fn:contains(content, 'AG')}">
+                <div><strong>Age</strong></div>
+                <div>
+                    <h:outputText rendered="#{empty deviceRegistrationBacking.selectedAgeCategory}"
+                                  value="#{msg.UNKNOWN}"/>
+                    <h:outputText rendered="#{not empty deviceRegistrationBacking.selectedAgeCategory}"
+                                  value="#{deviceRegistrationBacking.selectedAge} years (#{msg[deviceRegistrationBacking.selectedAgeCategory]})"/>
+                </div>
+            </ui:fragment>
+        </div>
+        <div class="two-column-grid panel">
+            <ui:fragment rendered="#{fn:contains(content, 'DC')}">
+                <div><strong>Device Category</strong></div>
+                <div>
+                    <h:outputText rendered="#{empty deviceRegistrationBacking.selectedDeviceCategory}"
+                                  value="#{msg.UNKNOWN}"/>
+                    <h:outputText rendered="#{not empty deviceRegistrationBacking.selectedDeviceCategory}"
+                                  value="#{deviceRegistrationBacking.selectedDeviceCategory.displayName}"/>
+                </div>
+                <div><strong>Warranty (months)</strong></div>
+                <div>
+                    <h:outputText rendered="#{empty deviceRegistrationBacking.warrantyPeriod}"
+                                  value="#{msg.UNKNOWN}"/>
+                    <h:outputText rendered="#{not empty deviceRegistrationBacking.warrantyPeriod}"
+                                  value="#{deviceRegistrationBacking.warrantyPeriod}"/>
+                </div>
+            </ui:fragment>
+            <ui:fragment rendered="#{fn:contains(content, 'VC')}">
+                <div><strong>Visual condition</strong></div>
+                <div>
+                    <h:outputText rendered="#{empty deviceRegistrationBacking.selectedVisualCondition}"
+                                  value="#{msg.UNKNOWN}"/>
+                    <h:outputText rendered="#{not empty deviceRegistrationBacking.selectedVisualCondition}"
+                                  value="#{msg[deviceRegistrationBacking.selectedVisualCondition]}"/>
+                </div>
+            </ui:fragment>
+            <ui:fragment rendered="#{fn:contains(content, 'UI')}">
+                <div><strong>Usage intensity</strong></div>
+                <div>
+                    <h:outputText rendered="#{empty deviceRegistrationBacking.selectedUsageIntensity}"
+                                  value="#{msg.UNKNOWN}"/>
+                    <h:outputText rendered="#{not empty deviceRegistrationBacking.selectedUsageIntensity}"
+                                  value="#{msg[deviceRegistrationBacking.selectedUsageIntensity]}"/>
+
+                </div>
+            </ui:fragment>
+        </div>
     </div>
 
 </ui:composition>
