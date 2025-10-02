@@ -9,6 +9,8 @@ import nl.saxion.e6.dss.domain.BrandCategory;
 import nl.saxion.e6.dss.domain.UsageIntensity;
 import nl.saxion.e6.dss.domain.VisualCondition;
 import nl.saxion.e6.dss.web.util.FacesUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import smile.Network;
 import smile.SMILEException;
 
@@ -32,8 +34,9 @@ import java.util.stream.IntStream;
 public class BayesBacking implements Serializable {
     @Serial
     private static final long serialVersionUID = 2620263036021662114L;
-//    @Inject
-//    private Logger logger;
+
+    //    @Inject
+    private static final Logger logger = LoggerFactory.getLogger(BayesBacking.class);
 
     private Network net;
 
@@ -66,7 +69,7 @@ public class BayesBacking implements Serializable {
     }
 
     public void setWarrantyTime(Double warrantyInMonths) {
-        net.setContEvidence("warrantyTime", warrantyInMonths / 12.0);
+        net.setContEvidence("warrantyTime", warrantyInMonths);
     }
 
     public void setWeibull(Double scale, Double shape) {
@@ -97,6 +100,7 @@ public class BayesBacking implements Serializable {
 
     public void setAge(Double age) {
         if (age == null) {
+            logger.debug("Clearing age evidence, isValid = {}", net.isValueValid("actualAge"));
             net.clearEvidence("actualAge");
         } else {
             net.setContEvidence("actualAge", age);

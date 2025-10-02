@@ -1,0 +1,24 @@
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="jakarta.faces.facelets"
+        xmlns:of="http://omnifaces.org/functions"
+        xmlns:vine="jakarta.faces.composite/vine"
+>
+    <div class="traffic-lights">
+        <vine:traffic-light label="Commercial viability"
+                            color="#{deviceRegistrationBacking.saleabilityColor}"
+                            value="#{of:formatNumber(bayesBacking.saleabilityPosterior, '#.000')}"
+                            explain="Is the device attractive for buyers or is it just occupying shelf-space?"
+        />
+        <vine:traffic-light label="Spare parts quality"
+                            color="#{deviceRegistrationBacking.sparePartsQualityColor}"
+                            value="#{of:formatNumber(bayesBacking.sparePartsQualityPosterior, '#.000')}"
+                            explain="Does the device has potential for harvesting spare parts?"
+        />
+        <vine:traffic-light label="Risk of warranty return"
+                            color="#{deviceRegistrationBacking.deviceFailInWarrantyColor}"
+                            value="#{of:formatNumber(bayesBacking.deviceFailInWarrantyPosterior, '#.000')}"
+                            explain="Is the risk of an early failure during the warranty period acceptable?"
+        />
+    </div>
+</ui:composition>

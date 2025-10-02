@@ -5,8 +5,6 @@
         xmlns:p="http://primefaces.org/ui"
         xmlns:ui="jakarta.faces.facelets"
         xmlns:o="http://omnifaces.org/ui"
-        xmlns:of="http://omnifaces.org/functions"
-        xmlns:vine="jakarta.faces.composite/vine"
         template="/WEB-INF/templates/basicpage.xhtml">
     >
     <ui:define name="title">DSS Home</ui:define>
@@ -23,8 +21,19 @@
                 grid-template-columns: repeat(auto-fill, 150px);
             }
 
+            .custom-radio-vert {
+                display: grid;
+                grid-template-columns: 1rem 8rem auto;
+                grid-gap: 1rem;
+                justify-items: start;
+            }
+
             .p-field-radiobutton {
                 display: inline-flex;
+            }
+
+            .p-field-radiobutton-vert {
+
             }
 
             .ui-outputlabel-label {
@@ -32,7 +41,12 @@
             }
 
             .formgroup-inline .field.slider > label {
-                margin-bottom: 0.5rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .formgroup-inline .field.slider-value {
+                margin-top: 1.5rem;
+                margin-left: 2rem;
             }
 
             .ui-slider.ui-slider-horizontal.age-slider {
@@ -61,7 +75,7 @@
             }
 
             .field.slider {
-                width: 40rem;
+                width: 75%;
             }
         </style>
     </ui:define>
@@ -113,7 +127,7 @@
 
         <h1>Device Registration</h1>
         <h:form id="device-registration-form">
-            <p:wizard id="dr-wizard" widgetVar="wizard">
+            <p:wizard id="dr-wizard" widgetVar="wizard" highlightCompletedSteps="true">
                 <p:tab id="brand-tab" title="Brand">
                     <p:panel header="Brand Selection">
                         <div class="ui-fluid">
@@ -121,14 +135,14 @@
                                 <!--                    <div style="max-width: 30rem">-->
                                 <div class="field" style="min-width: 250px">
                                     <p:outputLabel value="Brand" for="@next"/>
-                                    <p:autoComplete id="brand" widgetVar="brand" minQueryLength="1" required="true"
+                                    <p:autoComplete id="brand" widgetVar="brand" minQueryLength="2" required="true"
                                                     value="#{deviceRegistrationBacking.selectedBrand}"
                                                     completeMethod="#{deviceRegistrationBacking.completeBrandList}"
                                                     var="b" itemLabel="#{b.displayName}" itemValue="#{b}"
                                                     converter="brandConverter" converterMessage="Invalid brand name"
                                                     queryDelay="300"
                                                     scrollHeight="350"
-                                                    placeholder="Enter first characters of brand name"
+                                                    placeholder="Enter some characters of brand name"
                                     >
                                         <!-- The 'normal' ajax cannot  be used, because it would abort the dialog setup -->
                                         <p:ajax event="itemSelect"
@@ -144,7 +158,7 @@
                                 <div class="field" style="min-width: 250px">
                                     <p:outputLabel for="model" value="Model/Type"/>
                                     <p:inputText id="model" placeholder="Enter model type if known"
-                                                 value="#{deviceRegistrationBacking.brandType}"/>
+                                                 value="#{deviceRegistrationBacking.modelType}"/>
                                 </div>
                             </div>
                             <div class="field">
@@ -193,6 +207,10 @@
                 </p:tab>
                 <p:tab id="device-category-tab" title="Device Category">
                     <p:panel header="Device Category Selection">
+                        <ui:include src="WEB-INF/includes/device-info.xhtml">
+                            <ui:param name="content" value="BR"/>
+                        </ui:include>
+                        <p:divider/>
                         <div class="ui-fluid">
                             <div class="formgroup-inline">
                                 <div class="field">
@@ -255,39 +273,31 @@
                                                 </div>
                                             </ui:repeat>
                                         </f:facet>
-                                        <p:ajax update="@form" process="@this" oncomplete="PF('wizard').next()"/>
+                                        <p:ajax update="@form" process="@this"/>
+                                        <!--  oncomplete="PF('wizard').next()" -->
                                     </p:selectOneRadio>
                                 </div>
                             </ui:fragment>
                         </div>
                     </p:panel>
                 </p:tab>
-                <p:tab id="condition-tab" title="Condition">
-                    <p:panel header="Device Condition Details">
-                        <div class="two-column-grid panel">
-                            <div><strong>Device Category</strong></div>
-                            <div>#{deviceRegistrationBacking.selectedDeviceCategory.displayName}</div>
-                            <div><strong>Warranty (months)</strong></div>
-                            <div>#{deviceRegistrationBacking.warrantyPeriod}</div>
-                            <div><strong>Brand</strong></div>
-                            <div>#{deviceRegistrationBacking.selectedBrand.displayName}
-                                <h:outputText rendered="#{not empty deviceRegistrationBacking.brandType}">
-                                    (#{deviceRegistrationBacking.brandType})
-                                </h:outputText>
-                            </div>
-                            <div><strong>Brand Reputation</strong></div>
-                            <div>#{msg[deviceRegistrationBacking.selectedBrandCategory]}</div>
-                        </div>
+                <p:tab id="age-tab" title="Age">
+                    <p:panel header="Device age assessment">
+                        <ui:include src="WEB-INF/includes/device-info.xhtml">
+                            <ui:param name="content" value="BR DC"/>
+                        </ui:include>
+                        <p:divider/>
                         <div class="ui-fluid">
                             <div class="formgroup-inline">
                                 <div class="field slider">
                                     <p:outputLabel for="age" value="Estimated Age (years)"/>
-                                    <p:slider id="age-slider" for="age" maxValue="25" styleClass="age-slider">
+                                    <p:slider id="age-slider" for="age" maxValue="#{deviceRegistrationBacking.maxAge}"
+                                              styleClass="age-slider">
                                         <p:ajax event="slideEnd" listener="#{deviceRegistrationBacking.onSlideEnd}"
                                                 update="@form" process="@this"/>
                                     </p:slider>
                                 </div>
-                                <div class="field">
+                                <div class="field slider-value">
                                     <p:inputText id="age" size="2" value="#{deviceRegistrationBacking.selectedAge}">
                                     </p:inputText>
                                 </div>
@@ -313,189 +323,144 @@
                                     <p:ajax update="@form" process="@this"/>
                                 </p:selectOneRadio>
                             </div>
-                            <ui:fragment rendered="#{not empty deviceRegistrationBacking.selectedAgeCategory}">
-                                <div class="field">
-                                    <p:outputLabel for="visual-condition" value="Visual Condition"/>
-                                    <p:selectOneRadio id="visual-condition"
-                                                      value="#{deviceRegistrationBacking.selectedVisualCondition}"
-                                                      styleClass="custom-radio small">
-                                        <f:selectItems value="#{deviceRegistrationBacking.visualConditions}"/>
-                                        <f:facet name="custom">
+                        </div>
+                        <p:divider/>
+                        <ui:include src="WEB-INF/includes/traffic-lights.xhtml"/>
+                    </p:panel>
+                </p:tab>
+                <p:tab id="visual-condition-tab" title="Visual Condition">
+                    <p:panel header="Device Visual Condition Assessment">
+                        <ui:include src="WEB-INF/includes/device-info.xhtml">
+                            <ui:param name="content" value="BR DC AG"/>
+                        </ui:include>
+                        <p:divider/>
+                        <p>Assess the visual condition of the device from a first impression.
+                            Dust, if easy to remove with a finger, is not an issue unless it appears to be paint or corrosive spots.
+                        </p>
+                        <div class="ui-fluid">
+                            <div class="field">
+                                <p:outputLabel for="visual-condition" value="Visual Condition"/>
+                                <p:selectOneRadio id="visual-condition"
+                                                  value="#{deviceRegistrationBacking.selectedVisualCondition}"
+                                >
+                                    <f:selectItems value="#{deviceRegistrationBacking.visualConditions}"/>
+                                    <f:facet name="custom">
+                                        <div class="custom-radio-vert">
                                             <ui:repeat value="#{deviceRegistrationBacking.visualConditions}" var="vcs"
                                                        varStatus="vs">
-                                                <div class="p-field-radiobutton" role="radio">
-                                                    <p:radioButton id="vcs" for="@form:visual-condition"
-                                                                   itemIndex="#{vs.index}"/>
-                                                    <p:outputLabel for="vcs">
-                                                        #{vcs.label}
-                                                    </p:outputLabel>
-                                                </div>
+                                                <p:radioButton id="vcs" for="@form:visual-condition"
+                                                               itemIndex="#{vs.index}"/>
+                                                <p:outputLabel for="vcs">
+                                                    #{vcs.label}
+                                                </p:outputLabel>
+                                                <small>#{vcs.description}</small>
                                             </ui:repeat>
-                                        </f:facet>
-                                        <p:ajax update="@form" process="@this"/>
-                                    </p:selectOneRadio>
-                                </div>
-                                <ui:fragment rendered="#{not empty deviceRegistrationBacking.selectedVisualCondition}">
-                                    <div class="field">
-                                        <p:outputLabel for="usage-intensity" value="Usage Intensity"/>
-                                        <p:selectOneRadio id="usage-intensity"
-                                                          value="#{deviceRegistrationBacking.selectedUsageIntensity}"
-                                                          styleClass="custom-radio small">
-                                            <f:selectItems value="#{deviceRegistrationBacking.usageIntensities}"/>
-                                            <f:facet name="custom">
-                                                <ui:repeat value="#{deviceRegistrationBacking.usageIntensities}"
-                                                           var="uis"
-                                                           varStatus="vs">
-                                                    <div class="p-field-radiobutton" role="radio">
-                                                        <p:radioButton id="uis" for="@form:usage-intensity"
-                                                                       itemIndex="#{vs.index}"/>
-                                                        <p:outputLabel for="uis">
-                                                            #{uis.label}
-                                                        </p:outputLabel>
-                                                    </div>
-                                                </ui:repeat>
-                                            </f:facet>
-                                            <p:ajax update="@form" process="@this"/>
-                                        </p:selectOneRadio>
-                                    </div>
-                                </ui:fragment>
-                            </ui:fragment>
+                                        </div>
+                                    </f:facet>
+                                    <p:ajax update="@form" process="@this"/>
+                                </p:selectOneRadio>
+                            </div>
+                        </div>
+                        <p:divider/>
+                        <ui:include src="WEB-INF/includes/traffic-lights.xhtml"/>
+                    </p:panel>
+                </p:tab>
+                <p:tab id="usage-intensity-tab" title="Usage Intensity">
+                    <p:panel header="Device Usage Intensity Assessment">
+                        <ui:include src="WEB-INF/includes/device-info.xhtml">
+                            <ui:param name="content" value="BR DC AG VC"/>
+                        </ui:include>
+                        <p:divider/>
+                        <p>The technical assessment involves taking the product in one’s hand or to move it around to
+                            observe how it feels and whether there are weird sounds. It is a tactile assessment as
+                            opposed to a visual one. Feel the moving parts, assess sealings, press rubber parts that are
+                            supposed to be soft. If applicable, check the bearings and hinges of the moving parts.
+                            Does it still feel solid?
+                        </p>
+                        <div class="ui-fluid">
+                            <div class="field">
+                                <p:outputLabel for="usage-intensity" value="Usage Intensity"/>
+                                <p:selectOneRadio id="usage-intensity"
+                                                  value="#{deviceRegistrationBacking.selectedUsageIntensity}"
+                                >
+                                    <f:selectItems value="#{deviceRegistrationBacking.usageIntensities}"/>
+                                    <f:facet name="custom">
+                                        <div class="custom-radio-vert">
+                                            <ui:repeat value="#{deviceRegistrationBacking.usageIntensities}"
+                                                       var="uis"
+                                                       varStatus="vs">
+                                                <p:radioButton id="uis" for="@form:usage-intensity"
+                                                               itemIndex="#{vs.index}"/>
+                                                <p:outputLabel for="uis">
+                                                    #{uis.label}
+                                                </p:outputLabel>
+                                                <small>#{uis.description}</small>
+                                            </ui:repeat>
+                                        </div>
+                                    </f:facet>
+                                    <p:ajax update="@form" process="@this"/>
+                                </p:selectOneRadio>
+                            </div>
+                        </div>
+                        <p:divider/>
+                        <ui:include src="WEB-INF/includes/traffic-lights.xhtml"/>
+                    </p:panel>
+                </p:tab>
+                <p:tab id="result-tab" title="Decision">
+                    <p:panel header="Model Decision">
+                        <ui:include src="WEB-INF/includes/device-info.xhtml">
+                            <ui:param name="content" value="BR DC AG VC UI"/>
+                        </ui:include>
+                        <p:divider/>
+                        <p>Given the information about the device, the model advices: <strong
+                                style="font-size: larger">#{msg[deviceRegistrationBacking.modelDecision]}</strong></p>
+                        <ui:include src="WEB-INF/includes/traffic-lights.xhtml"/>
+                        <p:divider/>
+                        <ui:fragment rendered="#{deviceRegistrationBacking.expertDecision eq 'REUSE'}">
+                            <p>The model suggest to extend the life-time of the device. Next tests are:</p>
+                            <ul>
+                                <li>An electrical test</li>
+                                <li>A functional test</li>
+                            </ul>
+                            <p>If one or both tests fail, repairs are required. If too costly then recycle the device
+                                (or harvest spare parts if applicable).</p>
                             <p:divider/>
-                            <div class="traffic-lights">
-                                <vine:traffic-light label="Commercial viability"
-                                                    color="#{deviceRegistrationBacking.saleabilityColor}"
-                                                    value="#{of:formatNumber(bayesBacking.saleabilityPosterior, '#.000')}"
-                                />
-                                <vine:traffic-light label="Spare parts quality"
-                                                    color="#{deviceRegistrationBacking.sparePartsQualityColor}"
-                                                    value="#{of:formatNumber(bayesBacking.sparePartsQualityPosterior, '#.000')}"
-                                />
-                                <vine:traffic-light label="Risk of warranty return"
-                                                    color="#{deviceRegistrationBacking.deviceFailInWarrantyColor}"
-                                                    value="#{of:formatNumber(bayesBacking.deviceFailInWarrantyPosterior, '#.000')}"
-                                />
+                        </ui:fragment>
+                        <p>What is your expert decision?</p>
+                        <div class="ui-fluid">
+                            <div class="field">
+                                <p:outputLabel for="rrr-decision" value="Decision"/>
+                                <p:selectOneRadio id="rrr-decision"
+                                                  value="#{deviceRegistrationBacking.expertDecision}"
+                                >
+                                    <f:selectItems value="#{deviceRegistrationBacking.decisions}"/>
+                                    <f:facet name="custom">
+                                        <div class="custom-radio-vert">
+                                            <ui:repeat value="#{deviceRegistrationBacking.decisions}"
+                                                       var="dc"
+                                                       varStatus="vs">
+                                                <p:radioButton id="dc" for="@form:rrr-decision"
+                                                               itemIndex="#{vs.index}"/>
+                                                <p:outputLabel for="dc">
+                                                    #{dc.label}
+                                                </p:outputLabel>
+                                                <small>#{dc.description}</small>
+                                            </ui:repeat>
+                                        </div>
+                                    </f:facet>
+                                    <p:ajax update="@form" process="@this"/>
+                                </p:selectOneRadio>
+                            </div>
+                        </div>
+                        <div class="ui-fluid">
+                            <div class="field">
+                                <p:inputTextarea rows="6" placeholder="Please enter the reasons for your decision"
+                                                 value="#{deviceRegistrationBacking.expertExplanation}"/>
                             </div>
                         </div>
                     </p:panel>
                 </p:tab>
             </p:wizard>
         </h:form>
-        <!--        <h2>Vertical Layout</h2>-->
-        <!--        <h:form>-->
-        <!--            <div class="ui-fluid">-->
-        <!--                <div class="field">-->
-        <!--                    <p:outputLabel for="firstname" value="Firstname"/>-->
-        <!--                    <p:inputText id="firstname"/>-->
-        <!--                </div>-->
-        <!--                <div class="field">-->
-        <!--                    <p:outputLabel for="lastname" value="Lastname"/>-->
-        <!--                    <p:inputText id="lastname"/>-->
-        <!--                </div>-->
-        <!--            </div>-->
-        <!--        </h:form>-->
-
-        <!--        <h2>Vertical Grid</h2>-->
-        <!--        <h:form>-->
-        <!--            <div class="ui-fluid formgrid grid">-->
-        <!--                <div class="field col-1">-->
-        <!--                    <p:outputLabel for="firstname" value="Firstname"/>-->
-        <!--                    <p:inputText id="firstname"/>-->
-        <!--                </div>-->
-        <!--                <div class="field col">-->
-        <!--                    <p:outputLabel for="lastname" value="Lastname"/>-->
-        <!--                    <p:inputText id="lastname"/>-->
-        <!--                </div>-->
-        <!--            </div>-->
-        <!--        </h:form>-->
-
-        <!--        <h2>Standard</h2>-->
-        <!--        <h:form>-->
-        <!--            <div class="field grid">-->
-        <!--                <h:outputLabel for="name" value="Standard Label" styleClass="col-12 mb-2 md:col-2 md:mb-0"/>-->
-        <!--                <div class="col-12 md:col-10">-->
-        <!--                    <p:inputText id="name" required="true"/>-->
-        <!--                </div>-->
-        <!--            </div>-->
-        <!--            <div class="field grid">-->
-        <!--                <p:outputLabel for="@next" value="Extended Label" styleClass="col-12 mb-2 md:col-2 md:mb-0"/>-->
-        <!--                <div class="col-12 md:col-10">-->
-        <!--                    <p:inputText id="extended" required="true"/>-->
-        <!--                </div>-->
-        <!--            </div>-->
-        <!--            <div class="field grid">-->
-        <!--                <p:outputLabel for="@next" value="Number" styleClass="col-12 mb-2 md:col-2 md:mb-0"/>-->
-        <!--                <div class="col-12 md:col-10">-->
-        <!--                    <p:spinner id="number" value="0"/>-->
-        <!--                </div>-->
-        <!--            </div>-->
-        <!--            <p:commandButton value="Submit" update="@form"/>-->
-        <!--        </h:form>-->
-        <!--        <h2>Horizontal and Fluid</h2>-->
-        <!--        <h:form>-->
-        <!--            <div class="ui-fluid">-->
-        <!--                <div class="field grid">-->
-        <!--                    <p:outputLabel for="firstname" styleClass="col-12 md-6" value="Firstname"/>-->
-        <!--                    <div class="col-12 md-6">-->
-        <!--                        <p:inputText id="firstname"/>-->
-        <!--                    </div>-->
-        <!--                </div>-->
-        <!--                <div class="field grid">-->
-        <!--                    <p:outputLabel for="lastname" styleClass="col-12 md-6" value="Lastname"/>-->
-        <!--                    <div class="col-12 md-6">-->
-        <!--                        <p:inputText id="lastname"/>-->
-        <!--                    </div>-->
-        <!--                </div>-->
-        <!--            </div>-->
-        <!--        </h:form>-->
-
-        <!--        <h2>Inline</h2>-->
-        <!--        <h:form>-->
-        <!--            <div class="formgroup-inline">-->
-        <!--                <div class="field">-->
-        <!--                    <p:outputLabel for="firstname5" styleClass="ui-sr-only" value="Firstname"/>-->
-        <!--                    <p:inputText id="firstname5" placeholder="Firstname"/>-->
-        <!--                </div>-->
-        <!--                <div class="field">-->
-        <!--                    <p:outputLabel for="lastname5" styleClass="ui-sr-only" value="Lastname"/>-->
-        <!--                    <p:inputText id="lastname5" placeholder="Lastname"/>-->
-        <!--                </div>-->
-        <!--                <p:button value="Submit"/>-->
-        <!--            </div>-->
-        <!--        </h:form>-->
-
-        <!--        <h2>Advanced</h2>-->
-        <!--        <h:form>-->
-        <!--            <div class="ui-fluid formgrid grid">-->
-        <!--                <div class="field col-12 md-6">-->
-        <!--                    <p:outputLabel for="firstname" value="Firstname"/>-->
-        <!--                    <p:inputText id="firstname"/>-->
-        <!--                </div>-->
-        <!--                <div class="field col-12 md-6">-->
-        <!--                    <p:outputLabel for="lastname" value="Lastname"/>-->
-        <!--                    <p:inputText id="lastname"/>-->
-        <!--                </div>-->
-        <!--                <div class="field col-12">-->
-        <!--                    <p:outputLabel for="address" value="Address"/>-->
-        <!--                    <p:inputTextarea id="address" rows="4"/>-->
-        <!--                </div>-->
-        <!--                <div class="field col-12 md-6">-->
-        <!--                    <p:outputLabel for="city" value="City"/>-->
-        <!--                    <p:inputText id="city"/>-->
-        <!--                </div>-->
-        <!--                <div class="field col-12 md-3">-->
-        <!--                    <p:outputLabel for="state" value="State"/>-->
-        <!--                    <p:selectOneMenu id="state">-->
-        <!--                        <f:selectItem itemLabel="Select One" itemValue="#{null}" noSelectionOption="true"/>-->
-        <!--                        <f:selectItem itemLabel="Option 1" itemValue="Option 1"/>-->
-        <!--                        <f:selectItem itemLabel="Option 2" itemValue="Option 2"/>-->
-        <!--                        <f:selectItem itemLabel="Option 3" itemValue="Option 3"/>-->
-        <!--                    </p:selectOneMenu>-->
-        <!--                </div>-->
-        <!--                <div class="field col-12 md-3">-->
-        <!--                    <p:outputLabel for="zip" value="Zip"/>-->
-        <!--                    <p:inputText id="zip"/>-->
-        <!--                </div>-->
-        <!--            </div>-->
-        <!--        </h:form>-->
     </ui:define>
 </ui:composition>

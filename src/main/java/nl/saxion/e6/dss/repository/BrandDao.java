@@ -30,9 +30,9 @@ public class BrandDao extends AbstractDao<Brand, Long> {
         return em;
     }
 
-    public List<Brand> searchBrandByDisplayName(String startsWith) {
-        return em.createQuery("select b from Brand b where lower(b.displayName) like :startsWith order by b.displayName asc", Brand.class)
-                .setParameter("startsWith", startsWith.toLowerCase() + "%")
+    public List<Brand> searchBrandByDisplayName(String contains) {
+        return em.createQuery("select b from Brand b where lower(b.displayName) like :contains order by b.displayName asc", Brand.class)
+                .setParameter("contains", "%" + contains.toLowerCase() + "%")
                 .getResultList();
     }
 }

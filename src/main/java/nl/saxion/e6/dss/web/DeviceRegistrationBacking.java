@@ -10,7 +10,6 @@ import nl.saxion.e6.dss.filter.Cursor;
 import nl.saxion.e6.dss.filter.DeviceCategoryFilter;
 import nl.saxion.e6.dss.filter.SortDirection;
 import nl.saxion.e6.dss.service.DeviceService;
-import nl.saxion.e6.dss.utils.Logging;
 import nl.saxion.e6.dss.web.util.FacesUtils;
 import org.primefaces.event.SelectEvent;
 import org.primefaces.event.SlideEndEvent;
@@ -21,6 +20,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 
 /**
@@ -31,7 +31,7 @@ import java.util.List;
  */
 @Named
 @ViewScoped
-@Logging
+//@Logging
 public class DeviceRegistrationBacking extends BackingBean implements Serializable {
     @Serial
     private static final long serialVersionUID = 3519700713373872298L;
@@ -56,7 +56,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     private final List<SelectItem> brandCategories = new ArrayList<>();
     private BrandCategory selectedBrandCategory;
     private BrandCategoryModel brandCategoryModel;
-    private String brandType;
+    private String modelType;
     private final List<SelectItem> ageCategories = new ArrayList<>();
     private AgeCategory selectedAgeCategory;
     private final List<SelectItem> visualConditions = new ArrayList<>();
@@ -66,6 +66,10 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     private ModelParameterSet modelParameterSet;
     private Integer selectedAge;
     private boolean busy;
+    private RRRDecision expertDecision;
+    private final List<SelectItem> decisions = new ArrayList<>();
+    private int maxAge;
+    private String expertExplanation;
 
     @Inject
     private BayesBacking bayesBacking;
@@ -75,16 +79,31 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
 
         brandCategories.add(new SelectItem(null, unknownLabel));
         Arrays.stream(BrandCategory.values()).forEach((bc) ->
-                brandCategories.add(new SelectItem(bc, FacesUtils.findLabel("msg", bc.name()))));
+                brandCategories.add(new SelectItem(bc, FacesUtils.findLabel("msg", bc.name())))
+        );
 
         visualConditions.add(new SelectItem(null, unknownLabel));
         Arrays.stream(VisualCondition.values()).forEach((vc) ->
-                visualConditions.add(new SelectItem(vc, FacesUtils.findLabel("msg", vc.name()))));
+                visualConditions.add(new SelectItem(vc,
+                        FacesUtils.findLabel("msg", vc.name()),
+                        FacesUtils.findLabel("msg", vc.name() + ".desc"))
+                )
+        );
 
         usageIntensities.add(new SelectItem(null, unknownLabel));
         Arrays.stream(UsageIntensity.values()).forEach((ui) ->
-                usageIntensities.add(new SelectItem(ui, FacesUtils.findLabel("msg", ui.name()))));
+                usageIntensities.add(new SelectItem(ui,
+                        FacesUtils.findLabel("msg", ui.name()),
+                        FacesUtils.findLabel("msg", ui.name() + ".desc"))
+                )
+        );
 
+        Arrays.stream(RRRDecision.values()).forEach((dc) ->
+                decisions.add(new SelectItem(dc,
+                        FacesUtils.findLabel("msg", dc.name()),
+                        FacesUtils.findLabel("msg", dc.name() + ".desc"))
+                )
+        );
     }
 
     @PostConstruct
@@ -134,10 +153,14 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
 
     public void setSelectedDeviceCategory(DeviceCategory category) {
         selectedDeviceCategory = category;
+        if (category == null) {
+            return;
+        }
         try {
             deviceCategoryModel = deviceService.findLatestByDeviceCategory(category);
             ageCategories.clear();
             ageCategories.addAll(createAgeCategories(deviceCategoryModel.getWeibullScale()));
+            maxAge = findAverageAge(AgeCategory.ANTIQUE) + 1;
             bayesBacking.setWeibull(deviceCategoryModel.getWeibullScale(), deviceCategoryModel.getWeibullShape());
             Integer warrantyMonths = deviceCategoryModel.getWarrantyMonths();
             if (warrantyMonths == null) {
@@ -209,6 +232,10 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
 
     public void setSelectedDeviceType(DeviceType selectedDeviceType) {
         this.selectedDeviceType = selectedDeviceType;
+        if (this.selectedDeviceType == null) {
+            setSelectedEuCategoryName(null);
+            setSelectedDeviceCategory(null);
+        }
     }
 
     public List<DeviceType> completeDeviceTypeList(String query) {
@@ -229,6 +256,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
             setSelectedDeviceCategory(dc);
         } else {
             setSelectedDeviceCategory(null);
+            setSelectedEuCategoryName(null);
         }
     }
 
@@ -240,12 +268,12 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         return brandCategoryModel;
     }
 
-    public String getBrandType() {
-        return brandType;
+    public String getModelType() {
+        return modelType;
     }
 
-    public void setBrandType(String brandType) {
-        this.brandType = brandType;
+    public void setModelType(String modelType) {
+        this.modelType = modelType;
     }
 
     // This series is correlated to the AgeCategory enum values!
@@ -274,7 +302,10 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         return sc;
     }
 
-    private AgeCategory findAgeCategory(int age) {
+    private AgeCategory findAgeCategory(Integer age) {
+        if (age == null) {
+            return null;
+        }
         double normAge = age / deviceCategoryModel.getWeibullScale();
         int ix;
         for (ix = 0; ix < ageSeries.length; ix++) {
@@ -340,9 +371,11 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     }
 
     public void updateAge(Integer age) {
-        this.selectedAge = age;
-        bayesBacking.setAge(age == null ? null : Double.valueOf(age));
-        bayesBacking.updateBeliefs();
+        if (!Objects.equals(age, selectedAge)) {
+            this.selectedAge = age;
+            bayesBacking.setAge(age == null ? null : Double.valueOf(age));
+            bayesBacking.updateBeliefs();
+        }
     }
 
     public void onSlideEnd(SlideEndEvent event) {
@@ -363,6 +396,10 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         updateAge(findAverageAge(ac));
         // bayesBacking.setAgeCategory(selectedAgeCategory);
         // bayesBacking.updateBeliefs();
+    }
+
+    public int getMaxAge() {
+        return maxAge;
     }
 
     public void updateAgeCategory(AgeCategory selectedAgeCategory) {
@@ -416,5 +453,39 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         return deviceCategoryModel != null && deviceCategoryModel.getWarrantyMonths() != null
                 ? deviceCategoryModel.getWarrantyMonths()
                 : modelParameterSet.getDefaultWarrantyMonths();
+    }
+
+    public List<SelectItem> getDecisions() {
+        return decisions;
+    }
+
+    public RRRDecision getExpertDecision() {
+        return expertDecision;
+    }
+
+    public void setExpertDecision(RRRDecision decision) {
+        this.expertDecision = decision;
+    }
+
+    public RRRDecision getModelDecision() {
+        var commercialViable = bayesBacking.getSaleabilityPosterior() > modelParameterSet.getMinSaleabilityGoodChance();
+        var sparePartsHarvestable = bayesBacking.getSparePartsQualityPosterior() > modelParameterSet.getMinSparePartsGood_Chance();
+        var riskOfEarlyFail = bayesBacking.getDeviceFailInWarrantyPosterior() > modelParameterSet.getMaxFailInWarrantyChance();
+
+        RRRDecision decision = RRRDecision.RECYCLE;
+        if (commercialViable && !riskOfEarlyFail) {
+            decision = RRRDecision.REUSE;
+        } else if (sparePartsHarvestable) {
+            decision = RRRDecision.SPARE_PARTS;
+        }
+        return decision;
+    }
+
+    public String getExpertExplanation() {
+        return expertExplanation;
+    }
+
+    public void setExpertExplanation(String explanation) {
+        this.expertExplanation = explanation;
     }
 }

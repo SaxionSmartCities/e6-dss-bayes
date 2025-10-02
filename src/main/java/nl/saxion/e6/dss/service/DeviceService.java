@@ -88,8 +88,8 @@ public class DeviceService implements Serializable {
         return brandDao.loadGraph(id, Brand.DEFAULT_GRAPH);
     }
 
-    public List<Brand> searchBrand(String startsWith) {
-        return brandDao.searchBrandByDisplayName(startsWith);
+    public List<Brand> searchBrand(String contains) {
+        return brandDao.searchBrandByDisplayName(contains);
     }
 
     public void saveBrand(Brand brand) {

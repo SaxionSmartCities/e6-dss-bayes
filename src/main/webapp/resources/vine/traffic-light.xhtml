@@ -9,18 +9,45 @@
     <cc:attribute name="color" default=""/>
     <cc:attribute name="label" default=""/>
     <cc:attribute name="value" default=""/>
+    <cc:attribute name="explain" default=""/>
 </cc:interface>
 <cc:implementation>
-    <div style="display: flex; flex-flow: row nowrap; justify-content: space-between; align-items: center; width: 350px;">
-        <span style="flex: 1 1 auto"><strong><h:outputText value="#{cc.attrs.label}"/></strong></span>
-        <div style="display:flex; flex-flow: row nowrap; flex: none; border: 2px solid grey; border-radius: 5px; gap: 5px; padding: 5px; background-color: darkgray;">
-            <span style="flex: none; border-radius: 50%; width: 40px; height: 40px; background-color: #{cc.attrs.color eq 'red' ? 'red' : 'lightgrey'}; border: 1px solid grey"/>
-            <span style="flex: none; border-radius: 50%; width: 40px; height: 40px; background-color: #{cc.attrs.color eq 'orange' ? 'orange' : 'lightgrey'}; border: 1px solid grey"/>
-            <span style="flex: none; border-radius: 50%; width: 40px; height: 40px; background-color: #{cc.attrs.color eq 'green' ? 'green' : 'lightgrey'}; border: 1px solid grey"/>
+    <style>
+        .traffic-light-container {
+            display: grid;
+            grid-template-columns: 10rem 145px 2rem auto;
+            gap: 1rem;
+            align-items: center;
+        }
+        .traffic-light {
+            display:grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            border: 2px solid grey;
+            border-radius: 5px;
+            gap: 5px;
+            padding: 5px;
+            margin: 1px 0;
+            background-color: darkgray;
+
+            .light {
+                border-radius: 50%;
+                width: 40px;
+                height: 40px;
+                border: 1px solid grey;
+                background-color: lightgrey;
+            }
+        }
+
+    </style>
+    <div class="traffic-light-container">
+        <span><strong><h:outputText value="#{cc.attrs.label}"/></strong></span>
+        <div class="traffic-light">
+            <span class="light" style="background-color: #{cc.attrs.color eq 'red' ? 'red' : 'inherit'};"/>
+            <span class="light" style="background-color: #{cc.attrs.color eq 'orange' ? 'orange' : 'inherit'};"/>
+            <span class="light" style="background-color: #{cc.attrs.color eq 'green' ? 'green' : 'inherit'};"/>
         </div>
-        <ui:fragment rendered="#{not empty cc.attrs.value}">
-            <span style="padding-left: 1rem;"><h:outputText value="#{cc.attrs.value}"/></span>
-        </ui:fragment>
+        <span><h:outputText value="#{cc.attrs.value}" rendered="#{not empty cc.attrs.value}"/></span>
+        <small><h:outputText value="#{cc.attrs.explain}" rendered="#{not empty cc.attrs.explain}"/></small>
     </div>
 </cc:implementation>
 </html>

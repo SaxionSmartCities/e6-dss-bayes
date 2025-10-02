@@ -7,7 +7,7 @@ package nl.saxion.e6.dss.domain;
  * @version 1.0
  */
 public enum RRRDecision {
-    RECYCLE,
     REUSE,
-    SPARE_PARTS;
+    SPARE_PARTS,
+    RECYCLE;
 }
