@@ -10,7 +10,6 @@ import nl.saxion.e6.dss.filter.Cursor;
 import nl.saxion.e6.dss.filter.DeviceCategoryFilter;
 import nl.saxion.e6.dss.filter.PagedResult;
 import nl.saxion.e6.dss.repository.*;
-import nl.saxion.e6.dss.utils.Logging;
 import org.slf4j.Logger;
 
 import java.io.Serial;
@@ -29,7 +28,7 @@ import java.util.Optional;
  */
 
 @Stateless
-@Logging
+//@Logging
 public class DeviceService implements Serializable {
     @Serial
     private static final long serialVersionUID = -3160993096687246228L;
@@ -59,6 +58,15 @@ public class DeviceService implements Serializable {
 
     @Inject
     private DeviceTypeDao deviceTypeDao;
+
+    @Inject
+    private DeviceDao deviceDao;
+
+    @Inject
+    private DeviceAnalysisDao deviceAnalysisDao;
+
+    @Inject
+    private ModelVersionDao modelversionDao;
 
     public DeviceCategory findDeviceCategory(long id) {
         return deviceCategoryDao.find(id).orElseThrow(() -> new NoResultException("DeviceCategory: " + id));
@@ -115,5 +123,13 @@ public class DeviceService implements Serializable {
 
     public List<DeviceType> searchDeviceType(String contains) {
         return deviceTypeDao.searchDeviceTypeByDisplayName(contains);
+    }
+
+    public void saveDevice(Device device, DeviceAnalysis firstAnalysis) {
+        var mv = modelversionDao.findLatest();
+        firstAnalysis.setModelVersion(mv);
+        firstAnalysis.setDevice(device);
+        deviceDao.save(device);
+        deviceAnalysisDao.save(firstAnalysis);
     }
 }

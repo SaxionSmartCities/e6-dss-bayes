@@ -23,7 +23,7 @@
 
             .custom-radio-vert {
                 display: grid;
-                grid-template-columns: 1rem 8rem auto;
+                grid-template-columns: 1rem 9rem auto;
                 grid-gap: 1rem;
                 justify-items: start;
             }
@@ -339,7 +339,8 @@
                                             </div>
                                         </ui:repeat>
                                     </f:facet>
-                                    <p:ajax update="@form" process="@this"/>
+                                    <p:ajax update="@form" process="@this"
+                                            listener="#{deviceRegistrationBacking.handleSelectAgeCategory}"/>
                                 </p:selectOneRadio>
                             </div>
                         </div>
@@ -437,7 +438,7 @@
                             <ui:param name="content" value="BR DC AG VC UI"/>
                         </ui:include>
                         <p:divider/>
-                        <p>Given the information about the device, the model advices:
+                        <p>On the condition the device is fully functional (yet to be verified), the model advices:
                             <span class="model-decision">#{msg[deviceRegistrationBacking.modelDecision]}</span>
                         </p>
                         <ui:fragment rendered="#{settingsBacking.showDetails}">
@@ -445,17 +446,7 @@
                             <ui:include src="WEB-INF/includes/traffic-lights.xhtml"/>
                         </ui:fragment>
                         <p:divider/>
-                        <ui:fragment rendered="#{deviceRegistrationBacking.expertDecision eq 'REUSE'}">
-                            <p>The model suggest to extend the life-time of the device. Next tests to perfoerm are:</p>
-                            <ul>
-                                <li>An electrical test</li>
-                                <li>A functional test</li>
-                            </ul>
-                            <p>If one or both tests fail, repairs are required. If too costly then recycle the device
-                                (or harvest spare parts if applicable).</p>
-                            <p:divider/>
-                        </ui:fragment>
-                        <p>What is your expert decision?</p>
+                        <p><strong>What is your expert decision?</strong></p>
                         <div class="ui-fluid">
                             <div class="field">
                                 <p:outputLabel for="rrr-decision" value="Decision"/>
@@ -483,9 +474,28 @@
                         </div>
                         <div class="ui-fluid">
                             <div class="field">
-                                <p:inputTextarea rows="6" placeholder="Please enter the reasons for your decision"
+                                <p:inputTextarea rows="4" autoResize="true"
+                                                 placeholder="Please enter the reasons for your decision"
                                                  value="#{deviceRegistrationBacking.expertExplanation}"/>
                             </div>
+                        </div>
+                        <ui:fragment rendered="#{(deviceRegistrationBacking.modelDecision eq 'REUSE' and
+                                empty deviceRegistrationBacking.expertDecision) or
+                                deviceRegistrationBacking.expertDecision eq 'REUSE'}">
+                            <p>Next step is to proceed with validation tests life-time extension of the device: </p>
+                            <ul>
+                                <li>An electrical test</li>
+                                <li>A functional test</li>
+                            </ul>
+                            <p>If one or both tests fail, repairs are required. If too costly then recycle the device
+                                (or harvest spare parts if applicable).</p>
+                            <p:divider/>
+                        </ui:fragment>
+                        <div class="field flex justify-content-center">
+                            <p:commandButton value="Save" icon="pi pi-save"
+                                             action="#{deviceRegistrationBacking.saveRegistration()}"
+                                             update="@form"
+                            />
                         </div>
                     </p:panel>
                 </p:tab>

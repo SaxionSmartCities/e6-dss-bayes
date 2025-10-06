@@ -4,19 +4,18 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.SessionScoped;
 import jakarta.inject.Named;
-import nl.saxion.e6.dss.domain.AgeCategory;
-import nl.saxion.e6.dss.domain.BrandCategory;
-import nl.saxion.e6.dss.domain.UsageIntensity;
-import nl.saxion.e6.dss.domain.VisualCondition;
+import nl.saxion.e6.dss.domain.*;
 import nl.saxion.e6.dss.web.util.FacesUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import smile.DiscretizationInterval;
 import smile.Network;
 import smile.SMILEException;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.nio.file.FileSystems;
+import java.util.Comparator;
 import java.util.Map;
 import java.util.stream.IntStream;
 
@@ -180,6 +179,92 @@ public class BayesBacking implements Serializable {
         return posterior;
     }
 
+    private String findBestOutcomeId(String nodeId) {
+        String outcome = null;
+        if (net.isEvidence(nodeId)) {
+            throw new IllegalStateException("Cannot get best outcome for evidence node");
+        } else if (net.isValueValid(nodeId)) {
+            var posteriors = net.getNodeValue(nodeId);
+            // Filter the list and lookup the first(and only) index for a matching outcome_id
+            int ix = IntStream.range(0, posteriors.length)
+                    .boxed()
+                    .max(Comparator.comparingDouble(i -> posteriors[i])).orElse(-1);
+            if (ix < 0) {
+                throw new IllegalStateException("No most probable outcome found for node " + nodeId);
+            }
+            outcome = net.getOutcomeId(nodeId, ix);
+        }
+        return outcome;
+    }
+
+    /**
+     * Get the statistics values for the given (continuous) node.
+     * Index 0 is mean, 1 is stddev, 3 is minimum, 3 is maximum.
+     *
+     * @param nodeId the id of the node
+     * @return Array of statistics values.
+     */
+    public double[] getStatisticsValues(String nodeId) {
+        return net.getNodeSampleStats(nodeId);
+    }
+
+    public void dumpStatistics(String nodeId) {
+        double[] stats = net.getNodeSampleStats(nodeId);
+        logger.debug("Stats {}: Mean = {}, stddev = {}, min = {}, max = {} ", nodeId, stats[0], stats[1], stats[2], stats[3]);
+    }
+
+    public double getNodeMean(String nodeId) {
+        return net.getNodeMean(nodeId);
+    }
+
+    public double getMostProbableValue(String nodeId) {
+        double v = 0;
+        if (net.isEvidence(nodeId)) {
+            throw new IllegalStateException("Cannot get most probable value for evidence node");
+        } else if (net.isValueDiscretized(nodeId)) {
+            DiscretizationInterval[] iv = net.getNodeEquationDiscretization(nodeId);
+            // The low and high boundary of the total range
+            double[] bounds = net.getNodeEquationBounds(nodeId);
+            double[] beliefs = net.getNodeValue(nodeId);
+            int ix = IntStream.range(0, beliefs.length)
+                    .boxed()
+                    .max(Comparator.comparingDouble(i -> beliefs[i])).orElse(-1);
+            if (ix < 0) {
+                throw new IllegalStateException("No most probable value found for node " + nodeId);
+            }
+            double lo = ix == 0 ? bounds[0] : iv[ix - 1].boundary;
+            double hi = iv[ix].boundary;
+            v = lo + (hi - lo) / 2;
+        } else {
+            double[] stats = net.getNodeSampleStats(nodeId);
+            logger.debug("Stats {}: Mean = {}, stddev = {}, min = {}, max = {} ", nodeId, stats[0], stats[1], stats[2], stats[3]);
+        }
+        return v;
+    }
+
+    public void dumpEquationValues(String nodeId) {
+        if (net.isEvidence(nodeId)) {
+            logger.debug("Node {} has evidence set: {}", nodeId, net.getContEvidence(nodeId));
+        } else if (net.isValueDiscretized(nodeId)) {
+            // The hi boundary of each discretization interval
+            DiscretizationInterval[] iv = net.getNodeEquationDiscretization(nodeId);
+            double[] bounds = net.getNodeEquationBounds(nodeId);
+            double[] beliefs = net.getNodeValue(nodeId);
+            double lo = bounds[0];
+            for (int i = 0; i < beliefs.length; i++) {
+                double hi = iv[i].boundary;
+                String id = iv[i].id;
+                if (beliefs[i] > 1E-3) {
+                    logger.debug("\tP({} {} in {}..{}) = {}", nodeId, id, lo, hi, beliefs[i]);
+                }
+                lo = hi;
+            }
+        } else {
+            double[] stats = net.getNodeSampleStats(nodeId);
+            logger.debug("Stats {}: Mean = {}, stddev = {}, min = {}, max = {} ", nodeId, stats[0], stats[1], stats[2], stats[3]);
+        }
+    }
+
     //    @Asynchronous
     // Asynchrounous gives a complex error message:
     // WELD-001527: Managed bean declaring a passivating scope has a non-serializable interceptor.
@@ -203,6 +288,31 @@ public class BayesBacking implements Serializable {
 
     public double getEstimatedQualityPosterior() {
         return getPosterior("estimatedQuality", "High");
+    }
+
+    public double getRealTechnicalAgeMean() {
+        return net.getNodeMean("realTechnicalAge");
+    }
+
+    public double getRealTechnicalAgeStdDev() {
+        return net.getNodeStdDev("realTechnicalAge");
+    }
+
+    private final static Map<String, TechnicalCondition> TECHNICAL_CONDITION_OUTCOME_IDS = Map.of(
+            "Excellent", TechnicalCondition.EXCELLENT,
+            "Good", TechnicalCondition.GOOD,
+            "Fair", TechnicalCondition.FAIR,
+            "Dubious", TechnicalCondition.DUBIOUS,
+            "Obsolete", TechnicalCondition.OBSOLETE
+    );
+
+    public TechnicalCondition getTechnicalCondition() {
+        String outcomeId = findBestOutcomeId("technicalCondition");
+        TechnicalCondition tc = TECHNICAL_CONDITION_OUTCOME_IDS.get(outcomeId);
+        if (tc == null) {
+            throw new IllegalArgumentException("No TechnicalCondition found for outcomeId " + outcomeId);
+        }
+        return tc;
     }
 
     public void test() {

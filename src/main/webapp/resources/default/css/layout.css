@@ -45,6 +45,8 @@ body {
     margin-right: 1rem;
     /* Limit the width for readability */
     max-width: 80rem;
+    /* For absolute positioning of the switch */
+    position: relative;
 }
 
 .page-nav {

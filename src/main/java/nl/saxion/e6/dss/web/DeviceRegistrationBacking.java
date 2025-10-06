@@ -3,6 +3,7 @@ package nl.saxion.e6.dss.web;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.event.Reception;
+import jakarta.faces.event.AjaxBehaviorEvent;
 import jakarta.faces.model.SelectItem;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
@@ -21,11 +22,16 @@ import org.slf4j.Logger;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
+enum AgeSelection {
+    RADIO, SLIDER;
+}
 
 /**
  * JSF bean for the device editing
@@ -49,30 +55,37 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     @Inject
     private SettingsBacking settingsBacking;
 
+    private final Instant startTime = Instant.now();
     private String selectedEuCategoryName;
     private final List<DeviceCategory> categories = new ArrayList<>();
     private DeviceCategory selectedDeviceCategory;
-    private Brand selectedBrand;
-    private DeviceType selectedDeviceType;
-
     private DeviceCategoryModel deviceCategoryModel;
-    private final List<SelectItem> brandCategories = new ArrayList<>();
+
+    private Brand selectedBrand;
     private BrandCategory selectedBrandCategory;
+    private final List<SelectItem> brandCategories = new ArrayList<>();
     private BrandCategoryModel brandCategoryModel;
     private String modelType;
+
+    private DeviceType selectedDeviceType;
+
     private final List<SelectItem> ageCategories = new ArrayList<>();
     private AgeCategory selectedAgeCategory;
+    private Integer selectedAge;
+    private int maxAge;
+    private AgeSelection ageSelection;
+
     private final List<SelectItem> visualConditions = new ArrayList<>();
     private VisualCondition selectedVisualCondition;
+
     private final List<SelectItem> usageIntensities = new ArrayList<>();
     private UsageIntensity selectedUsageIntensity;
 
     private ModelParameterSet modelParameterSet;
-    private Integer selectedAge;
     private boolean busy;
+
     private RRRDecision expertDecision;
     private final List<SelectItem> decisions = new ArrayList<>();
-    private int maxAge;
     private String expertExplanation;
 
     @Inject
@@ -322,6 +335,66 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         return Math.toIntExact(Math.round(age));
     }
 
+    public void updateAgeCategory(AgeCategory selectedAgeCategory) {
+        logger.debug("updateAgeCategory called");
+        this.selectedAgeCategory = selectedAgeCategory;
+    }
+
+    public void updateAge(Integer age) {
+        logger.debug("updateAge called");
+        if (!Objects.equals(age, selectedAge)) {
+            this.selectedAge = age;
+            bayesBacking.setAge(age == null ? null : Double.valueOf(age));
+            bayesBacking.updateBeliefs();
+        }
+    }
+
+    public void onSlideEnd(SlideEndEvent event) {
+        int value = (int) event.getValue();
+        logger.debug("onSlideEnd called: age = {}", value);
+        setSelectedAge(value);
+        updateAgeCategory(findAgeCategory(value));
+    }
+
+    public Integer getSelectedAge() {
+        return selectedAge;
+    }
+
+    public void setSelectedAge(Integer age) {
+        logger.debug("setSelectedAge({}) called", age);
+        updateAge(age);
+//        updateAgeCategory(findAgeCategory(age));
+    }
+
+    public void handleSelectAgeCategory(AjaxBehaviorEvent event) {
+        logger.debug("handleSelectAgeCategory called");
+        ageSelection = AgeSelection.RADIO;
+        // At this point the age category is already set
+        updateAge(findAverageAge(selectedAgeCategory));
+
+    }
+
+    public AgeCategory getSelectedAgeCategory() {
+        return selectedAgeCategory;
+    }
+
+    public void setSelectedAgeCategory(AgeCategory ac) {
+        logger.debug("setSelectedAgeCategory({}) called", ac);
+//        if (ageSelection == AgeSelection.RADIO) {
+        updateAgeCategory(ac);
+//            updateAge(findAverageAge(ac));
+//        }
+        // bayesBacking.setAgeCategory(selectedAgeCategory);
+        // bayesBacking.updateBeliefs();
+    }
+
+    public List<SelectItem> getAgeCategories() {
+        return ageCategories;
+    }
+
+    public int getMaxAge() {
+        return maxAge;
+    }
 
     public List<SelectItem> getVisualConditions() {
         return visualConditions;
@@ -349,51 +422,13 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         this.selectedUsageIntensity = selectedUsageIntensity;
         bayesBacking.setUsageIntensity(selectedUsageIntensity);
         bayesBacking.updateBeliefs();
-    }
-
-    public Integer getSelectedAge() {
-        return selectedAge;
-    }
-
-    public void setSelectedAge(Integer age) {
-        updateAge(age);
-        updateAgeCategory(findAgeCategory(age));
-    }
-
-    public void updateAge(Integer age) {
-        if (!Objects.equals(age, selectedAge)) {
-            this.selectedAge = age;
-            bayesBacking.setAge(age == null ? null : Double.valueOf(age));
-            bayesBacking.updateBeliefs();
-        }
-    }
-
-    public void onSlideEnd(SlideEndEvent event) {
-        int value = (int) event.getValue();
-        setSelectedAge(value);
-    }
-
-    public List<SelectItem> getAgeCategories() {
-        return ageCategories;
-    }
-
-    public AgeCategory getSelectedAgeCategory() {
-        return selectedAgeCategory;
-    }
-
-    public void setSelectedAgeCategory(AgeCategory ac) {
-        updateAgeCategory(ac);
-        updateAge(findAverageAge(ac));
-        // bayesBacking.setAgeCategory(selectedAgeCategory);
-        // bayesBacking.updateBeliefs();
-    }
-
-    public int getMaxAge() {
-        return maxAge;
-    }
-
-    public void updateAgeCategory(AgeCategory selectedAgeCategory) {
-        this.selectedAgeCategory = selectedAgeCategory;
+//        var v = bayesBacking.getMostProbableValue("realTechnicalAge");
+//        var t_age = v * deviceCategoryModel.getWeibullScale();
+        var mta = bayesBacking.getNodeMean("realTechnicalAge");
+        var eco_lifetime = deviceCategoryModel.getWeibullScale() * brandCategoryModel.getWeibullScaleFactor();
+        var rem_lifetime = (1 - mta) * eco_lifetime;
+        logger.debug("Mean realtechnicalAge = {} {} years, remaining {} years", mta, eco_lifetime, rem_lifetime);
+//        bayesBacking.dumpEquationValues("realTechnicalAge");
     }
 
     public List<SelectItem> getBrandCategories() {
@@ -408,10 +443,14 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         this.selectedBrandCategory = category;
         try {
             bayesBacking.setBrandReputation(category);
-//            var model = deviceService.findLatestByBrandCategory(category);
+            if (category != null) {
+                brandCategoryModel = deviceService.findLatestByBrandCategory(category);
+            } else {
+                brandCategoryModel = null;
+            }
 //            bayesBacking.setBrandReputationFactors(model.getWeibullScaleFactor(), model.getWeibullShapeFactor());
         } catch (Exception ex) {
-            FacesUtils.addError("Error setting Bayes brand reputation", ex, logger);
+            FacesUtils.addError("Error looking up brand reputation model", ex, logger);
         }
     }
 
@@ -489,4 +528,43 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         return modelParameterSet;
     }
 
+    public String saveRegistration() {
+        logger.debug("saveRegistration() called");
+        var now = Instant.now();
+        var d = new Device();
+        d.setBrand(selectedBrand);
+        d.setCategory(selectedDeviceCategory);
+        d.setExpertDecision(expertDecision);
+        d.setExpertExplanation(expertExplanation);
+        if (expertDecision != null) {
+            d.setExpertReviewTime(now);
+        }
+        d.setEntryTime(now);
+        d.setModelType(modelType);
+        d.setVisualCondition(selectedVisualCondition);
+        d.setProductionDate(LocalDate.now().minusYears(selectedAge));
+        d.setProductionDateIsEstimated(true);
+        d.setUsageIntensity(selectedUsageIntensity);
+        d.setIntakeDurationSecs(Math.toIntExact(now.getEpochSecond() - startTime.getEpochSecond()));
+
+        var da = new DeviceAnalysis();
+        da.setAnalysisTime(now);
+        da.setAgeCategory(selectedAgeCategory);
+        da.setDeviceFailDuringWarranty(bayesBacking.getDeviceFailInWarrantyPosterior());
+        da.setModelDecision(getModelDecision());
+        da.setEstimatedQualityGood(bayesBacking.getEstimatedQualityPosterior());
+        da.setSaleability(bayesBacking.getSaleabilityPosterior());
+        da.setSparePartsQuality(bayesBacking.getSparePartsQualityPosterior());
+        da.setTechnicalCondition(bayesBacking.getTechnicalCondition());
+        da.setRealTechnicalAgeMean(bayesBacking.getRealTechnicalAgeMean());
+        da.setRealTechnicalAgeStdDev(bayesBacking.getRealTechnicalAgeStdDev());
+        String outcome = null;
+        try {
+            deviceService.saveDevice(d, da);
+            outcome = "index.html?faces-redirect=true";
+        } catch (Exception e) {
+            FacesUtils.addError("Error saving device registration", e, logger);
+        }
+        return outcome;
+    }
 }

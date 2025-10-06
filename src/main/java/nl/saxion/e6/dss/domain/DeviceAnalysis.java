@@ -29,6 +29,10 @@ public class DeviceAnalysis extends AbstractIdentifiable<Long> implements Serial
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "device_analysis_sg")
     private Long id;
 
+    @JoinColumn(name = "device", foreignKey = @ForeignKey(name = "device_analysis_device_fk"))
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    private Device device;
+
     @NotNull
     @Column(name = "analysis_time")
     private Instant analysisTime;
@@ -60,8 +64,13 @@ public class DeviceAnalysis extends AbstractIdentifiable<Long> implements Serial
 
     @NotNull
     @PositiveOrZero
-    @Column(name = "real_technical_age")
-    private double realTechnicalAge;
+    @Column(name = "real_technical_age_mean")
+    private double realTechnicalAgeMean;
+
+    @NotNull
+    @PositiveOrZero
+    @Column(name = "real_technical_age_std_dev")
+    private double realTechnicalAgeStdDev;
 
     @NotNull
     @PositiveOrZero
@@ -85,4 +94,99 @@ public class DeviceAnalysis extends AbstractIdentifiable<Long> implements Serial
         this.id = id;
     }
 
+    public Device getDevice() {
+        return device;
+    }
+
+    public void setDevice(Device device) {
+        this.device = device;
+    }
+
+    public Instant getAnalysisTime() {
+        return analysisTime;
+    }
+
+    public void setAnalysisTime(Instant analysisTime) {
+        this.analysisTime = analysisTime;
+    }
+
+    public AgeCategory getAgeCategory() {
+        return ageCategory;
+    }
+
+    public void setAgeCategory(AgeCategory ageCategory) {
+        this.ageCategory = ageCategory;
+    }
+
+    public TechnicalCondition getTechnicalCondition() {
+        return technicalCondition;
+    }
+
+    public void setTechnicalCondition(TechnicalCondition technicalCondition) {
+        this.technicalCondition = technicalCondition;
+    }
+
+    public RRRDecision getModelDecision() {
+        return modelDecision;
+    }
+
+    public void setModelDecision(RRRDecision modelDecision) {
+        this.modelDecision = modelDecision;
+    }
+
+    public double getDeviceFailDuringWarranty() {
+        return deviceFailDuringWarranty;
+    }
+
+    public void setDeviceFailDuringWarranty(double deviceFailDuringWarranty) {
+        this.deviceFailDuringWarranty = deviceFailDuringWarranty;
+    }
+
+    public double getEstimatedQualityGood() {
+        return estimatedQualityGood;
+    }
+
+    public void setEstimatedQualityGood(double estimatedQualityGood) {
+        this.estimatedQualityGood = estimatedQualityGood;
+    }
+
+    public double getRealTechnicalAgeMean() {
+        return realTechnicalAgeMean;
+    }
+
+    public void setRealTechnicalAgeMean(double realTechnicalAgeMean) {
+        this.realTechnicalAgeMean = realTechnicalAgeMean;
+    }
+
+    public double getRealTechnicalAgeStdDev() {
+        return realTechnicalAgeStdDev;
+    }
+
+    public void setRealTechnicalAgeStdDev(double realTechnicalAgeStdDev) {
+        this.realTechnicalAgeStdDev = realTechnicalAgeStdDev;
+    }
+
+    public double getSaleability() {
+        return saleability;
+    }
+
+    public void setSaleability(double saleability) {
+        this.saleability = saleability;
+    }
+
+    public double getSparePartsQuality() {
+        return sparePartsQuality;
+    }
+
+    public void setSparePartsQuality(double sparePartsQuality) {
+        this.sparePartsQuality = sparePartsQuality;
+    }
+
+    public ModelVersion getModelVersion() {
+        return modelVersion;
+    }
+
+    public void setModelVersion(ModelVersion modelVersion) {
+        this.modelVersion = modelVersion;
+    }
 }

@@ -62,7 +62,7 @@ public class Version {
                 log.warn("No version.properties, loading default properties");
                 this.properties.setProperty("git.build.version", "<Non-Maven Build>");
                 this.properties.setProperty("git.build.time", LocalDateTime.now().toString());
-                this.properties.setProperty("git.commit.id", "<Non-Git Build>");
+                this.properties.setProperty("git.commit.id.describe-short", "<Non-Git Build>");
             } else {
                 log.debug("Loading version properties");
                 this.properties.load(input);
@@ -90,12 +90,7 @@ public class Version {
      * @return the composite "full" version info
      */
     public String getCommitId() {
-        return properties.getProperty("git.commit.id");
-    }
-
-    public String getShortCommitId() {
-        String cid = properties.getProperty("git.commit.id");
-        return cid.startsWith("git") || cid.startsWith("<") ? cid : cid.substring(0, 6);
+        return properties.getProperty("git.commit.id.describe-short");
     }
 
     /**
