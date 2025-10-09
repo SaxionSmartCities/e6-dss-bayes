@@ -15,6 +15,20 @@ import java.io.Serializable;
 @NamedEntityGraph(
         name = DeviceType.DEFAULT_GRAPH
 )
+@NamedEntityGraph(
+        name = DeviceType.DEVICE_CATEGORY,
+        attributeNodes = {
+                @NamedAttributeNode(value = "displayName"),
+                @NamedAttributeNode(value = "deviceCategory", subgraph = "subgraph.deviceCategory"),
+        }, subgraphs = {
+        @NamedSubgraph(name = "subgraph.deviceCategory",
+                attributeNodes = {
+                        @NamedAttributeNode(value = "displayName"),
+                }
+        )
+}
+)
+
 @Table(name = "device_type",
         uniqueConstraints = {
                 // The database constraint should ignore the case.
@@ -25,6 +39,7 @@ import java.io.Serializable;
 @Cacheable(true)
 public class DeviceType extends AbstractIdentifiable<Long> implements Serializable {
     public static final String DEFAULT_GRAPH = "device-type-default-graph";
+    public static final String DEVICE_CATEGORY = "device-type-category-graph";
     @Serial
     private static final long serialVersionUID = -9058584216078884171L;
 

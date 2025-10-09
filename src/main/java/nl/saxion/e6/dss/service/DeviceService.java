@@ -6,10 +6,7 @@ import jakarta.persistence.NoResultException;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
 import nl.saxion.e6.dss.domain.*;
-import nl.saxion.e6.dss.filter.BrandFilter;
-import nl.saxion.e6.dss.filter.Cursor;
-import nl.saxion.e6.dss.filter.DeviceCategoryFilter;
-import nl.saxion.e6.dss.filter.PagedResult;
+import nl.saxion.e6.dss.filter.*;
 import nl.saxion.e6.dss.repository.*;
 import org.slf4j.Logger;
 
@@ -33,7 +30,7 @@ import java.util.Optional;
 public class DeviceService implements Serializable {
     @Serial
     private static final long serialVersionUID = -3160993096687246228L;
-    public static final Integer MAX_RESULTS = 100;
+    public static final Integer MAX_RESULTS = 1000;
 
     @SuppressWarnings("unused")
     @Inject
@@ -155,4 +152,19 @@ public class DeviceService implements Serializable {
         return new PagedResult<>(results, cursor, ids.getTotalCount());
     }
 
+    public PagedResult<DeviceType> getDeviceTypes(String graphName, DeviceTypeFilter filter, Cursor cursor) {
+        cursor.validate(MAX_RESULTS, 0);
+        var constraintViolations = validator.validate(filter);
+        if (!constraintViolations.isEmpty()) {
+            throw new ConstraintViolationException(constraintViolations);
+        }
+        // This can be done much simpeler, but I used this as an example for criteria queries and counting.
+        PagedResult<Long> ids = deviceTypeDao.listCountedDeviceTypes(filter, cursor);
+        List<DeviceType> results = null;
+        if (ids.getTotalCount() > 0) {
+            // Get the actual data
+            results = deviceTypeDao.loadGraphs(ids.getData(), graphName, DeviceType::getId);
+        }
+        return new PagedResult<>(results, cursor, ids.getTotalCount());
+    }
 }

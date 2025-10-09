@@ -1,0 +1,76 @@
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:f="jakarta.faces.core"
+        xmlns:h="jakarta.faces.html"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:ui="jakarta.faces.facelets"
+        template="/WEB-INF/templates/basicpage.xhtml">
+    >
+    <ui:define name="title">Device Types</ui:define>
+
+    <ui:define name="breadcrumb">
+        <h:form id="breadcrumb-form">
+            <p:breadCrumb homeDisplay="icon">
+                <p:menuitem value="Home" url="index.xhtml"/>
+                <p:menuitem value="Brands"/>
+            </p:breadCrumb>
+        </h:form>
+    </ui:define>
+
+    <ui:define name="content">
+        <h:form id="dt-form">
+            <p:dataTable id="dt-table" value="#{deviceTypeListBacking.deviceTypes}" var="dt" widgetVar="wv-dt-table"
+                         emptyMessage="No data available"
+                         rows="10"
+                         paginator="true" paginatorAlwaysVisible="true" paginatorPosition="bottom"
+                         paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} records"
+                         rowsPerPageTemplate="10,25,40,100"
+                         multiViewState="true"
+                         size="large"
+                         stripedRows="true"
+            >
+                <f:facet name="header">
+                    <h5><h:outputText value="Device Type Overview"/></h5>
+                </f:facet>
+                <f:facet name="paginatorBottomRight">
+                    <p:commandButton value="Reset Table"
+                                     action="#{deviceTypeListBacking.clearMultiViewState}"
+                                     update="@form"/>
+                </f:facet>
+                <p:column width="250" sortBy="#{dt.displayName}" styleClass="aleft" headerText="Display Name"
+                          sortOrder="asc"
+                          filterBy="#{dt.displayName}" filterMatchMode="contains">
+                    <h:outputText value="#{dt.displayName}"/>
+                </p:column>
+                <p:column width="90" sortBy="#{dt.deviceCategory.id}" styleClass="aleft"
+                          headerText="UNU-KEY"
+                          filterBy="#{dt.deviceCategory.id}" filterMatchMode="contains">
+                    <h:outputText value="#{dt.deviceCategory.id}">
+                        <f:convertNumber pattern="0000" groupingUsed="false"/>
+                    </h:outputText>
+                </p:column>
+                <p:column width="250" sortBy="#{dt.deviceCategory.displayName}" styleClass="aleft"
+                          headerText="Device Category"
+                          filterBy="#{dt.deviceCategory.displayName}" filterMatchMode="contains">
+                    <h:outputText value="#{dt.deviceCategory.displayName}"/>
+                </p:column>
+                <p:column width="300" sortBy="#{dt.deviceCategory.categoryEu10}" styleClass="aleft"
+                          headerText="EU-10"
+                          filterBy="#{dt.deviceCategory.categoryEu10}" filterMatchMode="contains">
+                    <f:facet name="filter">
+                        <p:selectOneMenu onchange="PF('wv-dt-table').filter()" styleClass="gv-custom-filter">
+                            <f:selectItem itemLabel="Select..." itemValue="#{null}" noSelectionOption="true"/>
+                            <f:selectItems value="#{deviceTypeListBacking.eu10Categories}"/>
+                        </p:selectOneMenu>
+                    </f:facet>
+                    <h:outputText value="#{dt.deviceCategory.categoryEu10}"/>
+                </p:column>
+                <p:column>
+                    <!-- Filler column -->
+                </p:column>
+            </p:dataTable>
+        </h:form>
+    </ui:define>
+
+</ui:composition>
