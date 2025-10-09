@@ -1,0 +1,86 @@
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:h="jakarta.faces.html"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:ui="jakarta.faces.facelets"
+        template="/WEB-INF/templates/basicpage.xhtml">
+    >
+    <ui:define name="title">Settings</ui:define>
+    <ui:define name="metadata">
+        <style>
+            .grid3 {
+                display: grid;
+                grid-template-columns: 15rem 6rem auto;
+                grid-gap: 1rem;
+                justify-items: start;
+            }
+        </style>
+    </ui:define>
+
+    <ui:define name="breadcrumb">
+        <h:form id="breadcrumb-form">
+            <p:breadCrumb homeDisplay="icon">
+                <p:menuitem value="Home" url="index.xhtml"/>
+                <p:menuitem value="Settings"/>
+            </p:breadCrumb>
+        </h:form>
+    </ui:define>
+
+    <ui:define name="content">
+        <h1>Settings</h1>
+        <p:card>
+
+            <h:form id="dc-form">
+                <div class="grid3">
+                    <p:outputLabel value="Expert Review" for="@next"/>
+                    <p:toggleSwitch id="expert-review-switch" value="#{settingsBacking.alsoReviewer}"
+                                    style="vertical-align: middle"
+                    >
+                        <p:ajax update="@form"/>
+                    </p:toggleSwitch>
+                    <span>When you want to review the device at the same time as the registration, you will not be able to
+                        see the model evauation before your own evaluation to avoid a bias.
+                    </span>
+
+                    <strong>Min Probability Quality</strong>
+                    <span>0.50</span>
+                    <span>The minimal probability for reasonable quality.</span>
+
+                    <strong>Threshold Quality</strong>
+                    <span>0.05</span>
+                    <span>Aalues within the threshold display as orange on the traffic light.</span>
+
+                    <strong>Min Probability Marketable Product</strong>
+                    <span>#{settingsBacking.modelParameterSet.minSaleabilityGoodChance}</span>
+                    <span>The minimal probability for marketability.</span>
+
+                    <strong>Threshold Marketability</strong>
+                    <span>0.05</span>
+                    <span>A value within the threshold display as orange on the traffic light.</span>
+
+                    <strong>Min Probability Spare Parts Good</strong>
+                    <span>#{settingsBacking.modelParameterSet.minSparePartsGood_Chance}</span>
+                    <span>The minimal probability for spare parts.</span>
+
+                    <strong>Threshold Spare Parts Good</strong>
+                    <span>0.05</span>
+                    <span>A value within the threshold display as orange on the traffic light.</span>
+
+                    <strong>Warranty (months)</strong>
+                    <span>#{settingsBacking.modelParameterSet.defaultWarrantyMonths}</span>
+                    <span>The duration of the warranty in months when selling the device in the thriftshop.</span>
+
+                    <strong>Max Probability Warranty Failure</strong>
+                    <span>#{settingsBacking.modelParameterSet.maxFailInWarrantyChance}</span>
+                    <span>The maximum acceptabler probality a device will return within the warranty period.</span>
+
+                    <strong>Threshold Warranty</strong>
+                    <span>0.025</span>
+                    <span>A value within the threshold display as orange on the traffic light.</span>
+
+                </div>
+            </h:form>
+        </p:card>
+    </ui:define>
+
+</ui:composition>

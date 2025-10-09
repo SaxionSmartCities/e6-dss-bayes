@@ -1,0 +1,85 @@
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:f="jakarta.faces.core"
+        xmlns:h="jakarta.faces.html"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:ui="jakarta.faces.facelets"
+        template="/WEB-INF/templates/basicpage.xhtml">
+    >
+    <ui:define name="title">Device Categories</ui:define>
+
+    <ui:define name="breadcrumb">
+        <h:form id="breadcrumb-form">
+            <p:breadCrumb homeDisplay="icon">
+                <p:menuitem value="Home" url="index.xhtml"/>
+                <p:menuitem value="Device Categories"/>
+            </p:breadCrumb>
+        </h:form>
+    </ui:define>
+
+    <ui:define name="content">
+        <h:form id="dc-form">
+            <p:dataTable id="dc-table" value="#{deviceCategoryListBacking.categories}" var="dc"
+                         emptyMessage="No data available"
+                         rows="10"
+                         paginator="true" paginatorAlwaysVisible="true" paginatorPosition="bottom"
+                         paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} records"
+                         rowsPerPageTemplate="10,25,40,100"
+                         multiViewState="true"
+                         size="large"
+                         stripedRows="true"
+            >
+                <f:facet name="header">
+                    <h5><h:outputText value="Device Categories (UNU-KEYS)"/></h5>
+                </f:facet>
+                <f:facet name="paginatorBottomRight">
+                    <p:commandButton value="Reset Table"
+                                     action="#{deviceCategoryListBacking.clearMultiViewState}"
+                                     update="@form"/>
+                </f:facet>
+                <p:column width="50" sortBy="#{dc.category.id}" styleClass="aright" headerText="UNU-KEY">
+                    <h:outputText value="#{dc.category.id}">
+                        <f:convertNumber pattern="0000" groupingUsed="false"/>
+                    </h:outputText>
+                </p:column>
+                <p:column width="160" sortBy="#{dc.category.displayName}" styleClass="aleft" headerText="Display Name"
+                          sortOrder="asc"
+                          filterBy="#{dc.category.displayName}" filterMatchMode="contains">
+                    <h:outputText value="#{dc.category.displayName}"/>
+                </p:column>
+                <p:column width="160" sortBy="#{dc.category.categoryEu6}" styleClass="aleft" headerText="EU-6"
+                          filterBy="#{dc.category.categoryEu6}" filterMatchMode="contains">
+                    <h:outputText value="#{dc.category.categoryEu6}"/>
+                </p:column>
+                <p:column width="160" sortBy="#{dc.category.categoryEu10}" styleClass="aleft" headerText="EU-10"
+                          filterBy="#{dc.category.categoryEu10}" filterMatchMode="contains">
+                    <h:outputText value="#{dc.category.categoryEu10}"/>
+                </p:column>
+                <p:column width="160" sortBy="#{dc.category.explanation}" styleClass="aleft" headerText="Explanation"
+                          filterBy="#{dc.category.explanation}" filterMatchMode="contains">
+                    <small><h:outputText value="#{dc.category.explanation}"/></small>
+                </p:column>
+                <p:column width="70" sortBy="#{dc.category.standard}" styleClass="aleft" headerText="Professional">
+                    <h:outputText value="X" rendered="#{not dc.category.standard}"/>
+                </p:column>
+                <p:column width="60" sortBy="#{dc.model.weibullScale}" styleClass="aright" headerText="Lambda"
+                          title="A measure for the lifespan">
+                    <h:outputText value="#{dc.model.weibullScale}">
+                        <f:convertNumber groupingUsed="false" maxFractionDigits="2"/>
+                    </h:outputText>
+                </p:column>
+                <p:column width="60" sortBy="#{dc.model.weibullShape}" styleClass="aright" headerText="Kappa"
+                          title="A measure for randomness of failures">
+                    <h:outputText value="#{dc.model.weibullShape}">
+                        <f:convertNumber groupingUsed="false" maxFractionDigits="2"/>
+                    </h:outputText>
+                </p:column>
+                <p:column>
+                    <!-- Filler column -->
+                </p:column>
+            </p:dataTable>
+        </h:form>
+    </ui:define>
+
+</ui:composition>

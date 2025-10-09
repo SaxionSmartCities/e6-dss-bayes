@@ -88,12 +88,13 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     private final List<SelectItem> decisions = new ArrayList<>();
     private String expertExplanation;
 
+    private boolean entryStarted = false;
+
     @Inject
     private BayesBacking bayesBacking;
 
     public DeviceRegistrationBacking() {
         String unknownLabel = FacesUtils.findLabel("msg", "UNKNOWN");
-
         brandCategories.add(new SelectItem(null, unknownLabel));
         Arrays.stream(BrandCategory.values()).forEach((bc) ->
                 brandCategories.add(new SelectItem(bc, FacesUtils.findLabel("msg", bc.name())))
@@ -138,7 +139,12 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
                 nextStep = "brand-tab";
             }
         }
+        entryStarted = true;
         return nextStep;
+    }
+
+    public boolean isEntryStarted() {
+        return entryStarted;
     }
 
     public void refreshOnEuCategorizationChange(@Observes(notifyObserver = Reception.IF_EXISTS) @EuCategorization String category) {
@@ -455,33 +461,33 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     }
 
     private static final double qualityMargin = 0.05;
-    private static final double failMargin = 0.01;
+    private static final double failMargin = 0.02;
 
     public String getEstimatedQualityColor() {
         var prob = bayesBacking.getEstimatedQualityPosterior();
         var t = 0.5;
-        return prob >= t + qualityMargin ? "green" : (prob >= t - qualityMargin ? "orange" : "red");
+        return prob >= t + qualityMargin ? "green" : (prob >= t ? "orange" : "red");
     }
 
     public String getSaleabilityColor() {
         var prob = bayesBacking.getSaleabilityPosterior();
 //        logger.debug("Prob(Saleability) = {}", prob);
         var t = modelParameterSet.getMinSaleabilityGoodChance();
-        return prob >= t + qualityMargin ? "green" : (prob >= t - qualityMargin ? "orange" : "red");
+        return prob >= t + qualityMargin ? "green" : (prob >= t ? "orange" : "red");
     }
 
     public String getSparePartsQualityColor() {
         var prob = bayesBacking.getSparePartsQualityPosterior();
 //        logger.debug("Prob(Spare parts quality) = {}", prob);
         var t = modelParameterSet.getMinSparePartsGood_Chance();
-        return prob >= t + qualityMargin ? "green" : (prob >= t - qualityMargin ? "orange" : "red");
+        return prob >= t + qualityMargin ? "green" : (prob >= t ? "orange" : "red");
     }
 
     public String getDeviceFailInWarrantyColor() {
         var prob = bayesBacking.getDeviceFailInWarrantyPosterior();
 //        logger.debug("Prob(Device Fail in Warranty) = {}", prob);
         var t = modelParameterSet.getMaxFailInWarrantyChance();
-        return prob <= t - failMargin ? "green" : (prob <= t + failMargin ? "orange" : "red");
+        return prob <= t - failMargin ? "green" : (prob <= t ? "orange" : "red");
     }
 
     public int getWarrantyPeriod() {

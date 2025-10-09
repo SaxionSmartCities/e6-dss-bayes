@@ -8,6 +8,8 @@ import nl.saxion.e6.dss.domain.DeviceCategory;
 import nl.saxion.e6.dss.domain.DeviceCategoryModel;
 import org.slf4j.Logger;
 
+import java.util.List;
+
 
 @ApplicationScoped
 @Typed(DeviceCategoryModelDao.class)
@@ -36,5 +38,13 @@ public class DeviceCategoryModelDao extends AbstractDao<DeviceCategoryModel, Lon
                         DeviceCategoryModel.class)
                 .setParameter("deviceCategory", deviceCategory)
                 .getSingleResult();
+    }
+
+    public List<DeviceCategoryModel> findLatest() {
+        return em.createQuery(
+                        "select dcm from DeviceCategoryModel dcm " +
+                                "where dcm.endTime is null",
+                        DeviceCategoryModel.class)
+                .getResultList();
     }
 }

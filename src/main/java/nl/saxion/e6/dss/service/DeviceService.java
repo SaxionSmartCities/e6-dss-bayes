@@ -113,6 +113,10 @@ public class DeviceService implements Serializable {
         return deviceCategoryModelDao.findLatestByDeviceCategory(category);
     }
 
+    public List<DeviceCategoryModel> findLatestDeviceCategoryModel() {
+        return deviceCategoryModelDao.findLatest();
+    }
+
     public ModelParameterSet findLatestModelParameterSet() {
         return modelParameterSetDao.findLatest();
     }

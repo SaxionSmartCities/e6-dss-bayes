@@ -54,6 +54,11 @@
                 <p:button onclick="document.location.href = document.location.href;" value="Reload!"/>
             </p:dialog>
         </div>
+        <!--        <ui:fragment rendered="#{not userSessionBacking.targetedAction and userSessionBacking.loggedIn}">-->
+        <nav class="page-nav">
+            <ui:insert name="nav"/>
+        </nav>
+        <!--        </ui:fragment>-->
         <ui:insert name="status">
             <p:ajaxStatus styleClass="status-indicator">
                 <f:facet name="start">

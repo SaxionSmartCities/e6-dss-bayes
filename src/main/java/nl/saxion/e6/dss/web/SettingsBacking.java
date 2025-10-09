@@ -5,6 +5,7 @@ import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import nl.saxion.e6.dss.annotation.EuCategorization;
+import nl.saxion.e6.dss.domain.ModelParameterSet;
 import nl.saxion.e6.dss.service.DeviceService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,10 +38,13 @@ public class SettingsBacking implements Serializable {
     @EuCategorization
     private Event<String> categorizationEvent;
 
+    private ModelParameterSet modelParameterSet;
+
     private boolean showDetails = false;
     private boolean eu10CategorisationPreferred = true;
     private boolean standardCategoriesOnly = true;
     private final List<String> euCategories = new ArrayList<>();
+    private boolean alsoReviewer = false;
 
     public SettingsBacking() {
     }
@@ -78,5 +82,20 @@ public class SettingsBacking implements Serializable {
         this.standardCategoriesOnly = standardCategoriesOnly;
         euCategories.clear();
         categorizationEvent.fire(eu10CategorisationPreferred ? "eu10" : "eu6");
+    }
+
+    public boolean isAlsoReviewer() {
+        return alsoReviewer;
+    }
+
+    public void setAlsoReviewer(boolean alsoReviewer) {
+        this.alsoReviewer = alsoReviewer;
+    }
+
+    public ModelParameterSet getModelParameterSet() {
+        if (modelParameterSet == null) {
+            modelParameterSet = deviceService.findLatestModelParameterSet();
+        }
+        return modelParameterSet;
     }
 }
