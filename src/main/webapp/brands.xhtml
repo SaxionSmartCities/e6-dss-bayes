@@ -1,0 +1,63 @@
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:f="jakarta.faces.core"
+        xmlns:h="jakarta.faces.html"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:ui="jakarta.faces.facelets"
+        template="/WEB-INF/templates/basicpage.xhtml">
+    >
+    <ui:define name="title">Device Categories</ui:define>
+
+    <ui:define name="breadcrumb">
+        <h:form id="breadcrumb-form">
+            <p:breadCrumb homeDisplay="icon">
+                <p:menuitem value="Home" url="index.xhtml"/>
+                <p:menuitem value="Brands"/>
+            </p:breadCrumb>
+        </h:form>
+    </ui:define>
+
+    <ui:define name="content">
+        <h:form id="br-form">
+            <p:dataTable id="br-table" value="#{brandListBacking.brands}" var="br" widgetVar="wv-br-table"
+                         emptyMessage="No data available"
+                         rows="10"
+                         paginator="true" paginatorAlwaysVisible="true" paginatorPosition="bottom"
+                         paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} records"
+                         rowsPerPageTemplate="10,25,40,100"
+                         multiViewState="true"
+                         size="large"
+                         stripedRows="true"
+            >
+                <f:facet name="header">
+                    <h5><h:outputText value="Brand Overview"/></h5>
+                </f:facet>
+                <f:facet name="paginatorBottomRight">
+                    <p:commandButton value="Reset Table"
+                                     action="#{brandListBacking.clearMultiViewState}"
+                                     update="@form"/>
+                </f:facet>
+                <p:column width="160" sortBy="#{br.displayName}" styleClass="aleft" headerText="Display Name"
+                          sortOrder="asc"
+                          filterBy="#{br.displayName}" filterMatchMode="contains">
+                    <h:outputText value="#{br.displayName}"/>
+                </p:column>
+                <p:column width="160" sortBy="#{br.brandCategory}" styleClass="aleft" headerText="Reputation"
+                          filterBy="#{br.brandCategory}" filterMatchMode="exact">
+                    <f:facet name="filter">
+                        <p:selectOneMenu onchange="PF('wv-br-table').filter()" styleClass="gv-custom-filter">
+                            <f:selectItem itemLabel="Select..." itemValue="#{null}" noSelectionOption="true"/>
+                            <f:selectItems value="#{brandListBacking.brandCategories}"/>
+                        </p:selectOneMenu>
+                    </f:facet>
+                    <h:outputText value="#{msg[br.brandCategory]}"/>
+                </p:column>
+                <p:column>
+                    <!-- Filler column -->
+                </p:column>
+            </p:dataTable>
+        </h:form>
+    </ui:define>
+
+</ui:composition>

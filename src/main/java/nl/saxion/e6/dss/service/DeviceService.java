@@ -6,6 +6,7 @@ import jakarta.persistence.NoResultException;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
 import nl.saxion.e6.dss.domain.*;
+import nl.saxion.e6.dss.filter.BrandFilter;
 import nl.saxion.e6.dss.filter.Cursor;
 import nl.saxion.e6.dss.filter.DeviceCategoryFilter;
 import nl.saxion.e6.dss.filter.PagedResult;
@@ -100,6 +101,7 @@ public class DeviceService implements Serializable {
         return brandDao.searchBrandByDisplayName(contains);
     }
 
+
     public void saveBrand(Brand brand) {
         brand.setName(brand.getDisplayName().toLowerCase().replaceAll("\\s", ""));
         brandDao.save(brand);
@@ -136,4 +138,21 @@ public class DeviceService implements Serializable {
         deviceDao.save(device);
         deviceAnalysisDao.save(firstAnalysis);
     }
+
+    public PagedResult<Brand> getBrands(String graphName, BrandFilter filter, Cursor cursor) {
+        cursor.validate(MAX_RESULTS, 0);
+        var constraintViolations = validator.validate(filter);
+        if (!constraintViolations.isEmpty()) {
+            throw new ConstraintViolationException(constraintViolations);
+        }
+        // This can be done much simpeler, but I used this as an example for criteria queries and counting.
+        PagedResult<Long> ids = brandDao.listCountedBrands(filter, cursor);
+        List<Brand> results = null;
+        if (ids.getTotalCount() > 0) {
+            // Get the actual data
+            results = brandDao.loadGraphs(ids.getData(), graphName, Brand::getId);
+        }
+        return new PagedResult<>(results, cursor, ids.getTotalCount());
+    }
+
 }
