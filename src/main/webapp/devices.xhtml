@@ -18,9 +18,9 @@
     </ui:define>
 
     <ui:define name="content">
-        <h:form id="dv-form">
-            <p:dataTable id="dv-table" value="#{deviceListBacking.devices}" var="dv" widgetVar="wv-dv-table"
-                         emptyMessage="No data available" sortBy="#{dv.entryTime}"
+        <h:form id="da-form">
+            <p:dataTable id="da-table" value="#{deviceListBacking.deviceAnalysisList}" var="da" widgetVar="wv-da-table"
+                         emptyMessage="No data available" sortBy="#{da.device.device.entryTime}"
                          rows="10"
                          paginator="true" paginatorAlwaysVisible="true" paginatorPosition="bottom"
                          paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
@@ -38,50 +38,62 @@
                                      action="#{deviceListBacking.clearMultiViewState}"
                                      update="@form"/>
                 </f:facet>
-                <p:column width="140" sortBy="#{dv.deviceType.displayName}" styleClass="aleft" headerText="Device Class"
-                          filterBy="#{dv.deviceType.displayName}" filterMatchMode="contains">
-                    <h:outputText value="#{dv.deviceType.displayName}"/>
+                <p:column width="140" sortBy="#{da.device.deviceType.displayName}" styleClass="aleft"
+                          headerText="Device Class"
+                          filterBy="#{da.device.deviceType.displayName}" filterMatchMode="contains">
+                    <h:outputText value="#{da.device.deviceType.displayName}"/>
                 </p:column>
-                <p:column width="140" sortBy="#{dv.category.displayName}" styleClass="aleft" headerText="Category"
-                          filterBy="#{dv.category.displayName}" filterMatchMode="contains">
-                    <h:outputText value="#{dv.category.displayName}"/>
+                <p:column width="140" sortBy="#{da.device.category.displayName}" styleClass="aleft"
+                          headerText="Category"
+                          filterBy="#{da.device.category.displayName}" filterMatchMode="contains">
+                    <h:outputText value="#{da.device.category.displayName}"/>
                 </p:column>
-                <p:column width="100" sortBy="#{dv.brand.displayName}" styleClass="aleft" headerText="Brand"
-                          filterBy="#{dv.brand.displayName}" filterMatchMode="contains">
-                    <h:outputText value="#{dv.brand.displayName}"/>
+                <p:column width="100" sortBy="#{da.device.brand.displayName}" styleClass="aleft" headerText="Brand"
+                          filterBy="#{da.device.brand.displayName}" filterMatchMode="contains">
+                    <h:outputText value="#{da.device.brand.displayName}"/>
                 </p:column>
-                <p:column width="100" sortBy="#{dv.modelType}" styleClass="aleft" headerText="Model Nr"
-                          filterBy="#{dv.modelType}" filterMatchMode="contains">
-                    <h:outputText value="#{dv.modelType}"/>
+                <p:column width="100" sortBy="#{da.device.modelType}" styleClass="aleft" headerText="Model Nr"
+                          filterBy="#{da.device.modelType}" filterMatchMode="contains">
+                    <h:outputText value="#{da.device.modelType}"/>
                 </p:column>
-                <p:column width="110" sortBy="#{dv.entryTime}" styleClass="aleft" headerText="Entry Date">
-                    <h:outputText value="#{dv.entryTimeLocal}">
+                <p:column width="110" sortBy="#{da.device.entryTime}" styleClass="aleft" headerText="Entry Date">
+                    <h:outputText value="#{da.device.entryTimeLocal}">
                         <f:convertDateTime type="localDateTime" pattern="yyyy-MM-dd HH:mm"/>
                     </h:outputText>
                 </p:column>
-                <p:column width="50" sortBy="#{dv.age}" styleClass="aright" headerText="Age (yr)"
-                          filterBy="#{dv.age}" filterMatchMode="exact">
-                    <h:outputText value="#{dv.age}"/>
+                <p:column width="80" sortBy="#{da.device.age}" styleClass="aright" headerText="Age (yr)"
+                          filterBy="#{da.device.age}" filterMatchMode="exact">
+                    <h:outputText value="#{da.device.age}"/>
                 </p:column>
-                <p:column width="120" sortBy="#{dv.visualCondition}" styleClass="aleft" headerText="Visual"
-                          filterBy="#{dv.visualCondition}" filterMatchMode="exact">
+                <p:column width="120" sortBy="#{da.device.visualCondition}" styleClass="aleft" headerText="Visual"
+                          filterBy="#{da.device.visualCondition}" filterMatchMode="exact">
                     <f:facet name="filter">
-                        <p:selectOneMenu onchange="PF('wv-dv-table').filter()" styleClass="gv-custom-filter">
+                        <p:selectOneMenu onchange="PF('wv-da-table').filter()" styleClass="gv-custom-filter">
                             <f:selectItem itemLabel="Select..." itemValue="#{null}" noSelectionOption="true"/>
                             <f:selectItems value="#{deviceListBacking.visualConditions}"/>
                         </p:selectOneMenu>
                     </f:facet>
-                    <h:outputText value="#{msg[dv.visualCondition]}"/>
+                    <h:outputText value="#{msg[da.device.visualCondition]}"/>
                 </p:column>
-                <p:column width="120" sortBy="#{dv.usageIntensity}" styleClass="aleft" headerText="Usage"
-                          filterBy="#{dv.usageIntensity}" filterMatchMode="exact">
+                <p:column width="120" sortBy="#{da.device.usageIntensity}" styleClass="aleft" headerText="Usage"
+                          filterBy="#{da.device.usageIntensity}" filterMatchMode="exact">
                     <f:facet name="filter">
-                        <p:selectOneMenu onchange="PF('wv-dv-table').filter()" styleClass="gv-custom-filter">
+                        <p:selectOneMenu onchange="PF('wv-da-table').filter()" styleClass="gv-custom-filter">
                             <f:selectItem itemLabel="Select..." itemValue="#{null}" noSelectionOption="true"/>
                             <f:selectItems value="#{deviceListBacking.usageIntensities}"/>
                         </p:selectOneMenu>
                     </f:facet>
-                    <h:outputText value="#{msg[dv.usageIntensity]}"/>
+                    <h:outputText value="#{msg[da.device.usageIntensity]}"/>
+                </p:column>
+                <p:column width="120" sortBy="#{da.modelDecision}" styleClass="aleft" headerText="Model Decision"
+                          filterBy="#{da.modelDecision}" filterMatchMode="exact">
+                    <f:facet name="filter">
+                        <p:selectOneMenu onchange="PF('wv-da-table').filter()" styleClass="gv-custom-filter">
+                            <f:selectItem itemLabel="Select..." itemValue="#{null}" noSelectionOption="true"/>
+                            <f:selectItems value="#{deviceListBacking.decisions}"/>
+                        </p:selectOneMenu>
+                    </f:facet>
+                    <h:outputText value="#{msg[da.modelDecision]}"/>
                 </p:column>
                 <p:column>
                     <!-- Filler column -->

@@ -45,6 +45,7 @@ public class SettingsBacking implements Serializable {
     private boolean standardCategoriesOnly = true;
     private final List<String> euCategories = new ArrayList<>();
     private boolean alsoReviewer = false;
+    private boolean supportSparePartsHarvesting = true;
 
     public SettingsBacking() {
     }
@@ -97,5 +98,13 @@ public class SettingsBacking implements Serializable {
             modelParameterSet = deviceService.findLatestModelParameterSet();
         }
         return modelParameterSet;
+    }
+
+    public boolean isSupportSparePartsHarvesting() {
+        return supportSparePartsHarvesting;
+    }
+    
+    public void setSupportSparePartsHarvesting(boolean supportSparePartsHarvesting) {
+        this.supportSparePartsHarvesting = supportSparePartsHarvesting;
     }
 }

@@ -16,12 +16,26 @@ import java.time.Instant;
 @NamedEntityGraph(
         name = DeviceAnalysis.DEFAULT_GRAPH
 )
+@NamedEntityGraph(
+        name = DeviceAnalysis.DEVICE_GRAPH,
+        attributeNodes = {
+                @NamedAttributeNode(value = "device", subgraph = "subgraph.device")},
+        subgraphs = {
+                @NamedSubgraph(name = "subgraph.device",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "brand"),
+                                @NamedAttributeNode(value = "category"),
+                                @NamedAttributeNode(value = "deviceType")
+                        })
+        }
+)
 @Table(name = "device_analysis")
 @Vetoed
 @SequenceGenerator(name = "device_analysis_sg", sequenceName = "device_analysis_seq", allocationSize = 1, initialValue = 50)
 @Cacheable(true)
 public class DeviceAnalysis extends AbstractIdentifiable<Long> implements Serializable {
     public static final String DEFAULT_GRAPH = "device-analysis-default-graph";
+    public static final String DEVICE_GRAPH = "device-analysis-device-graph";
     @Serial
     private static final long serialVersionUID = 8324712498367613459L;
 

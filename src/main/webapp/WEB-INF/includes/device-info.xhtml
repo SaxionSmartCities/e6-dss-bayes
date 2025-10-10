@@ -20,7 +20,7 @@
     <div class="flex flex-row flex-wrap">
         <div class="two-column-grid panel">
             <ui:fragment rendered="#{fn:contains(content, 'BR')}">
-                <div><strong>Tracker ID</strong></div>
+                <div><strong>Your Reference</strong></div>
                 <div>
                     <h:outputText value="#{deviceRegistrationBacking.trackerId}"/>
                 </div>
@@ -67,7 +67,7 @@
         </div>
         <div class="two-column-grid panel">
             <ui:fragment rendered="#{fn:contains(content, 'BR')}">
-                <div><strong>Serial Nr</strong></div>
+                <div><strong>Serial Number</strong></div>
                 <div>
                     <h:outputText rendered="#{not empty deviceRegistrationBacking.device.serialNr}"
                                   value="#{deviceRegistrationBacking.device.serialNr}"/>

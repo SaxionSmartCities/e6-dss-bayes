@@ -17,7 +17,7 @@
                             explain="Is the device attractive for buyers or is it just occupying shelf-space?"
                             threshold="#{of:formatNumber(deviceRegistrationBacking.modelParameterSet.minSaleabilityGoodChance, '#0.00')}"
         />
-        <vine:traffic-light label="Spare parts quality"
+        <vine:traffic-light label="Spare parts quality" rendered="#{settingsBacking.supportSparePartsHarvesting}"
                             color="#{deviceRegistrationBacking.sparePartsQualityColor}"
                             value="#{of:formatNumber(bayesBacking.sparePartsQualityPosterior, '#0.000')}"
                             explain="Does the device has potential for harvesting spare parts?"

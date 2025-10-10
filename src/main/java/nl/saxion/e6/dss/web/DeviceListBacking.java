@@ -6,7 +6,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import nl.saxion.e6.dss.domain.*;
 import nl.saxion.e6.dss.filter.Cursor;
-import nl.saxion.e6.dss.filter.DeviceFilter;
+import nl.saxion.e6.dss.filter.DeviceAnalysisFilter;
 import nl.saxion.e6.dss.filter.SortDirection;
 import nl.saxion.e6.dss.service.DeviceService;
 import nl.saxion.e6.dss.web.util.FacesUtils;
@@ -43,6 +43,7 @@ public class DeviceListBacking extends BackingBean implements Serializable {
     private final List<SelectItem> usageIntensities = new ArrayList<>();
     private final List<SelectItem> decisions = new ArrayList<>();
     private final List<Device> devices = new ArrayList<>();
+    private final List<DeviceAnalysis> latestAnalysisList = new ArrayList<>();
 
     public DeviceListBacking() {
         Arrays.stream(BrandCategory.values()).forEach((bc) ->
@@ -61,13 +62,14 @@ public class DeviceListBacking extends BackingBean implements Serializable {
         );
     }
 
-    public List<Device> getDevices() {
-        if (devices.isEmpty()) {
-            var filter = new DeviceFilter(SortDirection.DESC);
-            var cursor = new Cursor(1000, 0);
-            devices.addAll(deviceService.getDevices(Device.DEVICE_LIST, filter, cursor).getData());
+    public List<DeviceAnalysis> getDeviceAnalysisList() {
+        if (latestAnalysisList.isEmpty()) {
+            var filter = new DeviceAnalysisFilter(SortDirection.DESC);
+            filter.setLatestVersion(true);
+            var cursor = new Cursor(10000, 0);
+            latestAnalysisList.addAll(deviceService.getDeviceAnalysisList(DeviceAnalysis.DEVICE_GRAPH, filter, cursor).getData());
         }
-        return devices;
+        return latestAnalysisList;
     }
 
     public List<SelectItem> getBrandCategories() {

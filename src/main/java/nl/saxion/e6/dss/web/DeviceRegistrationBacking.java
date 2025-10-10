@@ -15,6 +15,7 @@ import nl.saxion.e6.dss.filter.DeviceCategoryFilter;
 import nl.saxion.e6.dss.filter.SortDirection;
 import nl.saxion.e6.dss.service.DeviceService;
 import nl.saxion.e6.dss.web.util.FacesUtils;
+import org.omnifaces.util.Faces;
 import org.primefaces.event.FlowEvent;
 import org.primefaces.event.SelectEvent;
 import org.primefaces.event.SlideEndEvent;
@@ -132,14 +133,14 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     }
 
     public String getTrackerId() {
-        if (device.getTrackerId() == null) {
-            deviceService.addDeviceTrackerId(device);
-        }
         return device.getTrackerId();
     }
 
     public String onFlowProcess(FlowEvent event) {
         String nextStep = event.getNewStep();
+        if (Faces.isValidationFailed()) {
+            return event.getOldStep();
+        }
         if (nextStep.equals("device-category-tab") && selectedDeviceType != null) {
             String oldStep = event.getOldStep();
             if (oldStep.equals("brand-tab")) {
@@ -147,6 +148,10 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
             } else {
                 nextStep = "brand-tab";
             }
+        }
+        // Add tracker ID once the first page has passed to avoid to many holes in the tracker ID sequence.
+        if (device.getTrackerId() == null) {
+            deviceService.addDeviceTrackerId(device);
         }
         entryStarted = true;
         return nextStep;
@@ -525,7 +530,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         RRRDecision decision = RRRDecision.RECYCLE;
         if (commercialViable && !riskOfEarlyFail) {
             decision = RRRDecision.REUSE;
-        } else if (sparePartsHarvestable) {
+        } else if (sparePartsHarvestable && settingsBacking.isSupportSparePartsHarvesting()) {
             decision = RRRDecision.SPARE_PARTS;
         }
         return decision;
@@ -581,6 +586,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         String outcome = null;
         try {
             deviceService.saveDevice(d, da);
+            bayesBacking.clearAllEvidence();
             outcome = "device-registration.html?faces-redirect=true";
         } catch (Exception e) {
             FacesUtils.addError("Error saving device registration", e, logger);

@@ -44,7 +44,7 @@ body {
     padding-left: 1rem;
     margin-right: 1rem;
     /* Limit the width for readability */
-    max-width: 90rem;
+    max-width: 100rem;
     /* For absolute positioning of the switch */
     position: relative;
 }

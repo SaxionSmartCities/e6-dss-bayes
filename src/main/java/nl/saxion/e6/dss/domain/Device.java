@@ -34,7 +34,7 @@ import java.time.ZoneId;
 @Table(name = "device",
         uniqueConstraints = {
                 // The database constraint should ignore the case.
-                @UniqueConstraint(name = "cs_external_id_unique", columnNames = {"external_id"})
+                @UniqueConstraint(name = "cs_serial_nr_unique", columnNames = {"serial_number"})
         })
 @Vetoed
 @SequenceGenerator(name = "device_sg", sequenceName = "device_seq", allocationSize = 1, initialValue = 50)

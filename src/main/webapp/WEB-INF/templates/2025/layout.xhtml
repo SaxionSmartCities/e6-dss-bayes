@@ -30,7 +30,7 @@
         <!-- Insert dialogs first for handling error messages by dialogs first -->
         <ui:insert name="dialogs"/>
         <!-- All messages except for those already displayed in the dialogs -->
-        <p:growl id="main-messages" redisplay="false" closable="true" life="5000" showDetail="true"
+        <p:growl id="main-messages" redisplay="false" closable="true" life="10000" showDetail="true"
                  skipDetailIfEqualsSummary="true" keepAlive="true">
             <p:autoUpdate/>
         </p:growl>

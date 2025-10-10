@@ -4,14 +4,14 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 
 /**
- * Generic cursor class for data retrieval in Netmobiel.
+ * Generic cursor class for data retrieval.
  *
  * @author Jaap Reitsma
  *
  */
 public class Cursor {
     public static final Cursor COUNTING_CURSOR = new Cursor(0, 0);
-    public static final int MAX_RESULTS = 100;
+    public static final int MAX_RESULTS = 10000;
 
     @Min(0)
     @Max(MAX_RESULTS)

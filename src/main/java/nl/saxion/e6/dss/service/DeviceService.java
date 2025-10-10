@@ -70,7 +70,9 @@ public class DeviceService implements Serializable {
     private DailySequenceDao dailySequenceDao;
 
     public void addDeviceTrackerId(Device device) {
-        device.setTrackerId(dailySequenceDao.nextValue());
+        if (device.getTrackerId() == null) {
+            device.setTrackerId(dailySequenceDao.nextValue());
+        }
     }
 
     public DeviceCategory findDeviceCategory(long id) {
@@ -138,8 +140,16 @@ public class DeviceService implements Serializable {
         var mv = modelversionDao.findLatest();
         firstAnalysis.setModelVersion(mv);
         firstAnalysis.setDevice(device);
-        deviceDao.save(device);
-        deviceAnalysisDao.save(firstAnalysis);
+        if (device.getId() == null) {
+            deviceDao.save(device);
+        } else {
+            deviceDao.merge(device);
+        }
+        if (firstAnalysis.getId() == null) {
+            deviceAnalysisDao.save(firstAnalysis);
+        } else {
+            deviceAnalysisDao.merge(firstAnalysis);
+        }
     }
 
     public PagedResult<Brand> getBrands(String graphName, BrandFilter filter, Cursor cursor) {
@@ -173,7 +183,7 @@ public class DeviceService implements Serializable {
     }
 
     public PagedResult<Device> getDevices(String graphName, DeviceFilter filter, Cursor cursor) {
-        cursor.validate(MAX_RESULTS, 0);
+        cursor.validate(1000, 0);
         var constraintViolations = validator.validate(filter);
         if (!constraintViolations.isEmpty()) {
             throw new ConstraintViolationException(constraintViolations);
@@ -183,6 +193,24 @@ public class DeviceService implements Serializable {
         if (ids.getTotalCount() > 0) {
             // Get the actual data
             results = deviceDao.loadGraphs(ids.getData(), graphName, Device::getId);
+        }
+        return new PagedResult<>(results, cursor, ids.getTotalCount());
+    }
+
+    public PagedResult<DeviceAnalysis> getDeviceAnalysisList(String graphName, DeviceAnalysisFilter filter, Cursor cursor) {
+        cursor.validate(10000, 0);
+        var constraintViolations = validator.validate(filter);
+        if (!constraintViolations.isEmpty()) {
+            throw new ConstraintViolationException(constraintViolations);
+        }
+        if (filter.isLatestVersion()) {
+            filter.setVersion(modelversionDao.findLatest());
+        }
+        PagedResult<Long> ids = deviceAnalysisDao.listCountedDeviceAnalysis(filter, cursor);
+        List<DeviceAnalysis> results = null;
+        if (ids.getTotalCount() > 0) {
+            // Get the actual data
+            results = deviceAnalysisDao.loadGraphs(ids.getData(), graphName, DeviceAnalysis::getId);
         }
         return new PagedResult<>(results, cursor, ids.getTotalCount());
     }

@@ -42,6 +42,14 @@
                         see the model evauation before your own evaluation to avoid a bias.
                     </span>
 
+                    <p:outputLabel value="Spare Parts" for="@next"/>
+                    <p:toggleSwitch id="spare-parts-switch" value="#{settingsBacking.supportSparePartsHarvesting}"
+                                    style="vertical-align: middle"
+                    >
+                        <p:ajax update="@form"/>
+                    </p:toggleSwitch>
+                    <span>Switch on if your organization / country supports harvesting of spare parts.</span>
+
                     <strong>Min Probability Quality</strong>
                     <span>0.50</span>
                     <span>The minimal probability for reasonable quality.</span>

@@ -51,7 +51,7 @@ public class BayesBacking implements Serializable {
             net = new Network();
             net.readFile(modelPath.toString());
         } catch (Exception ex) {
-            FacesUtils.logError("Error creating XDSL network", ex, null);
+            FacesUtils.addError("Error creating XDSL network", ex, null);
             throw ex;
         }
     }
@@ -151,15 +151,16 @@ public class BayesBacking implements Serializable {
     private void setEvidence(String nodeId, String outcomeId) {
         try {
             if (outcomeId == null) {
+                logger.debug("Clearing evidence, isValid = {} temp evidence {}", net.isValueValid(nodeId), net.hasTemporalEvidence(nodeId));
                 net.clearEvidence(nodeId);
             } else {
                 net.setEvidence(nodeId, outcomeId);
             }
         } catch (SMILEException ex) {
             if (ex.getErrorCode() == -26) {
-                FacesUtils.logError(String.format("Error setting evidence for %s: Conflicting evidence", nodeId), ex, null);
+                FacesUtils.addError(String.format("Error setting evidence for %s: Conflicting evidence", nodeId), ex, null);
             } else {
-                FacesUtils.logError(String.format("Error setting evidence for %s", nodeId), ex, null);
+                FacesUtils.addError(String.format("Error setting evidence for %s", nodeId), ex, null);
             }
         }
     }
@@ -326,4 +327,59 @@ public class BayesBacking implements Serializable {
             }
         }
     }
+
+    /*
+     DSL_OKAY 0
+
+DSL_GENERAL_ERROR -1
+
+DSL_OUT_OF_RANGE -2
+
+DSL_NO_ITEM -3
+
+DSL_INVALID_VALUE -4
+
+DSL_NO_USEFUL_SAMPLES -5
+
+DSL_CANT_SOLVE_EQUATION -6
+
+DSL_CYCLE_DETECTED -11
+
+DSL_WRONG_NUM_STATES -19
+
+DSL_CONFLICTING_EVIDENCE -26
+
+DSL_ILLEGAL_ID -30
+
+DSL_DUPLICATED_ID -32
+
+DSL_OUT_OF_MEMORY -42
+
+DSL_ZERO_POTENTIAL -43
+
+DSL_WRONG_NODE_TYPE -51
+
+DSL_WRONG_ELEMENT_TYPE -52
+
+DSL_INTERRUPTED -99
+
+DSL_FILE_READ -100
+
+DSL_FILE_WRITE -101
+
+DSL_END_OF_FILE -102
+
+DSL_WRONG_FILE -103
+
+DSL_NO_MORE_TOKENS -111
+
+DSL_LEXICAL_ERROR -126
+
+DSL_SYNTAX_ERROR -127
+
+DSL_UNEXPECTED_EOF -128
+
+DSL_FIELD_NOT_FOUND -129
+
+*/
 }

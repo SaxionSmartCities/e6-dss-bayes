@@ -24,8 +24,7 @@ import java.io.Serializable;
         @NamedSubgraph(name = "subgraph.deviceCategory",
                 attributeNodes = {
                         @NamedAttributeNode(value = "displayName"),
-                }
-        )
+                })
 }
 )
 
