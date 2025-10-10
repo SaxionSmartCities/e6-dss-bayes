@@ -10,6 +10,8 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 /**
  * A real device with information about the device and an estimation of three
@@ -21,6 +23,14 @@ import java.time.LocalDate;
 @NamedEntityGraph(
         name = Device.DEFAULT_GRAPH
 )
+@NamedEntityGraph(
+        name = Device.DEVICE_LIST,
+        attributeNodes = {
+                @NamedAttributeNode(value = "brand"),
+                @NamedAttributeNode(value = "category"),
+                @NamedAttributeNode(value = "deviceType")
+        }
+)
 @Table(name = "device",
         uniqueConstraints = {
                 // The database constraint should ignore the case.
@@ -31,6 +41,7 @@ import java.time.LocalDate;
 @Cacheable(true)
 public class Device extends AbstractIdentifiable<Long> implements Serializable {
     public static final String DEFAULT_GRAPH = "device-default-graph";
+    public static final String DEVICE_LIST = "device-list-graph";
     @Serial
     private static final long serialVersionUID = 4727835675509500583L;
 
@@ -38,10 +49,14 @@ public class Device extends AbstractIdentifiable<Long> implements Serializable {
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "device_sg")
     private Long id;
 
-    //    @NotNull
     @Size(max = 64)
-    @Column(name = "external_id")
-    private String externalId;
+    @Column(name = "serial_nr")
+    private String serialNr;
+
+    @NotNull
+    @Size(max = 10)
+    @Column(name = "tracker_id")
+    private String trackerId;
 
     //    @NotNull
     @Size(max = 32)
@@ -96,9 +111,14 @@ public class Device extends AbstractIdentifiable<Long> implements Serializable {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     public DeviceCategory category;
 
-//    @JoinColumn(name = "category", foreignKey = @ForeignKey(name = "device_category_fk"))
-//    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-//    public DeviceMedia m_DeviceMedia;
+    /**
+     * The type or class of the device. It is optional because it might be that the device type is not is the list.
+     * That is not ideal, we have to find a better solution.
+     */
+    //TODO Find a way to always incorporate a device type (that is always associated with a single UNU-KEY)
+    @JoinColumn(name = "device_type", foreignKey = @ForeignKey(name = "device_type_fk"))
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    public DeviceType deviceType;
 
     public Long getId() {
         return id;
@@ -108,12 +128,20 @@ public class Device extends AbstractIdentifiable<Long> implements Serializable {
         this.id = id;
     }
 
-    public String getExternalId() {
-        return externalId;
+    public String getSerialNr() {
+        return serialNr;
     }
 
-    public void setExternalId(String externalId) {
-        this.externalId = externalId;
+    public void setSerialNr(String serialNr) {
+        this.serialNr = serialNr;
+    }
+
+    public String getTrackerId() {
+        return trackerId;
+    }
+
+    public void setTrackerId(String trackerId) {
+        this.trackerId = trackerId;
     }
 
     public String getModelType() {
@@ -140,6 +168,14 @@ public class Device extends AbstractIdentifiable<Long> implements Serializable {
         this.entryTime = entryTime;
     }
 
+    @Transient
+    public LocalDateTime getEntryTimeLocal() {
+        if (entryTime == null) {
+            return null;
+        }
+        return entryTime.atZone(ZoneId.systemDefault()).toLocalDateTime();
+    }
+
     public Integer getIntakeDurationSecs() {
         return intakeDurationSecs;
     }
@@ -154,6 +190,15 @@ public class Device extends AbstractIdentifiable<Long> implements Serializable {
 
     public void setProductionDate(LocalDate productionDate) {
         this.productionDate = productionDate;
+    }
+
+    @Transient
+    public Integer getAge() {
+        LocalDate now = LocalDate.now();
+        if (productionDate == null) {
+            return null;
+        }
+        return now.getYear() - productionDate.getYear();
     }
 
     public boolean isProductionDateIsEstimated() {
@@ -218,5 +263,13 @@ public class Device extends AbstractIdentifiable<Long> implements Serializable {
 
     public void setCategory(DeviceCategory category) {
         this.category = category;
+    }
+
+    public DeviceType getDeviceType() {
+        return deviceType;
+    }
+
+    public void setDeviceType(DeviceType deviceType) {
+        this.deviceType = deviceType;
     }
 }

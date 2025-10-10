@@ -57,7 +57,7 @@
                 </p:column>
                 <p:column width="300" sortBy="#{dt.deviceCategory.categoryEu10}" styleClass="aleft"
                           headerText="EU-10"
-                          filterBy="#{dt.deviceCategory.categoryEu10}" filterMatchMode="contains">
+                          filterBy="#{dt.deviceCategory.categoryEu10}" filterMatchMode="exact">
                     <f:facet name="filter">
                         <p:selectOneMenu onchange="PF('wv-dt-table').filter()" styleClass="gv-custom-filter">
                             <f:selectItem itemLabel="Select..." itemValue="#{null}" noSelectionOption="true"/>

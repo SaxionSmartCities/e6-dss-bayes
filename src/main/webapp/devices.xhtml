@@ -1,0 +1,93 @@
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:f="jakarta.faces.core"
+        xmlns:h="jakarta.faces.html"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:ui="jakarta.faces.facelets"
+        template="/WEB-INF/templates/basicpage.xhtml">
+    >
+    <ui:define name="title">Devices</ui:define>
+
+    <ui:define name="breadcrumb">
+        <h:form id="breadcrumb-form">
+            <p:breadCrumb homeDisplay="icon">
+                <p:menuitem value="Home" url="index.xhtml"/>
+                <p:menuitem value="Devices"/>
+            </p:breadCrumb>
+        </h:form>
+    </ui:define>
+
+    <ui:define name="content">
+        <h:form id="dv-form">
+            <p:dataTable id="dv-table" value="#{deviceListBacking.devices}" var="dv" widgetVar="wv-dv-table"
+                         emptyMessage="No data available" sortBy="#{dv.entryTime}"
+                         rows="10"
+                         paginator="true" paginatorAlwaysVisible="true" paginatorPosition="bottom"
+                         paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} records"
+                         rowsPerPageTemplate="10,25,40,100"
+                         multiViewState="true"
+                         size="large"
+                         stripedRows="true"
+            >
+                <f:facet name="header">
+                    <h5><h:outputText value="Device List"/></h5>
+                </f:facet>
+                <f:facet name="paginatorBottomRight">
+                    <p:commandButton value="Reset Table"
+                                     action="#{deviceListBacking.clearMultiViewState}"
+                                     update="@form"/>
+                </f:facet>
+                <p:column width="140" sortBy="#{dv.deviceType.displayName}" styleClass="aleft" headerText="Device Class"
+                          filterBy="#{dv.deviceType.displayName}" filterMatchMode="contains">
+                    <h:outputText value="#{dv.deviceType.displayName}"/>
+                </p:column>
+                <p:column width="140" sortBy="#{dv.category.displayName}" styleClass="aleft" headerText="Category"
+                          filterBy="#{dv.category.displayName}" filterMatchMode="contains">
+                    <h:outputText value="#{dv.category.displayName}"/>
+                </p:column>
+                <p:column width="100" sortBy="#{dv.brand.displayName}" styleClass="aleft" headerText="Brand"
+                          filterBy="#{dv.brand.displayName}" filterMatchMode="contains">
+                    <h:outputText value="#{dv.brand.displayName}"/>
+                </p:column>
+                <p:column width="100" sortBy="#{dv.modelType}" styleClass="aleft" headerText="Model Nr"
+                          filterBy="#{dv.modelType}" filterMatchMode="contains">
+                    <h:outputText value="#{dv.modelType}"/>
+                </p:column>
+                <p:column width="110" sortBy="#{dv.entryTime}" styleClass="aleft" headerText="Entry Date">
+                    <h:outputText value="#{dv.entryTimeLocal}">
+                        <f:convertDateTime type="localDateTime" pattern="yyyy-MM-dd HH:mm"/>
+                    </h:outputText>
+                </p:column>
+                <p:column width="50" sortBy="#{dv.age}" styleClass="aright" headerText="Age (yr)"
+                          filterBy="#{dv.age}" filterMatchMode="exact">
+                    <h:outputText value="#{dv.age}"/>
+                </p:column>
+                <p:column width="120" sortBy="#{dv.visualCondition}" styleClass="aleft" headerText="Visual"
+                          filterBy="#{dv.visualCondition}" filterMatchMode="exact">
+                    <f:facet name="filter">
+                        <p:selectOneMenu onchange="PF('wv-dv-table').filter()" styleClass="gv-custom-filter">
+                            <f:selectItem itemLabel="Select..." itemValue="#{null}" noSelectionOption="true"/>
+                            <f:selectItems value="#{deviceListBacking.visualConditions}"/>
+                        </p:selectOneMenu>
+                    </f:facet>
+                    <h:outputText value="#{msg[dv.visualCondition]}"/>
+                </p:column>
+                <p:column width="120" sortBy="#{dv.usageIntensity}" styleClass="aleft" headerText="Usage"
+                          filterBy="#{dv.usageIntensity}" filterMatchMode="exact">
+                    <f:facet name="filter">
+                        <p:selectOneMenu onchange="PF('wv-dv-table').filter()" styleClass="gv-custom-filter">
+                            <f:selectItem itemLabel="Select..." itemValue="#{null}" noSelectionOption="true"/>
+                            <f:selectItems value="#{deviceListBacking.usageIntensities}"/>
+                        </p:selectOneMenu>
+                    </f:facet>
+                    <h:outputText value="#{msg[dv.usageIntensity]}"/>
+                </p:column>
+                <p:column>
+                    <!-- Filler column -->
+                </p:column>
+            </p:dataTable>
+        </h:form>
+    </ui:define>
+
+</ui:composition>

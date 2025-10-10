@@ -21,7 +21,10 @@ body .ui-panelmenu .ui-panelmenu-panel:first-child .ui-panelmenu-header {
     border-top: none;
 }
 
-body .ui-panelmenu .ui-panelmenu-panel:not(:last-child) .ui-panelmenu-header {
+/*body .ui-panelmenu .ui-panelmenu-panel:not(:last-child) .ui-panelmenu-header {*/
+/*    border-bottom: 1px solid var(--surface-d);*/
+/*}*/
+body .ui-panelmenu .ui-panelmenu-panel h3.ui-panelmenu-header {
     border-bottom: 1px solid var(--surface-d);
 }
 

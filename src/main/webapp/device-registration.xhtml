@@ -75,7 +75,7 @@
 
             .decision-grid {
                 display: grid;
-                grid-template-columns: 10rem 10rem;
+                grid-template-columns: 10rem 16rem;
                 grid-gap: 1rem;
                 justify-items: start;
                 align-items: baseline;
@@ -228,6 +228,13 @@
                                     </f:facet>
                                     <p:ajax update="@form" process="@this"/>
                                 </p:selectOneRadio>
+                            </div>
+                            <div class="field" style="min-width: 250px">
+                                <p:outputLabel value="Serial Number" for="@next"/>
+                                <p:inputText id="serial-nr"
+                                             value="#{deviceRegistrationBacking.device.serialNr}"
+                                             placeholder="Enter serial number if known"
+                                />
                             </div>
                             <div class="field" style="min-width: 250px">
                                 <p:outputLabel value="Device Type" for="@next"/>

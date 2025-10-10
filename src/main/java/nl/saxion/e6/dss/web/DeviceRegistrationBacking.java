@@ -89,6 +89,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     private String expertExplanation;
 
     private boolean entryStarted = false;
+    private Device device;
 
     @Inject
     private BayesBacking bayesBacking;
@@ -126,7 +127,15 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
 
     @PostConstruct
     public void init() {
+        device = new Device();
         modelParameterSet = deviceService.findLatestModelParameterSet();
+    }
+
+    public String getTrackerId() {
+        if (device.getTrackerId() == null) {
+            deviceService.addDeviceTrackerId(device);
+        }
+        return device.getTrackerId();
     }
 
     public String onFlowProcess(FlowEvent event) {
@@ -534,12 +543,17 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         return modelParameterSet;
     }
 
+    public Device getDevice() {
+        return device;
+    }
+
     public String saveRegistration() {
         logger.debug("saveRegistration() called");
         var now = Instant.now();
-        var d = new Device();
+        var d = device;
         d.setBrand(selectedBrand);
         d.setCategory(selectedDeviceCategory);
+        d.setDeviceType(selectedDeviceType);
         d.setExpertDecision(expertDecision);
         d.setExpertExplanation(expertExplanation);
         if (expertDecision != null) {
@@ -567,7 +581,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         String outcome = null;
         try {
             deviceService.saveDevice(d, da);
-            outcome = "index.html?faces-redirect=true";
+            outcome = "device-registration.html?faces-redirect=true";
         } catch (Exception e) {
             FacesUtils.addError("Error saving device registration", e, logger);
         }

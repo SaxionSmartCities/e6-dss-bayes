@@ -66,6 +66,13 @@ public class DeviceService implements Serializable {
     @Inject
     private ModelVersionDao modelversionDao;
 
+    @Inject
+    private DailySequenceDao dailySequenceDao;
+
+    public void addDeviceTrackerId(Device device) {
+        device.setTrackerId(dailySequenceDao.nextValue());
+    }
+
     public DeviceCategory findDeviceCategory(long id) {
         return deviceCategoryDao.find(id).orElseThrow(() -> new NoResultException("DeviceCategory: " + id));
     }
@@ -80,7 +87,6 @@ public class DeviceService implements Serializable {
         if (!constraintViolations.isEmpty()) {
             throw new ConstraintViolationException(constraintViolations);
         }
-        // This can be done much simpeler, but I used this as an example for criteria queries and counting.
         PagedResult<Long> ids = deviceCategoryDao.listCountedCategories(filter, cursor);
         List<DeviceCategory> results = null;
         if (ids.getTotalCount() > 0) {
@@ -142,7 +148,6 @@ public class DeviceService implements Serializable {
         if (!constraintViolations.isEmpty()) {
             throw new ConstraintViolationException(constraintViolations);
         }
-        // This can be done much simpeler, but I used this as an example for criteria queries and counting.
         PagedResult<Long> ids = brandDao.listCountedBrands(filter, cursor);
         List<Brand> results = null;
         if (ids.getTotalCount() > 0) {
@@ -158,12 +163,26 @@ public class DeviceService implements Serializable {
         if (!constraintViolations.isEmpty()) {
             throw new ConstraintViolationException(constraintViolations);
         }
-        // This can be done much simpeler, but I used this as an example for criteria queries and counting.
         PagedResult<Long> ids = deviceTypeDao.listCountedDeviceTypes(filter, cursor);
         List<DeviceType> results = null;
         if (ids.getTotalCount() > 0) {
             // Get the actual data
             results = deviceTypeDao.loadGraphs(ids.getData(), graphName, DeviceType::getId);
+        }
+        return new PagedResult<>(results, cursor, ids.getTotalCount());
+    }
+
+    public PagedResult<Device> getDevices(String graphName, DeviceFilter filter, Cursor cursor) {
+        cursor.validate(MAX_RESULTS, 0);
+        var constraintViolations = validator.validate(filter);
+        if (!constraintViolations.isEmpty()) {
+            throw new ConstraintViolationException(constraintViolations);
+        }
+        PagedResult<Long> ids = deviceDao.listCountedDevices(filter, cursor);
+        List<Device> results = null;
+        if (ids.getTotalCount() > 0) {
+            // Get the actual data
+            results = deviceDao.loadGraphs(ids.getData(), graphName, Device::getId);
         }
         return new PagedResult<>(results, cursor, ids.getTotalCount());
     }

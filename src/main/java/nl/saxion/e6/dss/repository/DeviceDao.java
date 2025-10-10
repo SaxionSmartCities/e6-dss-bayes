@@ -4,8 +4,16 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Typed;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.criteria.Predicate;
 import nl.saxion.e6.dss.domain.Device;
+import nl.saxion.e6.dss.domain.Device_;
+import nl.saxion.e6.dss.filter.Cursor;
+import nl.saxion.e6.dss.filter.DeviceFilter;
+import nl.saxion.e6.dss.filter.PagedResult;
+import org.hibernate.Session;
 import org.slf4j.Logger;
+
+import java.util.ArrayList;
 
 
 @ApplicationScoped
@@ -28,38 +36,18 @@ public class DeviceDao extends AbstractDao<Device, Long> {
         return em;
     }
 
-    /**
-     * Lists residences according specific criteria.
-     *
-     * @param filter The filter criteria
-     * @param cursor The position and size of the result set.
-     * @return A list of address IDs.
-     */
-    //FIXME Must be completed once filter is implemented
-//    public PagedResult<Long> listResidences(DeviceCategoryFilter filter, Cursor cursor) {
-//        var cb = em.getCriteriaBuilder();
-//        var cq = cb.createQuery(Long.class);
-//        var root = cq.from(Device.class);
-//        var predicates = new ArrayList<Predicate>();
-//        if (filter.getPandId() != null) {
-//            predicates.add(cb.equal(root.get(Device_.brand), filter.getPandId()));
-//        }
-//        cq.where(cb.and(predicates.toArray(new Predicate[0])));
-//        Long totalCount = null;
-//        var results = Collections.<Long>emptyList();
-//        if (cursor.isCountingQuery()) {
-//            cq.select(cb.count(root.get(Device_.id)));
-//            totalCount = em.createQuery(cq).getSingleResult();
-//        } else {
-//            cq.select(root.get(Device_.id));
-//            var orderExpr = root.get(Device_.id);
-//            cq.orderBy((filter.getSortDir() == SortDirection.ASC) ? cb.asc(orderExpr) : cb.desc(orderExpr));
-//            var tq = em.createQuery(cq);
-//            tq.setFirstResult(cursor.getOffset());
-//            tq.setMaxResults(cursor.getMaxResults());
-//            results = tq.getResultList();
-//        }
-//        return new PagedResult<>(results, cursor, totalCount);
-//    }
-
+    public PagedResult<Long> listCountedDevices(DeviceFilter filter, Cursor cursor) {
+        final var hcb = em.unwrap(Session.class).getCriteriaBuilder();
+        var cq = hcb.createQuery(getPrimaryKeyClass());
+        var root = cq.from(getPersistentClass());
+        var predicates = new ArrayList<Predicate>();
+        if (filter.getBrand() != null) {
+            predicates.add(hcb.equal(root.get(Device_.brand), filter.getBrand()));
+        }
+        if (filter.getCategory() != null) {
+            predicates.add(hcb.equal(root.get(Device_.category), filter.getCategory()));
+        }
+        cq.where(hcb.and(predicates.toArray(new Predicate[0])));
+        return queryIdList(cq, root.get(Device_.id), filter.getSortDir(), cursor);
+    }
 }

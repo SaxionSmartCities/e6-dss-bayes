@@ -23,6 +23,11 @@
             <!--            <property name="hibernate.hbm2ddl.import_files_sql_extractor"-->
             <!--                      value="org.hibernate.tool.schema.internal.script.MultiLineSqlScriptExtractor"/>-->
             <!--            <property name="hibernate.show_sql" value="false"/>-->
+
+            <!-- Generate database script for inpspection -->
+            <property name="jakarta.persistence.schema-generation.scripts.action" value="create"/>
+            <property name="jakarta.persistence.schema-generation.scripts.create-target"
+                      value="E:\\Temp\\create-database.sql"/>
         </properties>
     </persistence-unit>
 </persistence>

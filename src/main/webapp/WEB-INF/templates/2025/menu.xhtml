@@ -13,6 +13,8 @@
                             styleClass="#{view.viewId.contains('/settings') ? 'active' : ''}"/>
             </p:submenu>
             <p:submenu id="report-menu" label="Report" expanded="true">
+                <p:menuitem value="Devices" url="devices.xhtml"
+                            styleClass="#{view.viewId.contains('/devices') ? 'active' : ''}"/>
                 <p:menuitem value="Device Categories" url="device-categories.xhtml"
                             styleClass="#{view.viewId.contains('/device-categories') ? 'active' : ''}"/>
                 <p:menuitem value="Brands" url="brands.xhtml"

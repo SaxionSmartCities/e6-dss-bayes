@@ -20,6 +20,12 @@
     <div class="flex flex-row flex-wrap">
         <div class="two-column-grid panel">
             <ui:fragment rendered="#{fn:contains(content, 'BR')}">
+                <div><strong>Tracker ID</strong></div>
+                <div>
+                    <h:outputText value="#{deviceRegistrationBacking.trackerId}"/>
+                </div>
+            </ui:fragment>
+            <ui:fragment rendered="#{fn:contains(content, 'BR')}">
                 <div><strong>Brand</strong></div>
                 <div>
                     <h:outputText rendered="#{empty deviceRegistrationBacking.selectedBrand}"
@@ -60,6 +66,13 @@
             </ui:fragment>
         </div>
         <div class="two-column-grid panel">
+            <ui:fragment rendered="#{fn:contains(content, 'BR')}">
+                <div><strong>Serial Nr</strong></div>
+                <div>
+                    <h:outputText rendered="#{not empty deviceRegistrationBacking.device.serialNr}"
+                                  value="#{deviceRegistrationBacking.device.serialNr}"/>
+                </div>
+            </ui:fragment>
             <ui:fragment rendered="#{fn:contains(content, 'DC')}">
                 <div><strong>Device Category</strong></div>
                 <div>
