@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 
 
 /**
- * Backing bean for global settings
+ * Backing bean for device type list.
  *
  * @author Jaap Reitsma
  *

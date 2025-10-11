@@ -20,7 +20,7 @@ import java.util.List;
 
 
 /**
- * JSF bean for the device editing
+ * JSF bean for the brand editing.
  *
  * @author Jaap Reitsma
  *

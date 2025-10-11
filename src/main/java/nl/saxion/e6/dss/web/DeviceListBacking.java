@@ -21,7 +21,7 @@ import java.util.List;
 
 
 /**
- * Backing bean for global settings
+ * Backing bean for device list.
  *
  * @author Jaap Reitsma
  *

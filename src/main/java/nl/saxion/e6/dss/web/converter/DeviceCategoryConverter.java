@@ -12,7 +12,7 @@ import org.slf4j.Logger;
 
 
 /**
- * Converter class for a theme. It uses an EJB for the actual conversion, with help of OmniFaces.
+ * Converter class for a DeviceCategory. It uses an EJB for the actual conversion, with help of OmniFaces.
  * IMPORTANT: Model object must implement equals()!!!!
  *
  * @author Jaap Reitsma

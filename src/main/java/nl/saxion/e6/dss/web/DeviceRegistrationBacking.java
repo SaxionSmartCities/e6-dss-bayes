@@ -36,7 +36,7 @@ enum AgeSelection {
 }
 
 /**
- * JSF bean for the device editing
+ * JSF bean for the device registration.
  *
  * @author Jaap Reitsma
  *

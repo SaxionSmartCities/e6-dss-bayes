@@ -6,6 +6,10 @@ import jakarta.validation.constraints.NotNull;
 
 import java.util.Objects;
 
+/**
+ * Custorm sequence for generating daily sequences of the form YYDDD-NNNNN, e.g., 25365-01234.
+ * Intended for use with a QR code.
+ */
 @Entity
 @Table(name = "daily_sequence")
 @Vetoed

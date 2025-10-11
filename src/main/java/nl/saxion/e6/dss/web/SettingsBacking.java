@@ -17,7 +17,7 @@ import java.util.List;
 
 
 /**
- * Backing bean for global settings
+ * Backing bean for session settings.
  *
  * @author Jaap Reitsma
  *
@@ -103,7 +103,7 @@ public class SettingsBacking implements Serializable {
     public boolean isSupportSparePartsHarvesting() {
         return supportSparePartsHarvesting;
     }
-    
+
     public void setSupportSparePartsHarvesting(boolean supportSparePartsHarvesting) {
         this.supportSparePartsHarvesting = supportSparePartsHarvesting;
     }

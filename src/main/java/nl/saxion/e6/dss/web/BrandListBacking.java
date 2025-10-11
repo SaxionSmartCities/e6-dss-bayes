@@ -22,7 +22,7 @@ import java.util.List;
 
 
 /**
- * Backing bean for global settings
+ * Backing bean for list of brands
  *
  * @author Jaap Reitsma
  *
