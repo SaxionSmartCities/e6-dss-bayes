@@ -9,6 +9,7 @@ import nl.saxion.e6.dss.filter.Cursor;
 import nl.saxion.e6.dss.filter.DeviceAnalysisFilter;
 import nl.saxion.e6.dss.filter.SortDirection;
 import nl.saxion.e6.dss.service.DeviceService;
+import nl.saxion.e6.dss.web.common.BackingBean;
 import nl.saxion.e6.dss.web.util.FacesUtils;
 import org.slf4j.Logger;
 
@@ -38,14 +39,20 @@ public class DeviceListBacking extends BackingBean implements Serializable {
     @Inject
     private DeviceService deviceService;
 
+    private final List<SelectItem> ageCategories = new ArrayList<>();
     private final List<SelectItem> brandCategories = new ArrayList<>();
     private final List<SelectItem> visualConditions = new ArrayList<>();
     private final List<SelectItem> usageIntensities = new ArrayList<>();
     private final List<SelectItem> decisions = new ArrayList<>();
+    private final List<SelectItem> technicalConditions = new ArrayList<>();
     private final List<Device> devices = new ArrayList<>();
     private final List<DeviceAnalysis> latestAnalysisList = new ArrayList<>();
+    private ModelVersion selectedModelVersion;
 
     public DeviceListBacking() {
+        Arrays.stream(AgeCategory.values()).forEach((bc) ->
+                ageCategories.add(new SelectItem(bc, FacesUtils.findLabel("msg", bc.name())))
+        );
         Arrays.stream(BrandCategory.values()).forEach((bc) ->
                 brandCategories.add(new SelectItem(bc, FacesUtils.findLabel("msg", bc.name())))
         );
@@ -60,16 +67,24 @@ public class DeviceListBacking extends BackingBean implements Serializable {
         Arrays.stream(RRRDecision.values()).forEach((dc) ->
                 decisions.add(new SelectItem(dc, FacesUtils.findLabel("msg", dc.name())))
         );
+        Arrays.stream(TechnicalCondition.values()).forEach((dc) ->
+                technicalConditions.add(new SelectItem(dc, FacesUtils.findLabel("msg", dc.name())))
+        );
     }
 
     public List<DeviceAnalysis> getDeviceAnalysisList() {
         if (latestAnalysisList.isEmpty()) {
             var filter = new DeviceAnalysisFilter(SortDirection.DESC);
-            filter.setLatestVersion(true);
+            selectedModelVersion = deviceService.findLatestModelVersion();
+            filter.setVersion(selectedModelVersion);
             var cursor = new Cursor(10000, 0);
             latestAnalysisList.addAll(deviceService.getDeviceAnalysisList(DeviceAnalysis.DEVICE_GRAPH, filter, cursor).getData());
         }
         return latestAnalysisList;
+    }
+
+    public List<SelectItem> getAgeCategories() {
+        return ageCategories;
     }
 
     public List<SelectItem> getBrandCategories() {
@@ -88,4 +103,15 @@ public class DeviceListBacking extends BackingBean implements Serializable {
         return decisions;
     }
 
+    public List<SelectItem> getTechnicalConditions() {
+        return technicalConditions;
+    }
+
+    public ModelVersion getSelectedModelVersion() {
+        return selectedModelVersion;
+    }
+
+    public void setSelectedModelVersion(ModelVersion selectedModelVersion) {
+        this.selectedModelVersion = selectedModelVersion;
+    }
 }

@@ -75,6 +75,13 @@ public class Device extends AbstractIdentifiable<Long> implements Serializable {
     @Column(name = "intake_duration_secs")
     private Integer intakeDurationSecs;
 
+    /**
+     * Override of brand category, or in case not known etc.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "brand_category", length = 1)
+    private BrandCategory brandCategory;
+
     @Column(name = "production_date")
     private LocalDate productionDate;
 
@@ -150,6 +157,14 @@ public class Device extends AbstractIdentifiable<Long> implements Serializable {
 
     public void setModelType(String modelType) {
         this.modelType = modelType;
+    }
+
+    public BrandCategory getBrandCategory() {
+        return brandCategory;
+    }
+
+    public void setBrandCategory(BrandCategory brandCategory) {
+        this.brandCategory = brandCategory;
     }
 
     public String getNotes() {

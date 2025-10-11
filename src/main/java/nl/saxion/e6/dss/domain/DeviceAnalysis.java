@@ -8,6 +8,8 @@ import jakarta.validation.constraints.PositiveOrZero;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 /**
  * Each run of (one of) the model(s) gives a new analysis entry. This structure allows for rerunning experiments.
@@ -122,6 +124,14 @@ public class DeviceAnalysis extends AbstractIdentifiable<Long> implements Serial
 
     public void setAnalysisTime(Instant analysisTime) {
         this.analysisTime = analysisTime;
+    }
+
+    @Transient
+    public LocalDateTime getAnalysisTimeLocal() {
+        if (analysisTime == null) {
+            return null;
+        }
+        return analysisTime.atZone(ZoneId.systemDefault()).toLocalDateTime();
     }
 
     public AgeCategory getAgeCategory() {

@@ -52,7 +52,7 @@ public class Brand extends AbstractIdentifiable<Long> implements Serializable {
     private String displayName;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "brand_category")
+    @Column(name = "brand_category", length = 1)
     private BrandCategory brandCategory;
 
     @Override

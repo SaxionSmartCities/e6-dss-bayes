@@ -1,4 +1,4 @@
-package nl.saxion.e6.dss.web;
+package nl.saxion.e6.dss.web.common;
 
 import jakarta.faces.context.FacesContext;
 import jakarta.inject.Inject;

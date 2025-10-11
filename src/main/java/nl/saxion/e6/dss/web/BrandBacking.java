@@ -8,6 +8,7 @@ import jakarta.inject.Named;
 import nl.saxion.e6.dss.domain.Brand;
 import nl.saxion.e6.dss.domain.BrandCategory;
 import nl.saxion.e6.dss.service.DeviceService;
+import nl.saxion.e6.dss.web.common.BackingBean;
 import nl.saxion.e6.dss.web.util.FacesUtils;
 import org.slf4j.Logger;
 

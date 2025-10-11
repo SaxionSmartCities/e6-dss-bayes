@@ -8,6 +8,7 @@ import nl.saxion.e6.dss.filter.Cursor;
 import nl.saxion.e6.dss.filter.DeviceTypeFilter;
 import nl.saxion.e6.dss.filter.SortDirection;
 import nl.saxion.e6.dss.service.DeviceService;
+import nl.saxion.e6.dss.web.common.BackingBean;
 import org.slf4j.Logger;
 
 import java.io.Serial;

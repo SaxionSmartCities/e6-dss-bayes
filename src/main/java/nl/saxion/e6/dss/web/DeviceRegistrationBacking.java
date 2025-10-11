@@ -14,6 +14,7 @@ import nl.saxion.e6.dss.filter.Cursor;
 import nl.saxion.e6.dss.filter.DeviceCategoryFilter;
 import nl.saxion.e6.dss.filter.SortDirection;
 import nl.saxion.e6.dss.service.DeviceService;
+import nl.saxion.e6.dss.web.common.BackingBean;
 import nl.saxion.e6.dss.web.util.FacesUtils;
 import org.omnifaces.util.Faces;
 import org.primefaces.event.FlowEvent;
@@ -557,6 +558,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         var now = Instant.now();
         var d = device;
         d.setBrand(selectedBrand);
+        d.setBrandCategory(selectedBrandCategory);
         d.setCategory(selectedDeviceCategory);
         d.setDeviceType(selectedDeviceType);
         d.setExpertDecision(expertDecision);

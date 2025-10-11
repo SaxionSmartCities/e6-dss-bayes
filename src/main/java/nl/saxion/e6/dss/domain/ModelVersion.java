@@ -8,6 +8,8 @@ import jakarta.validation.constraints.Size;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 /**
  * A model is the collection of the model records that fall in the specified model date, where each table issues
@@ -58,4 +60,35 @@ public class ModelVersion extends AbstractIdentifiable<Long> implements Serializ
         this.id = id;
     }
 
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getVersionId() {
+        return versionId;
+    }
+
+    public void setVersionId(String versionId) {
+        this.versionId = versionId;
+    }
+
+    public Instant getModelTimestamp() {
+        return modelTimestamp;
+    }
+
+    @Transient
+    public LocalDateTime getModelTimestampLocal() {
+        if (modelTimestamp == null) {
+            return null;
+        }
+        return modelTimestamp.atZone(ZoneId.systemDefault()).toLocalDateTime();
+    }
+
+    public void setModelTimestamp(Instant modelTimestamp) {
+        this.modelTimestamp = modelTimestamp;
+    }
 }

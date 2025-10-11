@@ -64,7 +64,7 @@ public class DeviceService implements Serializable {
     private DeviceAnalysisDao deviceAnalysisDao;
 
     @Inject
-    private ModelVersionDao modelversionDao;
+    private ModelVersionDao modelVersionDao;
 
     @Inject
     private DailySequenceDao dailySequenceDao;
@@ -128,6 +128,10 @@ public class DeviceService implements Serializable {
         return modelParameterSetDao.findLatest();
     }
 
+    public ModelVersion findLatestModelVersion() {
+        return modelVersionDao.findLatest();
+    }
+
     public Optional<DeviceType> findDeviceType(Long id) {
         return deviceTypeDao.loadGraph(id, DeviceType.DEFAULT_GRAPH);
     }
@@ -137,7 +141,7 @@ public class DeviceService implements Serializable {
     }
 
     public void saveDevice(Device device, DeviceAnalysis firstAnalysis) {
-        var mv = modelversionDao.findLatest();
+        var mv = modelVersionDao.findLatest();
         firstAnalysis.setModelVersion(mv);
         firstAnalysis.setDevice(device);
         if (device.getId() == null) {
@@ -204,7 +208,7 @@ public class DeviceService implements Serializable {
             throw new ConstraintViolationException(constraintViolations);
         }
         if (filter.isLatestVersion()) {
-            filter.setVersion(modelversionDao.findLatest());
+            filter.setVersion(modelVersionDao.findLatest());
         }
         PagedResult<Long> ids = deviceAnalysisDao.listCountedDeviceAnalysis(filter, cursor);
         List<DeviceAnalysis> results = null;

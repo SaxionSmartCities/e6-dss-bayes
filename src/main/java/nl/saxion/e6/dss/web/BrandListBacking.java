@@ -10,6 +10,7 @@ import nl.saxion.e6.dss.filter.BrandFilter;
 import nl.saxion.e6.dss.filter.Cursor;
 import nl.saxion.e6.dss.filter.SortDirection;
 import nl.saxion.e6.dss.service.DeviceService;
+import nl.saxion.e6.dss.web.common.BackingBean;
 import nl.saxion.e6.dss.web.util.FacesUtils;
 import org.slf4j.Logger;
 
