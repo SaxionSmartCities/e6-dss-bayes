@@ -47,6 +47,7 @@ body {
     max-width: 100rem;
     /* For absolute positioning of the switch */
     position: relative;
+    transition: transform .4s cubic-bezier(.05, .74, .2, .99);
 }
 
 .page-nav {
@@ -61,12 +62,19 @@ body {
     user-select: none;
     transition: transform .4s cubic-bezier(.05, .74, .2, .99);
     padding-bottom: 2rem;
+    display: flex;
+    flex-flow: column;
+    justify-content: space-between;
 
     .nav-panel {
         /* padding: 0 0.25rem; */
         flex-grow: 1;
         /*height: 600px;*/
         min-height: 100%;
+    }
+
+    .logo img {
+        width: 20rem;
     }
 }
 
@@ -90,36 +98,34 @@ body {
 
     }
 
-    .menu {
+    .menu-button {
         display: none;
         flex: none;
+        color: var(--text-color);
+        width: var(--logo-height);
+        height: var(--logo-height);
+        line-height: var(--logo-height);
+        text-align: center;
+        transition: background-color .2s;
+        overflow: hidden;
+        cursor: pointer;
+        margin: 0 1rem;
 
-        .menu-button {
-            color: var(--text-color);
-            width: var(--logo-height);
-            height: var(--logo-height);
-            line-height: var(--logo-height);
-            text-align: center;
-            transition: background-color .2s;
-            overflow: hidden;
-            cursor: pointer;
-
-            &:hover {
-                background-color: var(--surface-c);
-            }
-
-            i {
-                font-size: 2rem;
-                line-height: inherit;
-            }
+        &:hover {
+            background-color: var(--surface-c);
         }
 
-        &:focus {
-            outline: 0 none;
-            transition: box-shadow .2s;
-            box-shadow: 0 0 0 0.2rem var(--focus-border-color);
+        i {
+            font-size: 2rem;
+            line-height: inherit;
         }
     }
+
+    /*&:focus {*/
+    /*    outline: 0 none;*/
+    /*    transition: box-shadow .2s;*/
+    /*    box-shadow: 0 0 0 0.2rem var(--focus-border-color);*/
+    /*}*/
 
 
     .layout-breadcrumb {
