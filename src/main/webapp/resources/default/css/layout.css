@@ -93,7 +93,7 @@ body {
 
         img {
             display: inline-block;
-            max-height: calc(var(--logo-height) - 0.5rem);
+            max-height: calc(var(--logo-height));
         }
 
     }

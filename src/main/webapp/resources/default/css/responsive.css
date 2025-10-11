@@ -15,6 +15,10 @@
     }
 
     .layout-topbar {
+        .logo {
+            display: none;
+        }
+
         .menu-button {
             display: block;
         }
