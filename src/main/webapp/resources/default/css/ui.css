@@ -1,3 +1,4 @@
+/* A lot of the following is not actually used! Need time to cleanup */
 /* No border around navigation panel */
 body .ui-panelmenu h3.ui-panelmenu-header, body .ui-panelmenu h3.ui-panelmenu-header.ui-state-active {
     border: none;
@@ -75,7 +76,7 @@ body .ui-datatable.ui-datatable-lg .ui-datatable-data > tr > td.gv-datatable-lg-
 }
 
 /* Fit the image in a data table */
-.data-table-image, .inquiry-image {
+.data-table-image {
     max-width: 112px;
     max-height: 63px;
     object-fit: contain;
@@ -96,7 +97,7 @@ body .ui-datatable.ui-datatable-lg .ui-datatable-data > tr > td.gv-datatable-lg-
 }
 
 .form-image {
-    max-width: 160pxpx;
+    max-width: 160px;
     max-height: 90px;
     object-fit: contain;
     vertical-align: middle;
@@ -111,277 +112,8 @@ body .ui-panel .ui-panel-title h5, body .ui-datatable .ui-datatable-header h5 {
     margin-bottom: 0;
 }
 
-/* ========  QUIZ  ========== */
-
-.quiz-panel .image-cell img, .quiz-report-panel .image-cell img,
-.poll-panel .image-cell img, .poll-report-panel .image-cell img {
-    max-width: 120px;
-    max-height: 120px;
-}
-
-.inquiry-table {
-    min-width: 650px;
-}
-
-.ordening-button-group {
-    padding: 0px 10px;
-    white-space: nowrap;
-}
-
-.ordening-button-group input {
-    /* Works ok for questions, not for choices */
-    /*height: 1.8em;*/
-}
-
-/* Highlight the question being edited */
-/*.question-edited td:nth-child(-n+2) {*/
-.question-edited td {
-    background-color: #ECF4FE !important;
-    /*font-weight: bold;*/
-    /* color: white; */
-}
-
-.question-output {
-    width: 400px;
-}
-
-.answer-cell {
-    min-width: 400px;
-}
-
-.ui-datatable.gv-questions-table table {
-    width: auto;
-    min-width: 600px;
-}
-
-.ui-datatable.gv-choice-table table {
-    width: auto;
-}
-
-.gv-choice-input {
-    width: 400px;
-}
-
-.gv-report-channel {
-    min-width: 150px;
-}
-
-.gv-report-question {
-    min-width: 300px;
-}
-
-.gv-report-answer {
-    min-width: 200px;
-}
-
-/* ========  Account ========== */
-
-/* ========  Domain ========== */
-.full-width {
-    width: 100%;
-}
-
-.col-label {
-    min-width: 120px;
-    text-align: left;
-}
-
-.col-hint {
-    width: 30px;
-    text-align: center;
-}
-
-.col-value {
-    min-width: 300px;
-    text-align: left;
-}
-
-.col-value-2 {
-    min-width: 110px;
-    text-align: center;
-}
-
-.shop-popup-panel .col-label,
-.invite-popup-panel .col-label,
-.theme-popup-panel .col-label,
-.module-popup-panel .col-label,
-.account-popup-panel .col-label,
-.domain-popup-panel .col-label,
-.channel-popup-panel .col-label,
-#domainForm .col-label {
-    min-width: 200px;
-    text-align: left;
-}
-
-.shop-popup-panel .col-value,
-.invite-popup-panel .col-value,
-.theme-popup-panel .col-value,
-.module-popup-panel .col-value,
-.account-popup-panel .col-value,
-.domain-popup-panel .col-value,
-.channel-popup-panel .col-value,
-#domainForm .col-value {
-    min-width: 200px;
-    text-align: left;
-}
-
-.shop-popup-panel .col-extra,
-.invite-popup-panel .col-extra,
-.theme-popup-panel .col-extra,
-.module-popup-panel .col-extra,
-.account-popup-panel .col-extra,
-.domain-popup-panel .col-extra,
-.channel-popup-panel .col-extra,
-#domainForm .col-extra {
-    min-width: 250px;
-    padding-left: 20px;
-}
-
-#domainForm .col-2 {
-    padding-left: 50px;
-}
-
-#domainForm #logoPreview {
-    width: 80px;
-}
-
-/* Query preview */
-.preview-table {
-    margin-top: 10px;
-}
-
-/* theme/shop overview */
-.gv-validation-pass {
-    text-align: left;
-    color: green;
-    margin-left: 5px;
-}
-
-.gv-validation-fail {
-    /*cursor: arrow;*/
-    text-align: left;
-    color: red;
-    margin-left: 5px;
-    font-weight: bold;
-}
-
 .disabled {
     color: grey;
-}
-
-.qpt-button {
-    width: 80px;
-}
-
-.query-col-label {
-    min-width: 150px;
-    text-align: left;
-}
-
-.query-col-hint {
-    width: 30px;
-    text-align: center;
-}
-
-.query-col-value {
-    min-width: 400px;
-    text-align: left;
-}
-
-.query-col-value-2 {
-    min-width: 130px;
-    text-align: center;
-}
-
-.inquiry-col-label {
-    min-width: 150px;
-    text-align: left;
-}
-
-.inquiry-col-hint {
-    width: 30px;
-    text-align: center;
-}
-
-.inquiry-col-value {
-    min-width: 300px;
-    text-align: left;
-}
-
-.inquiry-col-value-2 {
-    min-width: 120px;
-    text-align: center;
-    max-width: 300px;
-    max-height: 120px;
-}
-
-.inquiry-col-value-2 .inquiry-image {
-    max-width: 120px;
-    max-height: 120px;
-}
-
-.gv-quiz-details {
-    min-width: 615px;
-}
-
-.gv-questions-cell {
-    min-width: 650px;
-}
-
-.gv-choices-cell {
-    width: 100%;
-}
-
-.qpts-site-panel {
-    width: 100%;
-}
-
-.qpts-col1 {
-    width: 150px;
-    white-space: nowrap;
-}
-
-.qpts-col2 {
-    width: 30px;
-    white-space: nowrap;
-    text-align: center;
-}
-
-.qpts-col3 {
-    min-width: 200px;
-    padding-right: 8px;
-}
-
-.qpts-col4 {
-    width: 90px;
-    text-align: center;
-}
-
-.qpts-col2-value {
-    width: 100%;
-    min-width: 400px;
-}
-
-.query-parts-table .qpt-col-parameter {
-    min-width: 150px;
-}
-
-.query-parts-table .qpt-col-hint {
-    min-width: 30px;
-    text-align: center;
-}
-
-.query-parts-table .qpt-col-value {
-    min-width: 400px;
-    padding-right: 20px;
-}
-
-.qpt-value {
-    width: 100%;
-}
-
-.qpt-parameter {
-    width: 100%;
 }
 
 .ui-datatable.compact thead th,
@@ -390,20 +122,6 @@ body .ui-panel .ui-panel-title h5, body .ui-datatable .ui-datatable-header h5 {
 .ui-datatable.compact tfoot th {
     padding: 2px 0;
     padding-right: 10px;
-}
-
-.query-parts-table-controls {
-    table-layout: fixed;
-    width: 600px;
-}
-
-.query-parts-table-controls td, .query-parts-table .qpt-controls, .qpts-col3 {
-    text-align: center;
-}
-
-.query-parts-table-controls .qptc-button {
-    width: 140px;
-    padding: 5px;
 }
 
 .popup-close-button {
@@ -420,12 +138,6 @@ body .ui-panel .ui-panel-title h5, body .ui-datatable .ui-datatable-header h5 {
 .bullet:before {
     content: "\2022";
     font-size: 1.5em;
-}
-
-ol.gv-quiz-choice {
-    padding-left: 20px; /* Space for numbering */
-    margin: 0;
-    list-style-type: upper-latin;
 }
 
 .text-primary {
@@ -473,47 +185,6 @@ ol.gv-quiz-choice {
     background-color: #ddd;
 }
 
-.oauth-action-explanation {
-    max-width: 900px;
-    margin: 20px 0;
-}
-
-.gv-channel-pick-name,
-.gv-channel-pick-display,
-.gv-channel-pick-location {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.gv-channel-pick-name {
-    width: 80px;
-    max-width: 80px;
-}
-
-.gv-channel-pick-display {
-    width: 120px;
-    max-width: 120px;
-}
-
-.gv-channel-pick-location {
-    width: 120px;
-    max-width: 120px;
-}
-
-.ui-picklist.gv-channel-member-picklist .ui-picklist-list {
-    width: 350px;
-}
-
-/* datalist for channel members */
-ol.gv-channel-members {
-    padding-left: 20px; /* Space for numbering */
-    margin: 0;
-}
-
-.gv-page-subject.ui-widget-content {
-    border: none;
-}
 
 .gv-style-sheet {
     font-family: Courier New, Courier, Lucida Sans Typewriter, Lucida Typewriter, monospace;
@@ -524,70 +195,22 @@ ol.gv-channel-members {
     line-height: 1.5;
 }
 
-/* ============= THEME MENU ============ */
-/* Width of each list */
-.ui-picklist.gv-theme-menu-picklist .ui-picklist-list {
-    width: 370px;
-}
-
-/* datalist for theme menu members */
-ol.gv-theme-menu-members {
-    margin: 0;
-    padding-left: 30px; /* Space for numbering */
-}
-
-
-.gv-theme-menu-col-label {
-    min-width: 120px;
-    text-align: left;
-}
-
-.gv-theme-menu-col-label-short {
-    min-width: 60px;
-    text-align: left;
-}
-
-.gv-theme-menu-col-hint {
-    width: 30px;
-    text-align: center;
-}
-
-.gv-theme-menu-col-value {
-    min-width: 120px;
-    text-align: left;
-}
-
-.gv-theme-menu-col-msg {
-    min-width: 150px;
-    text-align: center;
-}
-
-.gv-theme-pick-name,
-.gv-theme-pick-display {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.gv-theme-pick-name {
-    width: 180px;
-    max-width: 180px;
-}
-
-.gv-theme-pick-dispay {
-    width: 180px;
-    max-width: 180px;
-}
-
 .gv-toggleable-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+
+    /* Make sure the column headers fit horizontally in the drop-down box without a horizontal scrollbar */
+    /* Problem seems to be solved in PrimeFaces 15. */
+
+    & > button {
+        /*width: 200px;*/
+    }
 }
 
-/* Make sure the column headers fit horizontally in the drop-down box without a scrollbar */
-.gv-toggleable-header > button {
-    width: 200px;
+/* Set the height of the toggler box larger */
+.ui-columntoggler {
+    height: 25rem !important;
 }
 
 .gv-table-layout-auto {
@@ -598,27 +221,6 @@ ol.gv-theme-menu-members {
     table-layout: fixed !important;
 }
 
-.gv-query-parameter-table {
-    font-size: smaller;
-}
-
-.gv-query-table td.gv-query-parameter-key-col {
-    width: 200px;
-    border: none;
-    padding-left: 0;
-}
-
-.gv-query-table td.gv-query-parameter-value-col {
-    /* Take remaining space */
-    width: 100%;
-    border: none;
-    padding-right: 0;
-}
-
-.gv-query-preview-message {
-    margin: 10px 20px;
-}
-
 .ui-selectonemenu.full-width {
     width: auto;
     min-width: 100% !important;
@@ -627,11 +229,6 @@ ol.gv-theme-menu-members {
 
 .ui-datatable table.gv-table-fit-content {
     width: auto;
-}
-
-/* CodeMirror */
-.ui-panel-content .CodeMirror {
-    height: 70vh;
 }
 
 .ui-datatable.borderless thead tr,
@@ -668,33 +265,6 @@ ol.gv-theme-menu-members {
     width: 320px;
 }
 
-.gv-query-editor-left {
-
-}
-
-.gv-query-editor-right {
-    vertical-align: top;
-    max-width: 600px;
-    padding-left: 10px;
-}
-
-.gv-authz-domains {
-    table-layout: fixed;
-}
-
-.gv-authz-domains td.gv-authz-domains-domain-col {
-    /* Take remaining space */
-    width: auto;
-    border: none;
-    padding-left: 0;
-}
-
-.gv-authz-domains td.gv-authz-domains-consent-col {
-    width: 140px;
-    border: none;
-    padding-right: 0;
-}
-
 .ui-tooltip {
     max-width: 500px;
 }
@@ -711,10 +281,6 @@ ol.gv-theme-menu-members {
 }
 */
 
-.gv-draggable-row {
-    cursor: move;
-}
-
 .ui-chkbox .ui-chkbox-box {
     /* Fix missing margin */
     margin-right: 5px;
@@ -725,22 +291,6 @@ ol.gv-theme-menu-members {
     min-width: 200px;
 }
 
-.gv-center-content {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* modal box for selecting facets, text size is in code limited to 55 characters. Also need room for facet count */
-.gv-select-many-facets.ui-selectmanymenu {
-    width: 400px;
-}
-
-.gv-select-one-facet.ui-selectonelistbox {
-    width: 350px;
-}
-
-/* ========  CONTENT ITEM  ======== */
 .ui-fieldset.ui-widget {
     margin: 6px 0;
 }
@@ -749,147 +299,9 @@ legend.ui-fieldset-legend {
     min-width: 120px;
 }
 
-.content-item-col-label {
-    min-width: 200px;
-    text-align: left;
-}
-
-.content-item-col-hint {
-    width: 30px;
-    text-align: center;
-}
-
-.content-item-col-value {
-    min-width: 300px;
-    text-align: left;
-    max-width: 800px;
-}
-
-.content-item-col-value > *, .content-item-col-value > .ui-selectonemenu {
-    vertical-align: middle;
-
-}
-
-/* Get the image centered */
-.content-item-col-value > .ui-outputpanel.ui-widget {
-    display: inline-block;
-}
-
-.content-item-col-value > *:nth-child(1n+2) {
-    margin-left: 20px;
-}
-
-.content-item-col-value-2 {
-    min-width: 120px;
-    text-align: left;
-    max-width: 300px;
-    max-height: 120px;
-    padding-left: 20px;
-}
-
-/* =================  image selection  =============== */
-
-ul.file-selection {
-    --item-width: 120px;
-    max-width: 80vw;
-    /* When max-height is specified the visual result is a bit strange. Width is OK. */
-    /* max-height: 80vh; */
-    padding-inline-start: 0px;
-    list-style-type: none;
-    margin: 0 0;
-    padding: 0 0;
-    /* Use flex for easier layout */
-    display: flex;
-    flex-flow: row wrap;
-    justify-content: left;
-    align-items: end;
-}
-
-li.file-item {
-    width: var(--item-width);
-    margin: 3px;
-}
-
-li.file-item .file a {
-    display: block;
-    text-align: center;
-    text-decoration: none;
-}
-
-li.file-item img.logo {
-    display: block;
-    width: 100px;
-    margin: auto;
-}
-
-li.file-item span.logo-title {
-    display: block;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    width: var(--item-width);
-}
-
-li.file-item span.file-size {
-    color: grey;
-}
-
-/*
- no more space between top bar and facet header line
-.ui-datatable.ui-widget {
-	margin-top: 3px;
-}
-*/
-li.file-item:not(hover) {
-    border: solid 1px transparent;
-}
-
-li.file-item:hover {
-    border: solid 1px grey;
-}
-
-/*************** welcome page editor ****************/
-table.welcome-front-desk-overview td {
-    padding: 10px 10px;
-}
-
-.welcome-contact-name {
-    min-width: 150px;
-}
-
-.ui-datatable.welcome-contacts-table table {
-    width: auto;
-}
-
-.gv-draggable {
-    cursor: move;
-}
-
-.gv-welcome-icon-placeholder {
-    display: inline-block;
-    width: 1em;
-    height: 1em;
-    margin: 0 5px;
-}
-
 /***************** Usage helper  ************/
 .gv-usage-icon {
     padding-right: 6px;
-}
-
-/****************  Login page *************/
-.gv-login-panel {
-    width: 650px;
-    margin: auto;
-}
-
-.gv-login-panel-col-1 {
-    width: 400px;
-}
-
-.gv-login-panel-col-2 img {
-    max-width: 200px;
-    border-radius: 5px;
 }
 
 /****  ERROR PAGES  ***/
@@ -931,19 +343,6 @@ button.ui-button:not(:first-child):not(.ui-picklist-buttons-cell button) {
     margin-left: .5rem;
 }
 
-.gv-queries-module-header-row {
-    display: inline-flex;
-    align-items: center;
-    gap: 1rem;
-    vertical-align: middle;
-}
-
-.gv-queries-module-header-row .logo-image {
-    width: 100px;
-    height: 40px;
-    object-fit: contain;
-}
-
 /* PAGINATOR */
 body .ui-paginator {
     text-align: left;
@@ -956,50 +355,6 @@ body .ui-paginator.ui-paginator-bottom .ui-paginator-bottom-right-content {
     padding-left: 2em;
 }
 
-/* Try to remove the nbsp at the right of the icon in the replace file button */
-.gv-replace-file-button .ui-button-text.ui-c {
-    margin-right: -16px;
-}
 
-/* Drag drop file panel */
-.gv-drag-drop-panel {
-    .ui-panel-content.ui-widget-content {
-        border-style: dashed;
-        border-width: 2px;
-        margin-bottom: 1rem;
-
-        & > .drop-zone {
-            width: 20rem;
-            height: 10rem;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: var(--text-color-secondary);
-            position: relative;
-
-            & > .hot {
-                display: none;
-            }
-        }
-    }
-
-    &.ui-state-drag {
-        .ui-panel-content.ui-widget-content {
-            background-color: var(--surface-hover);
-            border-color: var(--text-color-secondary);
-            /*Dit veroorzaakt geknipper, later misschien */
-
-            /*			& > .drop-zone {
-                            & > .cool {
-                                display: none;
-                            }
-                            & > .hot {
-                                display: inline-block;
-                            }
-                        }
-            */
-        }
-    }
-}
 	
 

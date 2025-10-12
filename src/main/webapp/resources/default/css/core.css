@@ -1,20 +1,21 @@
 * {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
 
 html {
-	--focus-border-color: grey;
-	font-size: 14px;
+    --focus-border-color: grey;
+    /*font-size: 14px;*/
+    /* Root font size. See https://matthewjamestaylor.com/responsive-font-size */
+    font-size: clamp(1rem, calc(15px + 0.390625vw), 20px);
+    /*font-family: Roboto, "Helvetica Neue", sans-serif;*/
     height: 100%;
 }
 
 body {
-    margin: 0px;
+    margin: 0;
     overflow-x: hidden;
     overflow-y: auto;
     background-color: var(--surface-a);
-    font-family: var(--font-family);
-    font-weight: normal;
     color: var(--text-color);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

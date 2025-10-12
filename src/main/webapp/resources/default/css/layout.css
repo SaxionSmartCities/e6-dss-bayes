@@ -3,8 +3,9 @@ html {
 }
 
 body {
-    --main-left-pos: 20rem;
+    --main-left-pos: 15rem;
     --main-top-pos: 3.25rem;
+    --saxion-green: #009c82;
     background-color: var(--surface-b);
 }
 
@@ -74,7 +75,7 @@ body {
     }
 
     .logo img {
-        width: 20rem;
+        width: var(--main-left-pos);
     }
 }
 
@@ -139,7 +140,7 @@ body {
     }
 
     .title {
-        text-align: center;
+        text-align: left;
         flex: auto;
         margin: 0;
     }
