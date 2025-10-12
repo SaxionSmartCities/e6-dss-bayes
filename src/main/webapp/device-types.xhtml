@@ -25,39 +25,64 @@
                          paginator="true" paginatorAlwaysVisible="true" paginatorPosition="bottom"
                          paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
                          currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} records"
-                         rowsPerPageTemplate="10,25,40,100"
+                         rowsPerPageTemplate="5,10,25,40,100"
                          multiViewState="true"
                          size="large"
                          stripedRows="true"
             >
                 <f:facet name="header">
-                    <h5><h:outputText value="Device Type Overview"/></h5>
+                    <div class="gv-toggleable-header">
+                        <h5 class="flex-shrink-0"><h:outputText value="Device Type Overview"/></h5>
+                        <div class="flex-grow-1 text-center">
+                        </div>
+                        <p:commandButton id="toggler" type="button" value="Columns" icon="pi pi-bars"
+                                         styleClass="flex-shrink-0"/>
+                        <p:columnToggler datasource="dt-table" trigger="toggler">
+                            <p:ajax event="toggle" listener="#{deviceListColumnTogglerBacking.onToggle}"/>
+                        </p:columnToggler>
+                    </div>
                 </f:facet>
                 <f:facet name="paginatorBottomRight">
                     <p:commandButton value="Reset Table"
                                      action="#{deviceTypeListBacking.clearMultiViewState}"
                                      update="@form"/>
                 </f:facet>
-                <p:column width="250" sortBy="#{dt.displayName}" styleClass="aleft" headerText="Display Name"
+                <p:column width="14rem" sortBy="#{dt.displayName}" styleClass="aleft" headerText="Display Name"
                           sortOrder="asc"
-                          filterBy="#{dt.displayName}" filterMatchMode="contains">
+                          filterBy="#{dt.displayName}" filterMatchMode="contains"
+                          toggleable="true" visible="true">
                     <h:outputText value="#{dt.displayName}"/>
                 </p:column>
-                <p:column width="90" sortBy="#{dt.deviceCategory.id}" styleClass="aleft"
+                <p:column width="6rem" sortBy="#{dt.deviceCategory.id}" styleClass="aleft"
                           headerText="UNU-KEY"
-                          filterBy="#{dt.deviceCategory.id}" filterMatchMode="contains">
+                          filterBy="#{dt.deviceCategory.id}" filterMatchMode="contains"
+                          toggleable="true" visible="true">
                     <h:outputText value="#{dt.deviceCategory.id}">
                         <f:convertNumber pattern="0000" groupingUsed="false"/>
                     </h:outputText>
                 </p:column>
-                <p:column width="250" sortBy="#{dt.deviceCategory.displayName}" styleClass="aleft"
+                <p:column width="14rem" sortBy="#{dt.deviceCategory.displayName}" styleClass="aleft"
                           headerText="Device Category"
-                          filterBy="#{dt.deviceCategory.displayName}" filterMatchMode="contains">
+                          filterBy="#{dt.deviceCategory.displayName}" filterMatchMode="contains"
+                          toggleable="true" visible="true">
                     <h:outputText value="#{dt.deviceCategory.displayName}"/>
                 </p:column>
-                <p:column width="300" sortBy="#{dt.deviceCategory.categoryEu10}" styleClass="aleft"
+                <p:column width="18rem" sortBy="#{dt.deviceCategory.categoryEu6}" styleClass="aleft"
+                          headerText="EU-6"
+                          filterBy="#{dt.deviceCategory.categoryEu6}" filterMatchMode="exact"
+                          toggleable="true" visible="false">
+                    <f:facet name="filter">
+                        <p:selectOneMenu onchange="PF('wv-dt-table').filter()" styleClass="gv-custom-filter">
+                            <f:selectItem itemLabel="Select..." itemValue="#{null}" noSelectionOption="true"/>
+                            <f:selectItems value="#{deviceTypeListBacking.eu6Categories}"/>
+                        </p:selectOneMenu>
+                    </f:facet>
+                    <h:outputText value="#{dt.deviceCategory.categoryEu6}"/>
+                </p:column>
+                <p:column width="18rem" sortBy="#{dt.deviceCategory.categoryEu10}" styleClass="aleft"
                           headerText="EU-10"
-                          filterBy="#{dt.deviceCategory.categoryEu10}" filterMatchMode="exact">
+                          filterBy="#{dt.deviceCategory.categoryEu10}" filterMatchMode="exact"
+                          toggleable="true" visible="true">
                     <f:facet name="filter">
                         <p:selectOneMenu onchange="PF('wv-dt-table').filter()" styleClass="gv-custom-filter">
                             <f:selectItem itemLabel="Select..." itemValue="#{null}" noSelectionOption="true"/>

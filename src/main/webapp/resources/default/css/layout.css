@@ -3,7 +3,7 @@ html {
 }
 
 body {
-    --main-left-pos: 15rem;
+    --main-left-pos: 14rem;
     --main-top-pos: 3.25rem;
     --saxion-green: #009c82;
     background-color: var(--surface-b);

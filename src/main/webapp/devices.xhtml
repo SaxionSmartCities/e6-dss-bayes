@@ -25,7 +25,7 @@
                          paginator="true" paginatorAlwaysVisible="true" paginatorPosition="bottom"
                          paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
                          currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} records"
-                         rowsPerPageTemplate="10,25,40,100"
+                         rowsPerPageTemplate="5,10,25,40,100"
                          multiViewState="true"
                          size="large"
                          stripedRows="true"
@@ -51,39 +51,39 @@
                                      action="#{deviceListBacking.clearMultiViewState}"
                                      update="@form"/>
                 </f:facet>
-                <p:column width="140" sortBy="#{da.device.deviceType.displayName}" styleClass="aleft"
+                <p:column width="12rem" sortBy="#{da.device.deviceType.displayName}" styleClass="aleft"
                           headerText="Device Class" toggleable="true" visible="true"
                           filterBy="#{da.device.deviceType.displayName}" filterMatchMode="contains">
                     <h:outputText value="#{da.device.deviceType.displayName}"/>
                 </p:column>
-                <p:column width="140" sortBy="#{da.device.category.displayName}" styleClass="aleft"
+                <p:column width="9rem" sortBy="#{da.device.category.displayName}" styleClass="aleft"
                           headerText="Category" toggleable="true" visible="false"
                           filterBy="#{da.device.category.displayName}" filterMatchMode="contains">
                     <h:outputText value="#{da.device.category.displayName}"/>
                 </p:column>
-                <p:column width="100" sortBy="#{da.device.brand.displayName}" styleClass="aleft"
+                <p:column width="7rem" sortBy="#{da.device.brand.displayName}" styleClass="aleft"
                           headerText="Brand" toggleable="false" visible="true"
                           filterBy="#{da.device.brand.displayName}" filterMatchMode="contains">
                     <h:outputText value="#{da.device.brand.displayName}"/>
                 </p:column>
-                <p:column width="100" sortBy="#{da.device.modelType}" styleClass="aleft"
+                <p:column width="7rem" sortBy="#{da.device.modelType}" styleClass="aleft"
                           headerText="Model Nr" toggleable="true" visible="true"
                           filterBy="#{da.device.modelType}" filterMatchMode="contains">
                     <h:outputText value="#{da.device.modelType}"/>
                 </p:column>
-                <p:column width="110" sortBy="#{da.device.entryTimeLocal}" styleClass="aleft"
+                <p:column width="8rem" sortBy="#{da.device.entryTimeLocal}" styleClass="aleft"
                           headerText="Entry Date" toggleable="true" visible="true"
                           filterBy="#{da.device.entryTimeLocal}" filterMatchMode="startsWith">
                     <h:outputText value="#{da.device.entryTimeLocal}">
                         <f:convertDateTime type="localDateTime" pattern="yyyy-MM-dd HH:mm"/>
                     </h:outputText>
                 </p:column>
-                <p:column width="80" sortBy="#{da.device.age}" styleClass="aright"
-                          headerText="Age (yr)" toggleable="true" visible="true"
+                <p:column width="4rem" sortBy="#{da.device.age}" styleClass="aright"
+                          headerText="Age" toggleable="true" visible="true" title="Approximate age in years"
                           filterBy="#{da.device.age}" filterMatchMode="exact">
                     <h:outputText value="#{da.device.age}"/>
                 </p:column>
-                <p:column width="120" sortBy="#{da.device.visualCondition}" styleClass="aleft"
+                <p:column width="8rem" sortBy="#{da.device.visualCondition}" styleClass="aleft"
                           headerText="Visual" toggleable="true" visible="true"
                           filterBy="#{da.device.visualCondition}" filterMatchMode="exact">
                     <f:facet name="filter">
@@ -94,7 +94,7 @@
                     </f:facet>
                     <h:outputText value="#{msg[da.device.visualCondition]}"/>
                 </p:column>
-                <p:column width="120" sortBy="#{da.device.usageIntensity}" styleClass="aleft"
+                <p:column width="8rem" sortBy="#{da.device.usageIntensity}" styleClass="aleft"
                           headerText="Usage" toggleable="true" visible="true"
                           filterBy="#{da.device.usageIntensity}" filterMatchMode="exact">
                     <f:facet name="filter">
@@ -105,7 +105,7 @@
                     </f:facet>
                     <h:outputText value="#{msg[da.device.usageIntensity]}"/>
                 </p:column>
-                <p:column width="140" sortBy="#{da.modelDecision}" styleClass="aleft"
+                <p:column width="9rem" sortBy="#{da.modelDecision}" styleClass="aleft"
                           headerText="Model Decision" toggleable="true" visible="true"
                           filterBy="#{da.modelDecision}" filterMatchMode="exact">
                     <f:facet name="filter">
@@ -116,7 +116,7 @@
                     </f:facet>
                     <h:outputText value="#{msg[da.modelDecision]}"/>
                 </p:column>
-                <p:column width="120" sortBy="#{da.ageCategory}" styleClass="aleft"
+                <p:column width="8rem" sortBy="#{da.ageCategory}" styleClass="aleft"
                           headerText="Age Category" toggleable="true" visible="false"
                           filterBy="#{da.ageCategory}" filterMatchMode="exact">
                     <f:facet name="filter">
@@ -127,7 +127,7 @@
                     </f:facet>
                     <h:outputText value="#{msg[da.ageCategory]}"/>
                 </p:column>
-                <p:column width="120" sortBy="#{da.technicalCondition}" styleClass="aleft"
+                <p:column width="8rem" sortBy="#{da.technicalCondition}" styleClass="aleft"
                           headerText="Technical Condition" toggleable="true" visible="false"
                           filterBy="#{da.technicalCondition}" filterMatchMode="exact">
                     <f:facet name="filter">
@@ -138,51 +138,57 @@
                     </f:facet>
                     <h:outputText value="#{msg[da.technicalCondition]}"/>
                 </p:column>
-                <p:column width="114" sortBy="#{da.analysisTimeLocal}" styleClass="aleft"
+                <p:column width="8rem" sortBy="#{da.analysisTimeLocal}" styleClass="aleft"
                           headerText="Analysis Time" toggleable="true" visible="false">
                     <h:outputText value="#{da.analysisTimeLocal}">
                         <f:convertDateTime type="localDateTime" pattern="yyyy-MM-dd HH:mm"/>
                     </h:outputText>
                 </p:column>
-                <p:column width="90" sortBy="#{da.deviceFailDuringWarranty}" styleClass="aright"
-                          headerText="P(Warranty Claim)" toggleable="true" visible="false">
+                <p:column width="5rem" sortBy="#{da.deviceFailDuringWarranty}" styleClass="aright"
+                          headerText="P(Warranty Claim)" title="Probability the device will fail in the warranty period"
+                          toggleable="true" visible="false">
                     <h:outputText value="#{da.deviceFailDuringWarranty}">
                         <f:convertNumber type="percent" maxFractionDigits="1" minFractionDigits="1"/>
                     </h:outputText>
                 </p:column>
-                <p:column width="90" sortBy="#{da.estimatedQualityGood}" styleClass="aright"
-                          headerText="P(Quality)" toggleable="true" visible="false">
+                <p:column width="5rem" sortBy="#{da.estimatedQualityGood}" styleClass="aright"
+                          headerText="P(Quality)" title="Probablity of acceptable overall quality" toggleable="true"
+                          visible="false">
                     <h:outputText value="#{da.estimatedQualityGood}">
                         <f:convertNumber maxFractionDigits="2" minFractionDigits="2"/>
                     </h:outputText>
                 </p:column>
-                <p:column width="90" sortBy="#{da.saleability}" styleClass="aright"
-                          headerText="P(Marketability)" toggleable="true" visible="false">
+                <p:column width="5rem" sortBy="#{da.saleability}" styleClass="aright"
+                          headerText="P(Market)" title="Probability of acceptable marketability" toggleable="true"
+                          visible="false">
                     <h:outputText value="#{da.saleability}">
                         <f:convertNumber maxFractionDigits="2" minFractionDigits="2"/>
                     </h:outputText>
                 </p:column>
-                <p:column width="90" sortBy="#{da.sparePartsQuality}" styleClass="aright"
-                          headerText="P(Spare Parts Quality)" toggleable="true" visible="false">
+                <p:column width="5rem" sortBy="#{da.sparePartsQuality}" styleClass="aright"
+                          headerText="P(Spare Parts)" title="Probability of acceptable quality of spare parts"
+                          toggleable="true" visible="false">
                     <h:outputText value="#{da.sparePartsQuality}">
                         <f:convertNumber maxFractionDigits="2" minFractionDigits="2"/>
                     </h:outputText>
                 </p:column>
-                <p:column width="90" sortBy="#{da.realTechnicalAgeMean}" styleClass="aright"
-                          headerText="Real age mean" toggleable="true" visible="false">
+                <p:column width="5rem" sortBy="#{da.realTechnicalAgeMean}" styleClass="aright"
+                          headerText="R Age Mean" title="Mean relative age with respect to lifespan" toggleable="true"
+                          visible="false">
                     <h:outputText value="#{da.realTechnicalAgeMean}">
                         <f:convertNumber type="percent" maxFractionDigits="1" minFractionDigits="1"/>
                     </h:outputText>
                 </p:column>
-                <p:column width="90" sortBy="#{da.realTechnicalAgeStdDev}" styleClass="aright"
-                          headerText="Real age stddev" toggleable="true" visible="false">
+                <p:column width="5rem" sortBy="#{da.realTechnicalAgeStdDev}" styleClass="aright"
+                          headerText="R Age Stddev" title="Standard deviation of relative age with respect to lifespan"
+                          toggleable="true" visible="false">
                     <h:outputText value="#{da.realTechnicalAgeStdDev}">
                         <f:convertNumber type="percent" maxFractionDigits="1" minFractionDigits="1"/>
                     </h:outputText>
                 </p:column>
-                <!--                <p:column>-->
-                <!-- Filler column -->
-                <!--                </p:column>-->
+                <p:column>
+                    <!-- Filler column -->
+                </p:column>
             </p:dataTable>
         </h:form>
     </ui:define>

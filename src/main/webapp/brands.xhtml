@@ -25,7 +25,7 @@
                          paginator="true" paginatorAlwaysVisible="true" paginatorPosition="bottom"
                          paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
                          currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} records"
-                         rowsPerPageTemplate="10,25,40,100"
+                         rowsPerPageTemplate="5,10,25,40,100"
                          multiViewState="true"
                          size="large"
                          stripedRows="true"
@@ -38,12 +38,12 @@
                                      action="#{brandListBacking.clearMultiViewState}"
                                      update="@form"/>
                 </f:facet>
-                <p:column width="160" sortBy="#{br.displayName}" styleClass="aleft" headerText="Display Name"
+                <p:column width="12rem" sortBy="#{br.displayName}" styleClass="aleft" headerText="Display Name"
                           sortOrder="asc"
                           filterBy="#{br.displayName}" filterMatchMode="contains">
                     <h:outputText value="#{br.displayName}"/>
                 </p:column>
-                <p:column width="160" sortBy="#{br.brandCategory}" styleClass="aleft" headerText="Reputation"
+                <p:column width="12rem" sortBy="#{br.brandCategory}" styleClass="aleft" headerText="Reputation"
                           filterBy="#{br.brandCategory}" filterMatchMode="exact">
                     <f:facet name="filter">
                         <p:selectOneMenu onchange="PF('wv-br-table').filter()" styleClass="gv-custom-filter">

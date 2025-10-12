@@ -12,13 +12,13 @@
         <style>
             .custom-radio {
                 display: grid;
-                grid-template-columns: repeat(auto-fill, 300px);
+                grid-template-columns: repeat(auto-fill, 20rem);
                 grid-gap: 1rem;
                 justify-content: space-between;
             }
 
             .custom-radio.small {
-                grid-template-columns: repeat(auto-fill, 150px);
+                grid-template-columns: repeat(auto-fill, 10rem);
             }
 
             .custom-radio-vert {
@@ -148,7 +148,7 @@
             </o:form>
         </p:dialog>
 
-        <h1>Device Registration</h1>
+        <h5>Device Registration</h5>
         <h:form id="global-settings">
             <div class="ui-fluid show-details-switch">
                 <div class="formgroup-inline">
@@ -180,7 +180,7 @@
                         <div class="ui-fluid">
                             <div class="formgroup-inline">
                                 <!--                    <div style="max-width: 30rem">-->
-                                <div class="field" style="min-width: 250px">
+                                <div class="field" style="min-width: 20rem">
                                     <p:outputLabel value="Brand" for="@next"/>
                                     <p:autoComplete id="brand" widgetVar="brand" minQueryLength="2" required="true"
                                                     value="#{deviceRegistrationBacking.selectedBrand}"
@@ -202,7 +202,7 @@
                                         </f:facet>
                                     </p:autoComplete>
                                 </div>
-                                <div class="field" style="min-width: 250px">
+                                <div class="field" style="min-width: 20rem">
                                     <p:outputLabel for="model" value="Model/Type"/>
                                     <p:inputText id="model" placeholder="Enter model type if known"
                                                  value="#{deviceRegistrationBacking.modelType}"/>
@@ -229,15 +229,16 @@
                                     <p:ajax update="@form" process="@this"/>
                                 </p:selectOneRadio>
                             </div>
-                            <div class="field" style="min-width: 250px">
+                            <div class="field" style="min-width: 20rem">
                                 <p:outputLabel value="Serial Number" for="@next"/>
                                 <p:inputText id="serial-nr"
                                              value="#{deviceRegistrationBacking.device.serialNr}"
                                              placeholder="Enter serial number if known"
                                 />
                             </div>
-                            <div class="field" style="min-width: 250px">
+                            <div class="field" style="min-width: 20rem">
                                 <p:outputLabel value="Device Type" for="@next"/>
+                                <!-- Scroll height units are not allowed! -->
                                 <p:autoComplete id="device-type" widgetVar="deviceType" minQueryLength="2"
                                                 value="#{deviceRegistrationBacking.selectedDeviceType}"
                                                 completeMethod="#{deviceRegistrationBacking.completeDeviceTypeList}"

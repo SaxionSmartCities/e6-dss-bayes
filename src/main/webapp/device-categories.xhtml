@@ -25,52 +25,71 @@
                          paginator="true" paginatorAlwaysVisible="true" paginatorPosition="bottom"
                          paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
                          currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} records"
-                         rowsPerPageTemplate="10,25,40,100"
+                         rowsPerPageTemplate="5,10,25,40,100"
                          multiViewState="true"
                          size="large"
                          stripedRows="true"
             >
                 <f:facet name="header">
-                    <h5><h:outputText value="Device Categories (UNU-KEYS)"/></h5>
+                    <div class="gv-toggleable-header">
+                        <h5 class="flex-shrink-0"><h:outputText value="Device Categories (UNU-KEYS)"/></h5>
+                        <div class="flex-grow-1 text-center">
+                        </div>
+                        <p:commandButton id="toggler" type="button" value="Columns" icon="pi pi-bars"
+                                         styleClass="flex-shrink-0"/>
+                        <p:columnToggler datasource="dc-table" trigger="toggler">
+                            <p:ajax event="toggle" listener="#{deviceListColumnTogglerBacking.onToggle}"/>
+                        </p:columnToggler>
+                    </div>
                 </f:facet>
                 <f:facet name="paginatorBottomRight">
                     <p:commandButton value="Reset Table"
                                      action="#{deviceCategoryListBacking.clearMultiViewState}"
                                      update="@form"/>
                 </f:facet>
-                <p:column width="50" sortBy="#{dc.category.id}" styleClass="aright" headerText="UNU-KEY">
+                <!-- Filtering on formatted values does not work as expected (or hoped for) -->
+                <p:column width="6rem" sortBy="#{dc.category.id}" styleClass="aright" headerText="UNU-KEY"
+                          toggleable="true" visible="true">
                     <h:outputText value="#{dc.category.id}">
                         <f:convertNumber pattern="0000" groupingUsed="false"/>
                     </h:outputText>
                 </p:column>
-                <p:column width="160" sortBy="#{dc.category.displayName}" styleClass="aleft" headerText="Display Name"
+                <p:column width="12rem" sortBy="#{dc.category.displayName}" styleClass="aleft" headerText="Display Name"
                           sortOrder="asc"
-                          filterBy="#{dc.category.displayName}" filterMatchMode="contains">
+                          filterBy="#{dc.category.displayName}" filterMatchMode="contains"
+                          toggleable="false" visible="true">
                     <h:outputText value="#{dc.category.displayName}"/>
                 </p:column>
-                <p:column width="160" sortBy="#{dc.category.categoryEu6}" styleClass="aleft" headerText="EU-6"
-                          filterBy="#{dc.category.categoryEu6}" filterMatchMode="contains">
+                <p:column width="12rem" sortBy="#{dc.category.categoryEu6}" styleClass="aleft" headerText="EU-6"
+                          filterBy="#{dc.category.categoryEu6}" filterMatchMode="contains"
+                          toggleable="true" visible="false">
                     <h:outputText value="#{dc.category.categoryEu6}"/>
                 </p:column>
-                <p:column width="160" sortBy="#{dc.category.categoryEu10}" styleClass="aleft" headerText="EU-10"
-                          filterBy="#{dc.category.categoryEu10}" filterMatchMode="contains">
+                <p:column width="12rem" sortBy="#{dc.category.categoryEu10}" styleClass="aleft" headerText="EU-10"
+                          filterBy="#{dc.category.categoryEu10}" filterMatchMode="contains"
+                          toggleable="true" visible="true">
                     <h:outputText value="#{dc.category.categoryEu10}"/>
                 </p:column>
-                <p:column width="160" sortBy="#{dc.category.explanation}" styleClass="aleft" headerText="Explanation"
-                          filterBy="#{dc.category.explanation}" filterMatchMode="contains">
+                <p:column width="14rem" sortBy="#{dc.category.explanation}" styleClass="aleft" headerText="Explanation"
+                          filterBy="#{dc.category.explanation}" filterMatchMode="contains"
+                          toggleable="true" visible="true">
                     <small><h:outputText value="#{dc.category.explanation}"/></small>
                 </p:column>
-                <p:column width="70" sortBy="#{dc.category.standard}" styleClass="aleft" headerText="Professional">
+                <p:column width="4rem" sortBy="#{dc.category.standard}" styleClass="acent" headerText="Prof."
+                          title="Professional equipment"
+                          toggleable="true" visible="true">
                     <h:outputText value="X" rendered="#{not dc.category.standard}"/>
                 </p:column>
-                <p:column width="60" sortBy="#{dc.model.weibullScale}" styleClass="aright" headerText="Lambda"
-                          title="A measure for the lifespan">
+                <p:column width="4rem" sortBy="#{dc.model.weibullScale}" styleClass="aright" headerText="Lambda"
+                          title="A measure for the lifespan"
+                          toggleable="true" visible="false">
                     <h:outputText value="#{dc.model.weibullScale}">
                         <f:convertNumber groupingUsed="false" maxFractionDigits="2"/>
                     </h:outputText>
                 </p:column>
-                <p:column width="60" sortBy="#{dc.model.weibullShape}" styleClass="aright" headerText="Kappa"
-                          title="A measure for randomness of failures">
+                <p:column width="4rem" sortBy="#{dc.model.weibullShape}" styleClass="aright" headerText="Kappa"
+                          title="A measure for randomness of failures"
+                          toggleable="true" visible="false">
                     <h:outputText value="#{dc.model.weibullShape}">
                         <f:convertNumber groupingUsed="false" maxFractionDigits="2"/>
                     </h:outputText>

@@ -204,6 +204,8 @@ body .ui-panel .ui-panel-title h5, body .ui-datatable .ui-datatable-header h5 {
     /* Problem seems to be solved in PrimeFaces 15. */
 
     & > button {
+        /* Make sure buttom does not take additional vertical space, let it overflow into the title area */
+        margin: -0.5rem 0;
         /*width: 200px;*/
     }
 }
