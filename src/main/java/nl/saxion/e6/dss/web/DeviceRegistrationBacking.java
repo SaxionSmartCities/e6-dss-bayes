@@ -14,22 +14,23 @@ import nl.saxion.e6.dss.filter.Cursor;
 import nl.saxion.e6.dss.filter.DeviceCategoryFilter;
 import nl.saxion.e6.dss.filter.SortDirection;
 import nl.saxion.e6.dss.service.DeviceService;
+import nl.saxion.e6.dss.service.FileManager;
 import nl.saxion.e6.dss.web.common.BackingBean;
 import nl.saxion.e6.dss.web.util.FacesUtils;
 import org.omnifaces.util.Faces;
+import org.primefaces.event.CaptureEvent;
 import org.primefaces.event.FlowEvent;
 import org.primefaces.event.SelectEvent;
 import org.primefaces.event.SlideEndEvent;
+import org.primefaces.model.ResponsiveOption;
 import org.slf4j.Logger;
 
+import java.io.IOException;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 enum AgeSelection {
     RADIO, SLIDER;
@@ -53,6 +54,8 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     @Inject
     private DeviceService deviceService;
     @Inject
+    private FileManager fileManager;
+    @Inject
     private LocaleBacking localeBacking;
     @Inject
     private SettingsBacking settingsBacking;
@@ -60,38 +63,29 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     private final Instant startTime = Instant.now();
     private String selectedEuCategoryName;
     private final List<DeviceCategory> categories = new ArrayList<>();
-    private DeviceCategory selectedDeviceCategory;
+
     private DeviceCategoryModel deviceCategoryModel;
 
-    private Brand selectedBrand;
-    private BrandCategory selectedBrandCategory;
     private final List<SelectItem> brandCategories = new ArrayList<>();
     private BrandCategoryModel brandCategoryModel;
-    private String modelType;
-
-    private DeviceType selectedDeviceType;
 
     private final List<SelectItem> ageCategories = new ArrayList<>();
-    private AgeCategory selectedAgeCategory;
     private Integer selectedAge;
     private int maxAge;
     private AgeSelection ageSelection;
 
     private final List<SelectItem> visualConditions = new ArrayList<>();
-    private VisualCondition selectedVisualCondition;
 
     private final List<SelectItem> usageIntensities = new ArrayList<>();
-    private UsageIntensity selectedUsageIntensity;
 
     private ModelParameterSet modelParameterSet;
-    private boolean busy;
 
-    private RRRDecision expertDecision;
     private final List<SelectItem> decisions = new ArrayList<>();
-    private String expertExplanation;
 
-    private boolean entryStarted = false;
     private Device device;
+    private final List<ResponsiveOption> responsiveOptions;
+    private final List<DeviceImage> deviceImages = new ArrayList<>();
+    private final List<FileDescriptor> deviceImageFiles = new ArrayList<>();
 
     @Inject
     private BayesBacking bayesBacking;
@@ -125,16 +119,20 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
                         FacesUtils.findLabel("msg", dc.name() + ".desc"))
                 )
         );
+
+        responsiveOptions = new ArrayList<>();
+        responsiveOptions.add(new ResponsiveOption("101rem", 5, 1));
+        responsiveOptions.add(new ResponsiveOption("89rem", 4, 1));
+        responsiveOptions.add(new ResponsiveOption("76rem", 3, 1));
+        responsiveOptions.add(new ResponsiveOption("63rem", 2, 1));
+        responsiveOptions.add(new ResponsiveOption("50rem", 1, 1));
     }
 
     @PostConstruct
     public void init() {
+        logger.debug("init() called. Is Postback request: {}", Faces.isPostback());
         device = new Device();
         modelParameterSet = deviceService.findLatestModelParameterSet();
-    }
-
-    public String getTrackerId() {
-        return device.getTrackerId();
     }
 
     public String onFlowProcess(FlowEvent event) {
@@ -142,7 +140,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         if (Faces.isValidationFailed()) {
             return event.getOldStep();
         }
-        if (nextStep.equals("device-category-tab") && selectedDeviceType != null) {
+        if (nextStep.equals("device-category-tab") && device.getDeviceType() != null) {
             String oldStep = event.getOldStep();
             if (oldStep.equals("brand-tab")) {
                 nextStep = "age-tab";
@@ -150,16 +148,15 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
                 nextStep = "brand-tab";
             }
         }
-        // Add tracker ID once the first page has passed to avoid to many holes in the tracker ID sequence.
+        // Add tracker ID once the first page has passed to avoid too many holes in the tracker ID sequence.
         if (device.getTrackerId() == null) {
             deviceService.addDeviceTrackerId(device);
         }
-        entryStarted = true;
         return nextStep;
     }
 
-    public boolean isEntryStarted() {
-        return entryStarted;
+    public String getTrackerId() {
+        return device.getTrackerId();
     }
 
     public void refreshOnEuCategorizationChange(@Observes(notifyObserver = Reception.IF_EXISTS) @EuCategorization String category) {
@@ -179,7 +176,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
             var cursor = new Cursor();
             categories.addAll(deviceService.getDeviceCategories(null, filter, cursor).getData());
             if (categories.size() == 1) {
-                selectedDeviceCategory = categories.get(0);
+                device.setCategory(categories.get(0));
             }
         }
         return categories;
@@ -196,11 +193,12 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     }
 
     public DeviceCategory getSelectedDeviceCategory() {
-        return selectedDeviceCategory;
+        return device.getCategory();
     }
 
     public void setSelectedDeviceCategory(DeviceCategory category) {
-        selectedDeviceCategory = category;
+        logger.debug("setSelectedDeviceCategory({}) called", category);
+        device.setCategory(category);
         if (category == null) {
             return;
         }
@@ -224,39 +222,40 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     }
 
     public Brand getSelectedBrand() {
-        return selectedBrand;
+        return device.getBrand();
     }
 
     public void setSelectedBrand(Brand selectedBrand) {
-        this.selectedBrand = selectedBrand;
-        if (this.selectedBrand != null) {
+        device.setBrand(selectedBrand);
+        if (selectedBrand != null) {
             setSelectedBrandCategory(selectedBrand.getBrandCategory());
         } else {
             setSelectedBrandCategory(null);
         }
     }
 
-    public List<Brand> completeBrandList(String query) {
+    public List<Brand> searchBrandList(String query) {
         return deviceService.searchBrand(query);
     }
 
     public void handleSelectBrand(SelectEvent<Brand> event) {
-        this.selectedBrand = event.getObject();
-        logger.debug("handleSelectBrand - Selected brand is: {}", selectedBrand != null ? selectedBrand.getId() : "<null>");
-        if (this.selectedBrand != null) {
-            setSelectedBrandCategory(selectedBrand.getBrandCategory());
+        final Brand b = event.getObject();
+        device.setBrand(b);
+        logger.debug("handleSelectBrand - Selected brand is: {}", b != null ? b.getId() : "<null>");
+        if (b != null) {
+            setSelectedBrandCategory(device.getBrand().getBrandCategory());
         } else {
             setSelectedBrandCategory(null);
         }
     }
 
     public DeviceType getSelectedDeviceType() {
-        return selectedDeviceType;
+        return device.getDeviceType();
     }
 
     public void setSelectedDeviceType(DeviceType selectedDeviceType) {
-        this.selectedDeviceType = selectedDeviceType;
-        if (this.selectedDeviceType == null) {
+        device.setDeviceType(selectedDeviceType);
+        if (selectedDeviceType == null) {
             setSelectedEuCategoryName(null);
             setSelectedDeviceCategory(null);
         }
@@ -267,11 +266,12 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     }
 
     public void handleSelectDeviceType(SelectEvent<DeviceType> event) {
-        this.selectedDeviceType = event.getObject();
-        logger.debug("handleSelectDeviceType - Selected type is: {}", selectedDeviceType != null ? selectedDeviceType.getId() : "<null>");
-        if (this.selectedDeviceType != null) {
+        final DeviceType dt = event.getObject();
+        device.setDeviceType(dt);
+        logger.debug("handleSelectDeviceType - Selected type is: {}", dt != null ? dt.getId() : "<null>");
+        if (dt != null) {
             // Lookup the device category
-            DeviceCategory dc = deviceService.findDeviceCategory(selectedDeviceType.getDeviceCategory().getId());
+            DeviceCategory dc = deviceService.findDeviceCategory(dt.getDeviceCategory().getId());
             if (settingsBacking.isEu10CategorisationPreferred()) {
                 setSelectedEuCategoryName(dc.getCategoryEu10());
             } else {
@@ -293,11 +293,11 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     }
 
     public String getModelType() {
-        return modelType;
+        return device.getModelType();
     }
 
     public void setModelType(String modelType) {
-        this.modelType = modelType;
+        device.setModelType(modelType);
     }
 
     // This series is correlated to the AgeCategory enum values!
@@ -358,7 +358,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
 
     public void updateAgeCategory(AgeCategory selectedAgeCategory) {
         logger.debug("updateAgeCategory called");
-        this.selectedAgeCategory = selectedAgeCategory;
+        device.setAgeCategory(selectedAgeCategory);
     }
 
     public void updateAge(Integer age) {
@@ -391,22 +391,17 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         logger.debug("handleSelectAgeCategory called");
         ageSelection = AgeSelection.RADIO;
         // At this point the age category is already set
-        updateAge(findAverageAge(selectedAgeCategory));
+        updateAge(findAverageAge(device.getAgeCategory()));
 
     }
 
     public AgeCategory getSelectedAgeCategory() {
-        return selectedAgeCategory;
+        return device.getAgeCategory();
     }
 
     public void setSelectedAgeCategory(AgeCategory ac) {
         logger.debug("setSelectedAgeCategory({}) called", ac);
-//        if (ageSelection == AgeSelection.RADIO) {
         updateAgeCategory(ac);
-//            updateAge(findAverageAge(ac));
-//        }
-        // bayesBacking.setAgeCategory(selectedAgeCategory);
-        // bayesBacking.updateBeliefs();
     }
 
     public List<SelectItem> getAgeCategories() {
@@ -422,13 +417,13 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     }
 
     public void setSelectedVisualCondition(VisualCondition selectedVisualCondition) {
-        this.selectedVisualCondition = selectedVisualCondition;
+        device.setVisualCondition(selectedVisualCondition);
         bayesBacking.setVisualCondition(selectedVisualCondition);
         bayesBacking.updateBeliefs();
     }
 
     public VisualCondition getSelectedVisualCondition() {
-        return selectedVisualCondition;
+        return device.getVisualCondition();
     }
 
     public List<SelectItem> getUsageIntensities() {
@@ -436,11 +431,11 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     }
 
     public UsageIntensity getSelectedUsageIntensity() {
-        return selectedUsageIntensity;
+        return device.getUsageIntensity();
     }
 
     public void setSelectedUsageIntensity(UsageIntensity selectedUsageIntensity) {
-        this.selectedUsageIntensity = selectedUsageIntensity;
+        device.setUsageIntensity(selectedUsageIntensity);
         bayesBacking.setUsageIntensity(selectedUsageIntensity);
         bayesBacking.updateBeliefs();
 //        var v = bayesBacking.getMostProbableValue("realTechnicalAge");
@@ -457,11 +452,11 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     }
 
     public BrandCategory getSelectedBrandCategory() {
-        return selectedBrandCategory;
+        return device.getBrandCategory();
     }
 
     public void setSelectedBrandCategory(BrandCategory category) {
-        this.selectedBrandCategory = category;
+        device.setBrandCategory(category);
         try {
             bayesBacking.setBrandReputation(category);
             if (category != null) {
@@ -516,11 +511,11 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     }
 
     public RRRDecision getExpertDecision() {
-        return expertDecision;
+        return device.getExpertDecision();
     }
 
     public void setExpertDecision(RRRDecision decision) {
-        this.expertDecision = decision;
+        device.setExpertDecision(decision);
     }
 
     public RRRDecision getModelDecision() {
@@ -538,11 +533,11 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     }
 
     public String getExpertExplanation() {
-        return expertExplanation;
+        return device.getExpertExplanation();
     }
 
     public void setExpertExplanation(String explanation) {
-        this.expertExplanation = explanation;
+        device.setExpertExplanation(explanation);
     }
 
     public ModelParameterSet getModelParameterSet() {
@@ -557,26 +552,17 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         logger.debug("saveRegistration() called");
         var now = Instant.now();
         var d = device;
-        d.setBrand(selectedBrand);
-        d.setBrandCategory(selectedBrandCategory);
-        d.setCategory(selectedDeviceCategory);
-        d.setDeviceType(selectedDeviceType);
-        d.setExpertDecision(expertDecision);
-        d.setExpertExplanation(expertExplanation);
-        if (expertDecision != null) {
+        d.setEntryTime(now);
+        d.setIntakeDurationSecs(Math.toIntExact(now.getEpochSecond() - startTime.getEpochSecond()));
+        d.setProductionDate(LocalDate.now().minusYears(selectedAge));
+        // If the user uses the age categories, the production date is an estimation
+        d.setProductionDateIsEstimated(ageSelection == AgeSelection.RADIO);
+        if (d.getExpertDecision() != null) {
             d.setExpertReviewTime(now);
         }
-        d.setEntryTime(now);
-        d.setModelType(modelType);
-        d.setVisualCondition(selectedVisualCondition);
-        d.setProductionDate(LocalDate.now().minusYears(selectedAge));
-        d.setProductionDateIsEstimated(true);
-        d.setUsageIntensity(selectedUsageIntensity);
-        d.setIntakeDurationSecs(Math.toIntExact(now.getEpochSecond() - startTime.getEpochSecond()));
 
         var da = new DeviceAnalysis();
         da.setAnalysisTime(now);
-        da.setAgeCategory(selectedAgeCategory);
         da.setDeviceFailDuringWarranty(bayesBacking.getDeviceFailInWarrantyPosterior());
         da.setModelDecision(getModelDecision());
         da.setEstimatedQualityGood(bayesBacking.getEstimatedQualityPosterior());
@@ -594,5 +580,88 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
             FacesUtils.addError("Error saving device registration", e, logger);
         }
         return outcome;
+    }
+
+    public void onCaptureRatingPlate(CaptureEvent captureEvent) {
+        FileDescriptor fd = FileDescriptor.newTempFile("image/jpeg", null);
+        fd.setData(captureEvent.getData());
+        try {
+            fileManager.create(fd);
+            device.addRatingPlateImage(fd);
+            deviceImages.clear();
+        } catch (IOException e) {
+            FacesUtils.addError("Error saving captures image", e, logger);
+        }
+    }
+
+    public void onCapturePictures(CaptureEvent captureEvent) {
+        FileDescriptor fd = FileDescriptor.newTempFile("image/jpeg", null);
+        fd.setData(captureEvent.getData());
+        try {
+            fileManager.create(fd);
+            device.addImage(fd);
+            deviceImageFiles.clear();
+        } catch (IOException e) {
+            FacesUtils.addError("Error saving captures image", e, logger);
+        }
+    }
+
+    private static final Comparator<FileDescriptor> fileCreateDescComparator
+            = Comparator.comparing(
+            FileDescriptor::getCreatedAt, (s1, s2) -> {
+                return s2.compareTo(s1);
+            });
+
+    private static final Comparator<DeviceImage> deviceImageCreateDescComparator
+            = Comparator.comparing(
+            di -> di.getImage().getCreatedAt(), (s1, s2) -> {
+                return s2.compareTo(s1);
+            });
+
+    public List<DeviceImage> getDeviceImages() {
+        if (deviceImages.isEmpty()) {
+            var imgs = device.getImages().stream()
+                    .sorted(deviceImageCreateDescComparator)
+                    .toList();
+            deviceImages.addAll(imgs);
+        }
+        return deviceImages;
+    }
+
+    public List<FileDescriptor> getDeviceImageFiles() {
+        if (deviceImageFiles.isEmpty()) {
+            var imgs = device.getImages().stream()
+                    .filter(deviceImage -> !deviceImage.isRatingPlateImage())
+                    .map(DeviceImage::getImage)
+                    .sorted(fileCreateDescComparator)
+                    .toList();
+            deviceImageFiles.addAll(imgs);
+        }
+        return deviceImageFiles;
+    }
+
+    public List<ResponsiveOption> getResponsiveOptions() {
+        return responsiveOptions;
+    }
+
+    //    public List<FileDescriptor> getDeviceImagesReversed() {
+//        return device.getImages().stream().map(DeviceImage::getImage).toList().reversed();
+//    }
+//
+    public void deleteImage(FileDescriptor fd) {
+        try {
+            var dvi = device.getImages().stream().filter(di -> di.getImage() == fd).findFirst();
+            if (dvi.isPresent()) {
+                var di = dvi.get();
+                fileManager.delete(di.getImage());
+                di.getDevice().getImages().remove(di);
+                deviceImages.clear();
+                deviceImageFiles.clear();
+            } else {
+                logger.warn("Image {} not found in device {}", fd.getId(), device.getId());
+            }
+        } catch (IOException e) {
+            FacesUtils.addError("Error deleting image", e, logger);
+        }
     }
 }

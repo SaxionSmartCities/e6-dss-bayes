@@ -83,6 +83,17 @@
                           filterBy="#{da.device.age}" filterMatchMode="exact">
                     <h:outputText value="#{da.device.age}"/>
                 </p:column>
+                <p:column width="8rem" sortBy="#{da.device.ageCategory}" styleClass="aleft"
+                          headerText="Age Category" toggleable="true" visible="false"
+                          filterBy="#{da.device.ageCategory}" filterMatchMode="exact">
+                    <f:facet name="filter">
+                        <p:selectOneMenu onchange="PF('wv-da-table').filter()" styleClass="gv-custom-filter">
+                            <f:selectItem itemLabel="Select..." itemValue="#{null}" noSelectionOption="true"/>
+                            <f:selectItems value="#{deviceListBacking.ageCategories}"/>
+                        </p:selectOneMenu>
+                    </f:facet>
+                    <h:outputText value="#{msg[da.device.ageCategory]}"/>
+                </p:column>
                 <p:column width="8rem" sortBy="#{da.device.visualCondition}" styleClass="aleft"
                           headerText="Visual" toggleable="true" visible="true"
                           filterBy="#{da.device.visualCondition}" filterMatchMode="exact">
@@ -115,17 +126,6 @@
                         </p:selectOneMenu>
                     </f:facet>
                     <h:outputText value="#{msg[da.modelDecision]}"/>
-                </p:column>
-                <p:column width="8rem" sortBy="#{da.ageCategory}" styleClass="aleft"
-                          headerText="Age Category" toggleable="true" visible="false"
-                          filterBy="#{da.ageCategory}" filterMatchMode="exact">
-                    <f:facet name="filter">
-                        <p:selectOneMenu onchange="PF('wv-da-table').filter()" styleClass="gv-custom-filter">
-                            <f:selectItem itemLabel="Select..." itemValue="#{null}" noSelectionOption="true"/>
-                            <f:selectItems value="#{deviceListBacking.ageCategories}"/>
-                        </p:selectOneMenu>
-                    </f:facet>
-                    <h:outputText value="#{msg[da.ageCategory]}"/>
                 </p:column>
                 <p:column width="8rem" sortBy="#{da.technicalCondition}" styleClass="aleft"
                           headerText="Technical Condition" toggleable="true" visible="false"

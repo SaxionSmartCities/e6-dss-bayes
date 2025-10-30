@@ -44,6 +44,7 @@ body {
     flex-direction: column;
     padding-left: 1rem;
     margin-right: 1rem;
+    margin-bottom: 1rem;
     /* Limit the width for readability */
     max-width: 100rem;
     /* For absolute positioning of the switch */
@@ -82,7 +83,7 @@ body {
 .layout-topbar {
     display: flex;
     flex-direction: row;
-    min-height: 1.5rem;
+    min-height: 3rem;
     flex: none;
     align-items: center;
 

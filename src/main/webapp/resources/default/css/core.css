@@ -6,7 +6,7 @@ html {
     --focus-border-color: grey;
     /*font-size: 14px;*/
     /* Root font size. See https://matthewjamestaylor.com/responsive-font-size */
-    font-size: clamp(1rem, calc(15px + 0.390625vw), 20px);
+    font-size: clamp(1rem, calc(15px + 0.390625vw), 17px);
     /*font-family: Roboto, "Helvetica Neue", sans-serif;*/
     height: 100%;
 }

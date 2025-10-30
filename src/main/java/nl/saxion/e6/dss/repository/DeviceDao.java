@@ -7,6 +7,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.criteria.Predicate;
 import nl.saxion.e6.dss.domain.Device;
 import nl.saxion.e6.dss.domain.Device_;
+import nl.saxion.e6.dss.domain.FileDescriptor;
 import nl.saxion.e6.dss.filter.Cursor;
 import nl.saxion.e6.dss.filter.DeviceFilter;
 import nl.saxion.e6.dss.filter.PagedResult;
@@ -14,6 +15,7 @@ import org.hibernate.Session;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
+import java.util.List;
 
 
 @ApplicationScoped
@@ -50,4 +52,25 @@ public class DeviceDao extends AbstractDao<Device, Long> {
         cq.where(hcb.and(predicates.toArray(new Predicate[0])));
         return queryIdList(cq, root.get(Device_.id), filter.getSortDir(), cursor);
     }
+
+    public List<FileDescriptor> findImagesByDevice(Device device) {
+        return em.createQuery(
+                        "select di.pk.image from DeviceImage di " +
+                                "where di.pk.device = :device " +
+                                "order by di.pk.image.id desc",
+                        FileDescriptor.class)
+                .setParameter("device", device)
+                .getResultList();
+    }
+
+    public List<FileDescriptor> findRatingPlateImagesByDevice(Device device) {
+        return em.createQuery(
+                        "select di.pk.image from DeviceImage di " +
+                                "where di.pk.device = :device and di.ratingPlateImage = true " +
+                                "order by di.pk.image.id desc",
+                        FileDescriptor.class)
+                .setParameter("device", device)
+                .getResultList();
+    }
+
 }

@@ -154,6 +154,13 @@ public class DeviceService implements Serializable {
         } else {
             deviceAnalysisDao.merge(firstAnalysis);
         }
+        // Mark the images as non-temporary
+        var title = String.format("%s %s %s", device.getTrackerId(), device.getBrand().getName(), device.getModelType() != null ? device.getModelType() : "");
+        var files = deviceDao.findImagesByDevice(device);
+        files.forEach(f -> {
+            f.setTempFile(false);
+            f.setTitle(title);
+        });
     }
 
     public PagedResult<Brand> getBrands(String graphName, BrandFilter filter, Cursor cursor) {

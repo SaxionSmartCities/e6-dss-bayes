@@ -25,7 +25,7 @@
     <lifecycle>
         <phase-listener>org.omnifaces.eventlistener.ResetInputAjaxActionListener</phase-listener>
         <!-- Debug listeners -->
-        <!-- <phase-listener>com.vidinexus.grapevine.coreweb.util.LifeCycleListener</phase-listener> -->
+        <!--        <phase-listener>nl.saxion.e6.dss.web.util.LifeCycleListener</phase-listener>-->
         <!-- <phase-listener>org.omnifaces.eventlistener.FacesRequestLogger</phase-listener> -->
     </lifecycle>
     <factory>

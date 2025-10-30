@@ -18,11 +18,11 @@ public class LifeCycleListener implements PhaseListener {
     }
 
     public void beforePhase(PhaseEvent event) {
-        logger.debug(String.format("START PHASE %s", event.getPhaseId()));
+        logger.debug("START PHASE {}", event.getPhaseId());
     }
 
     public void afterPhase(PhaseEvent event) {
-        logger.debug(String.format("END PHASE %s", event.getPhaseId()));
+        logger.debug("END PHASE {}", event.getPhaseId());
     }
 
 }

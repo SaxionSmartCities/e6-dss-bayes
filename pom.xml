@@ -50,11 +50,12 @@
         <version.war.plugin>3.4.0</version.war.plugin>
 
         <!-- maven-compiler-plugin -->
-        <maven.compiler.release>17</maven.compiler.release>
+        <maven.compiler.release>21</maven.compiler.release>
 
         <!-- maven-compiler-plugin -->
-        <maven.compiler.release>17</maven.compiler.release>
+        <maven.compiler.release>21</maven.compiler.release>
 
+        <version.commons-codec>1.17.2</version.commons-codec>
         <version.commons-lang3>3.18.0</version.commons-lang3>
         <version.git-commit-id.plugin>9.0.2</version.git-commit-id.plugin>
         <version.hibernate>6.6.7.Final</version.hibernate>
@@ -273,6 +274,11 @@
             <scope>compile</scope>
         </dependency>
 
+        <dependency>
+            <groupId>commons-codec</groupId>
+            <artifactId>commons-codec</artifactId>
+            <version>${version.commons-codec}</version>
+        </dependency>
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>

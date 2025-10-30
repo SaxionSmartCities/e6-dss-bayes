@@ -12,6 +12,8 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * A real device with information about the device and an estimation of three
@@ -31,11 +33,12 @@ import java.time.ZoneId;
                 @NamedAttributeNode(value = "deviceType")
         }
 )
-@Table(name = "device",
-        uniqueConstraints = {
-                // The database constraint should ignore the case.
-                @UniqueConstraint(name = "cs_serial_nr_unique", columnNames = {"serial_number"})
-        })
+@Table(name = "device"
+//        uniqueConstraints = {
+        // The database constraint should ignore the case.
+//                @UniqueConstraint(name = "cs_serial_nr_unique", columnNames = {"serial_number"})
+//        }
+)
 @Vetoed
 @SequenceGenerator(name = "device_sg", sequenceName = "device_seq", allocationSize = 1, initialValue = 50)
 @Cacheable(true)
@@ -82,6 +85,11 @@ public class Device extends AbstractIdentifiable<Long> implements Serializable {
     @Column(name = "brand_category", length = 1)
     private BrandCategory brandCategory;
 
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    @Column(name = "age_category")
+    private AgeCategory ageCategory;
+
     @Column(name = "production_date")
     private LocalDate productionDate;
 
@@ -119,7 +127,13 @@ public class Device extends AbstractIdentifiable<Long> implements Serializable {
     public DeviceCategory category;
 
     /**
-     * The type or class of the device. It is optional because it might be that the device type is not is the list.
+     * The images of the device.
+     */
+    @OneToMany(mappedBy = "pk.device", fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
+    public Set<DeviceImage> images = new HashSet<>();
+
+    /**
+     * The type or class of the device. It is optional because it might be that the device type is not in the list.
      * That is not ideal, we have to find a better solution.
      */
     //TODO Find a way to always incorporate a device type (that is always associated with a single UNU-KEY)
@@ -197,6 +211,14 @@ public class Device extends AbstractIdentifiable<Long> implements Serializable {
 
     public void setIntakeDurationSecs(Integer intakeDurationSecs) {
         this.intakeDurationSecs = intakeDurationSecs;
+    }
+
+    public AgeCategory getAgeCategory() {
+        return ageCategory;
+    }
+
+    public void setAgeCategory(AgeCategory ageCategory) {
+        this.ageCategory = ageCategory;
     }
 
     public LocalDate getProductionDate() {
@@ -286,5 +308,25 @@ public class Device extends AbstractIdentifiable<Long> implements Serializable {
 
     public void setDeviceType(DeviceType deviceType) {
         this.deviceType = deviceType;
+    }
+
+    public Set<DeviceImage> getImages() {
+        return images;
+    }
+
+    public void setImages(Set<DeviceImage> images) {
+        this.images = images;
+    }
+
+    public void addImage(FileDescriptor image) {
+        this.images.add(new DeviceImage(this, image));
+    }
+
+    public void addRatingPlateImage(FileDescriptor image) {
+        this.images.add(new DeviceImage(this, image, true));
+    }
+
+    public void removeImage(FileDescriptor image) {
+        this.images.remove(new DeviceImage(this, image));
     }
 }

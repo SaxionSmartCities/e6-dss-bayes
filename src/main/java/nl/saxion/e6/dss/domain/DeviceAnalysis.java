@@ -55,11 +55,6 @@ public class DeviceAnalysis extends AbstractIdentifiable<Long> implements Serial
 
     @NotNull
     @Enumerated(EnumType.STRING)
-    @Column(name = "age_category")
-    private AgeCategory ageCategory;
-
-    @NotNull
-    @Enumerated(EnumType.STRING)
     @Column(name = "technical_condition")
     private TechnicalCondition technicalCondition;
 
@@ -132,14 +127,6 @@ public class DeviceAnalysis extends AbstractIdentifiable<Long> implements Serial
             return null;
         }
         return analysisTime.atZone(ZoneId.systemDefault()).toLocalDateTime();
-    }
-
-    public AgeCategory getAgeCategory() {
-        return ageCategory;
-    }
-
-    public void setAgeCategory(AgeCategory ageCategory) {
-        this.ageCategory = ageCategory;
     }
 
     public TechnicalCondition getTechnicalCondition() {

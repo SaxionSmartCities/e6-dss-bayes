@@ -10,6 +10,7 @@
     <ui:define name="title">Device Registration</ui:define>
     <ui:define name="metadata">
         <style>
+            /*<![CDATA[ */
             .custom-radio {
                 display: grid;
                 grid-template-columns: repeat(auto-fill, 20rem);
@@ -70,7 +71,7 @@
             .show-details-switch {
                 position: absolute;
                 right: 0;
-                top: 3rem;
+                top: 1.5rem;
             }
 
             .decision-grid {
@@ -90,6 +91,34 @@
                 border-radius: 7px;
                 padding: 0.5rem;
             }
+
+            .carousel-item {
+                /*justify-items: flex-start;*/
+
+                .carousel-item-content {
+                    border: 1px solid var(--surface-d);
+                    border-radius: 3px;
+                    margin: .3rem;
+                    text-align: center;
+                    padding: 2rem 0;
+                }
+
+                .carousel-image {
+                    max-width: 12rem;
+                    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23);
+                }
+            }
+
+            .device-carousel {
+                min-height: 10rem;
+
+                /* Scrolling does not work correct anymore when next rule is enabled */
+                /*.ui-carousel-item {*/
+                /*    flex: none !important;*/
+                /*}*/
+            }
+
+            /* ]]> */
         </style>
     </ui:define>
 
@@ -159,14 +188,6 @@
                             <p:ajax update="device-registration-form"/>
                         </p:toggleSwitch>
                     </div>
-                    <!--                    <div class="field">-->
-                    <!--                        <p:outputLabel value="Expert Review" for="@next"/>-->
-                    <!--                        <p:toggleSwitch id="expert-review-switch" value="#{settingsBacking.alsoReviewer}"-->
-                    <!--                                        style="vertical-align: middle"-->
-                    <!--                                        disabled="#{deviceRegistrationBacking.entryStarted}">-->
-                    <!--                            <p:ajax update="global-settings device-registration-form"/>-->
-                    <!--                        </p:toggleSwitch>-->
-                    <!--                    </div>-->
                 </div>
             </div>
         </h:form>
@@ -175,6 +196,83 @@
                       flowListener="#{deviceRegistrationBacking.onFlowProcess}"
                       showNavBar="true"
             >
+                <p:tab id="picture-tab" title="Pictures">
+                    <p:panel header="Device Pictures">
+                        <p>Take one or more pictures of the rating plate and of the overall device. Check for good
+                            light.</p>
+                        <h:panelGrid columns="2" cellpadding="5">
+                            <p:outputPanel id="photo-cam-panel">
+                                <p:photoCam id="photo-cam" widgetVar="photoCam"
+                                            listener="#{deviceRegistrationBacking.onCapturePictures}"
+                                            photoWidth="640" photoHeight="480"
+                                            update="carousel-panel"/>
+                            </p:outputPanel>
+                            <p:commandButton type="button" value="Capture"
+                                             onclick="PF('photoCam').capture()"/>
+                        </h:panelGrid>
+                        <p:outputPanel id="carousel-panel">
+                            <p:carousel id="carousel" value="#{deviceRegistrationBacking.deviceImageFiles}" var="fd"
+                                        rendered="#{not empty deviceRegistrationBacking.deviceImageFiles}"
+                                        numVisible="5" styleClass="device-carousel"
+                                        numScroll="3"
+                                        responsiveOptions="#{deviceRegistrationBacking.responsiveOptions}">
+                                <div class="carousel-item">
+                                    <div class="carousel-item-content">
+                                        <div class="carousel-image-container mb-1">
+                                            <p:graphicImage id="preview"
+                                                            value="#{fileDescriptorBacking.createUrl(fd.resource)}"
+                                                            styleClass="carousel-image"/>
+                                        </div>
+                                        <div>
+                                            <p:commandButton id="delete-image" icon="pi pi-trash"
+                                                             action="#{deviceRegistrationBacking.deleteImage(fd)}"
+                                                             process="@this"
+                                                             update="@form:carousel-panel"/>
+                                            <p:commandButton id="image-viewer" type="button" icon="pi pi-eye"/>
+                                            <p:overlayPanel for="image-viewer" dismissable="true"
+                                                            showCloseIcon="true"
+                                                            appendTo="@form:carousel">
+                                                <p:graphicImage id="large-image"
+                                                                value="#{fileDescriptorBacking.createUrl(fd.resource)}"
+                                                                styleClass="carousel-image-enlarged"/>
+                                            </p:overlayPanel>
+                                        </div>
+                                    </div>
+                                </div>
+                            </p:carousel>
+                        </p:outputPanel>
+                    </p:panel>
+                </p:tab>
+                <p:tab id="rating-plate-tab" title="Rating Plate">
+                    <p:panel header="Rating Plate Picture">
+                        <ui:fragment rendered="#{empty deviceRegistrationBacking.deviceImages}">
+                            <p>No images available!</p>
+                            <p>Go back and take some pictures, take als one or more photos of the rating plate. </p>
+                        </ui:fragment>
+                        <ui:fragment rendered="#{not empty deviceRegistrationBacking.deviceImages}">
+                            <p>Mark the rating plate images for easier and quicker automated analysis.</p>
+                            <p:carousel id="rp-carousel" value="#{deviceRegistrationBacking.deviceImages}" var="di"
+                                        numVisible="5" styleClass="device-carousel"
+                                        numScroll="3"
+                                        responsiveOptions="#{deviceRegistrationBacking.responsiveOptions}">
+                                <div class="carousel-item">
+                                    <div class="carousel-item-content">
+                                        <div class="carousel-image-container mb-1">
+                                            <p:graphicImage id="rp-preview"
+                                                            value="#{fileDescriptorBacking.createUrl(di.image.resource)}"
+                                                            styleClass="carousel-image"/>
+                                        </div>
+                                        <div>
+                                            <p:selectBooleanCheckbox value="#{di.ratingPlateImage}"
+                                                                     itemLabel="Rating Plate">
+                                            </p:selectBooleanCheckbox>
+                                        </div>
+                                    </div>
+                                </div>
+                            </p:carousel>
+                        </ui:fragment>
+                    </p:panel>
+                </p:tab>
                 <p:tab id="brand-tab" title="Brand">
                     <p:panel header="Brand Selection">
                         <div class="ui-fluid">
@@ -184,7 +282,7 @@
                                     <p:outputLabel value="Brand" for="@next"/>
                                     <p:autoComplete id="brand" widgetVar="brand" minQueryLength="2" required="true"
                                                     value="#{deviceRegistrationBacking.selectedBrand}"
-                                                    completeMethod="#{deviceRegistrationBacking.completeBrandList}"
+                                                    completeMethod="#{deviceRegistrationBacking.searchBrandList}"
                                                     var="b" itemLabel="#{b.displayName}" itemValue="#{b}"
                                                     converter="brandConverter" converterMessage="Invalid brand name"
                                                     queryDelay="300"
@@ -260,7 +358,7 @@
                         <!--                                       mode="indeterminate" severity="info"/>-->
                     </p:panel>
                 </p:tab>
-                <p:tab id="device-category-tab" title="Device Category">
+                <p:tab id="device-category-tab" title="Category">
                     <p:panel header="Device Category Selection">
                         <ui:include src="WEB-INF/includes/device-info.xhtml">
                             <ui:param name="content" value="BR"/>
@@ -387,8 +485,8 @@
                         </ui:fragment>
                     </p:panel>
                 </p:tab>
-                <p:tab id="visual-condition-tab" title="Visual Condition">
-                    <p:panel header="Device Visual Condition Assessment">
+                <p:tab id="visual-condition-tab" title="Visual">
+                    <p:panel header="Visual Condition Assessment">
                         <ui:include src="WEB-INF/includes/device-info.xhtml">
                             <ui:param name="content" value="BR DC AG"/>
                         </ui:include>
@@ -426,8 +524,8 @@
                         </ui:fragment>
                     </p:panel>
                 </p:tab>
-                <p:tab id="usage-intensity-tab" title="Usage Intensity">
-                    <p:panel header="Device Usage Intensity Assessment">
+                <p:tab id="usage-intensity-tab" title="Usage">
+                    <p:panel header="Usage Intensity Assessment">
                         <ui:include src="WEB-INF/includes/device-info.xhtml">
                             <ui:param name="content" value="BR DC AG VC"/>
                         </ui:include>
