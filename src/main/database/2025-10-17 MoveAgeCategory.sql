@@ -12,7 +12,7 @@ ALTER TABLE device
         );
 
 UPDATE device
-SET age_category = (SELECT da.age_category FROM device_analysis da WHERE device.id == da.id);
+SET age_category = (SELECT da.age_category FROM device_analysis da WHERE device.id = da.id);
 
 ALTER TABLE device_analysis
     DROP COLUMN age_category;

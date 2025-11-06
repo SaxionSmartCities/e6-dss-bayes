@@ -24,24 +24,3 @@ create table file_descriptor
 alter table file_descriptor
     owner to dss;
 
--- Add file descriptor to device.
--- A delete cascade is not possible because the file the descriptor is referring to must also be removed.
--- So, the software should take of the removal of the file descriptor.
-alter table device
-    add rating_plate_fd bigint
-        references file_descriptor (id) MATCH SIMPLE
-            ON UPDATE NO ACTION
-            ON DELETE RESTRICT,
-    add photo_1_fd      bigint
-        references file_descriptor (id) MATCH SIMPLE
-            ON UPDATE NO ACTION
-            ON DELETE RESTRICT,
-    add photo_2_fd      bigint
-        references file_descriptor (id) MATCH SIMPLE
-            ON UPDATE NO ACTION
-            ON DELETE RESTRICT,
-    add photo_3_fd      bigint
-        references file_descriptor (id) MATCH SIMPLE
-            ON UPDATE NO ACTION
-            ON DELETE RESTRICT;
-
