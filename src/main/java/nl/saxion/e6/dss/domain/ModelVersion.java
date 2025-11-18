@@ -10,6 +10,7 @@ import java.io.Serializable;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 /**
  * A model is the collection of the model records that fall in the specified model date, where each table issues
@@ -90,5 +91,28 @@ public class ModelVersion extends AbstractIdentifiable<Long> implements Serializ
 
     public void setModelTimestamp(Instant modelTimestamp) {
         this.modelTimestamp = modelTimestamp;
+    }
+
+    public String toString() {
+        return String.format("%4s - %s - %s ", versionId, getModelTimestampLocal().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME), description);
+    }
+
+    @Override
+    public final boolean equals(Object o) {
+        if (!(o instanceof ModelVersion that)) {
+            return false;
+        }
+        if (!super.equals(o)) {
+            return false;
+        }
+
+        return versionId.equals(that.versionId);
+    }
+
+    @Override
+    public int hashCode() {
+        int result = super.hashCode();
+        result = 31 * result + versionId.hashCode();
+        return result;
     }
 }

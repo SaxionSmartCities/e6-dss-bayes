@@ -4,21 +4,8 @@
         xmlns:ui="jakarta.faces.facelets"
         xmlns:fn="jakarta.tags.functions"
 >
-    <style>
-        .two-column-grid {
-            display: grid;
-            grid-template-columns: 10rem 20rem;
-            grid-gap: 1rem;
-            justify-items: left;
-            align-content: start;
-        }
-
-        .panel {
-            margin-bottom: 1rem;
-        }
-    </style>
     <div class="flex flex-row flex-wrap">
-        <div class="two-column-grid panel">
+        <div class="two-column-grid">
             <ui:fragment rendered="#{fn:contains(content, 'BR')}">
                 <div><strong>Your Reference</strong></div>
                 <div>

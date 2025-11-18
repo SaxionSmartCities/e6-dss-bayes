@@ -203,7 +203,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
             return;
         }
         try {
-            deviceCategoryModel = deviceService.findLatestByDeviceCategory(category);
+            deviceCategoryModel = deviceService.findLatestModelByDeviceCategory(category);
             ageCategories.clear();
             ageCategories.addAll(createAgeCategories(deviceCategoryModel.getWeibullScale()));
             maxAge = findAverageAge(AgeCategory.ANTIQUE) + 1;

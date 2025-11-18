@@ -5,8 +5,10 @@ import jakarta.enterprise.inject.Typed;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.criteria.Predicate;
+import nl.saxion.e6.dss.domain.Device;
 import nl.saxion.e6.dss.domain.DeviceAnalysis;
 import nl.saxion.e6.dss.domain.DeviceAnalysis_;
+import nl.saxion.e6.dss.domain.ModelVersion;
 import nl.saxion.e6.dss.filter.Cursor;
 import nl.saxion.e6.dss.filter.DeviceAnalysisFilter;
 import nl.saxion.e6.dss.filter.PagedResult;
@@ -14,6 +16,8 @@ import org.hibernate.Session;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 
 @ApplicationScoped
@@ -48,5 +52,24 @@ public class DeviceAnalysisDao extends AbstractDao<DeviceAnalysis, Long> {
         return queryIdList(cq, root.get(DeviceAnalysis_.id), filter.getSortDir(), cursor);
     }
 
+    public Optional<DeviceAnalysis> findByDeviceAndModelVersion(Device device, ModelVersion modelVersion) {
+        var versions = em.createQuery(
+                        "select da from DeviceAnalysis da " +
+                                "where da.device = :device and da.modelVersion = :modelVersion ",
+                        DeviceAnalysis.class)
+                .setParameter("device", device)
+                .setParameter("modelVersion", modelVersion)
+                .getResultList();
+        return versions.isEmpty() ? Optional.empty() : Optional.of(versions.getFirst());
+    }
+
+    public List<ModelVersion> findModelVersionsByDevice(Device device) {
+        return em.createQuery(
+                        "select da.modelVersion from DeviceAnalysis da " +
+                                "where da.device = device " +
+                                "order by da.modelVersion.modelTimestamp desc",
+                        ModelVersion.class)
+                .getResultList();
+    }
 }
 

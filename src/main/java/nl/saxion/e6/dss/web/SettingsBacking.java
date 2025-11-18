@@ -6,6 +6,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import nl.saxion.e6.dss.annotation.EuCategorization;
 import nl.saxion.e6.dss.domain.ModelParameterSet;
+import nl.saxion.e6.dss.domain.ModelVersion;
 import nl.saxion.e6.dss.service.DeviceService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,6 +47,7 @@ public class SettingsBacking implements Serializable {
     private final List<String> euCategories = new ArrayList<>();
     private boolean alsoReviewer = false;
     private boolean supportSparePartsHarvesting = true;
+    private ModelVersion selectedModelVersion;
 
     public SettingsBacking() {
     }
@@ -106,5 +108,13 @@ public class SettingsBacking implements Serializable {
 
     public void setSupportSparePartsHarvesting(boolean supportSparePartsHarvesting) {
         this.supportSparePartsHarvesting = supportSparePartsHarvesting;
+    }
+
+    public ModelVersion getSelectedModelVersion() {
+        return selectedModelVersion;
+    }
+
+    public void setSelectedModelVersion(ModelVersion selectedModelVersion) {
+        this.selectedModelVersion = selectedModelVersion;
     }
 }

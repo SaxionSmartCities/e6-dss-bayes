@@ -1,0 +1,244 @@
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:h="jakarta.faces.html"
+        xmlns:f="jakarta.faces.core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:ui="jakarta.faces.facelets"
+        template="/WEB-INF/templates/basicpage.xhtml">
+    >
+    <ui:define name="title">Device Details</ui:define>
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewParam name="id" value="#{deviceBacking.deviceId}"/>
+            <f:viewAction action="#{deviceBacking.retrieveDevice()}"/>
+        </f:metadata>
+    </ui:define>
+
+    <ui:define name="breadcrumb">
+        <h:form id="breadcrumb-form">
+            <p:breadCrumb homeDisplay="icon">
+                <p:menuitem value="Home" url="index.xhtml"/>
+                <p:menuitem value="Devices" url="devices.xhtml"/>
+                <p:menuitem value="Device Detail"/>
+            </p:breadCrumb>
+        </h:form>
+    </ui:define>
+
+    <ui:define name="content">
+        <h5>Device Details</h5>
+        <h:form id="device-details-form">
+            <div class="flex flex-row flex-wrap">
+                <div class="two-column-grid">
+                    <div><strong>Your Reference</strong></div>
+                    <div>
+                        <h:outputText value="#{deviceBacking.device.trackerId}"/>
+                    </div>
+
+                    <div><strong>Entry Time</strong></div>
+                    <h:outputText value="#{deviceBacking.device.entryTimeLocal}">
+                        <f:convertDateTime type="localDateTime" pattern="yyyy-MM-dd HH:mm"/>
+                    </h:outputText>
+
+                    <div><strong>Intake Duration (s)</strong></div>
+                    <h:outputText value="#{deviceBacking.device.intakeDurationSecs}"/>
+
+                    <div><strong>Brand</strong></div>
+                    <div>
+                        <h:outputText rendered="#{empty deviceBacking.device.brand}"
+                                      value="#{msg.UNKNOWN}"/>
+                        <h:outputText rendered="#{not empty deviceBacking.device.brand}"
+                                      value="#{deviceBacking.device.brand.displayName}"/>
+                        <h:outputText rendered="#{not empty deviceBacking.device.modelType}">
+                            (#{deviceBacking.device.modelType})
+                        </h:outputText>
+                    </div>
+
+                    <div><strong>Brand Reputation</strong></div>
+                    <div>
+                        <h:outputText rendered="#{empty deviceBacking.device.brandCategory}"
+                                      value="#{msg.UNKNOWN}"/>
+                        <h:outputText rendered="#{not empty deviceBacking.device.brandCategory}"
+                                      value="#{msg[deviceBacking.device.brandCategory]}"/>
+                    </div>
+
+                    <div><strong>Age</strong></div>
+                    <div>
+                        <h:outputText rendered="#{empty deviceBacking.device.ageCategory}"
+                                      value="#{msg.UNKNOWN}"/>
+                        <h:outputText rendered="#{not empty deviceBacking.device.ageCategory}"
+                                      value="#{deviceBacking.device.age} years (#{msg[deviceBacking.device.ageCategory]})"/>
+                    </div>
+
+                    <ui:fragment rendered="#{not empty deviceBacking.device.expertDecision}">
+                        <div><strong>Expert Decision</strong></div>
+                        <h:outputText value="#{msg[deviceBacking.device.expertDecision]}"/>
+                    </ui:fragment>
+
+                </div>
+
+                <div class="two-column-grid panel">
+                    <div><strong>Serial Number</strong></div>
+                    <div>
+                        <h:outputText rendered="#{not empty deviceBacking.device.serialNr}"
+                                      value="#{deviceBacking.device.serialNr}"/>
+                    </div>
+
+                    <div><strong>Device Category</strong></div>
+                    <div>
+                        <h:outputText rendered="#{empty deviceBacking.device.category}"
+                                      value="#{msg.UNKNOWN}"/>
+                        <h:outputText rendered="#{not empty deviceBacking.device.category}"
+                                      value="#{deviceBacking.device.category.displayName}"/>
+                    </div>
+
+                    <div><strong>Device Type</strong></div>
+                    <div>
+                        <h:outputText rendered="#{empty deviceBacking.device.deviceType}"
+                                      value="#{msg.UNKNOWN}"/>
+                        <h:outputText rendered="#{not empty deviceBacking.device.deviceType}"
+                                      value="#{deviceBacking.device.deviceType.displayName}"/>
+                    </div>
+
+                    <div><strong>Visual condition</strong></div>
+                    <div>
+                        <h:outputText rendered="#{empty deviceBacking.device.visualCondition}"
+                                      value="#{msg.UNKNOWN}"/>
+                        <h:outputText rendered="#{not empty deviceBacking.device.visualCondition}"
+                                      value="#{msg[deviceBacking.device.visualCondition]}"/>
+                    </div>
+
+                    <div><strong>Usage intensity</strong></div>
+                    <div>
+                        <h:outputText rendered="#{empty deviceBacking.device.usageIntensity}"
+                                      value="#{msg.UNKNOWN}"/>
+                        <h:outputText rendered="#{not empty deviceBacking.device.usageIntensity}"
+                                      value="#{msg[deviceBacking.device.usageIntensity]}"/>
+
+                    </div>
+
+                    <ui:fragment rendered="#{not empty deviceBacking.device.expertExplanation}">
+                        <div><strong>Expert Explanation</strong></div>
+                        <h:outputText value="#{deviceBacking.device.expertExplanation}"/>
+                    </ui:fragment>
+
+                </div>
+                <p:carousel id="carousel" value="#{deviceBacking.device.images}" var="di"
+                            numVisible="5" styleClass="device-carousel"
+                            numScroll="3"
+                            responsiveOptions="#{deviceBacking.responsiveOptions}"
+                            rendered="#{not empty deviceBacking.device.images}">
+                    <div class="carousel-item">
+                        <div class="carousel-item-content">
+                            <div class="carousel-image-container mb-1">
+                                <p:graphicImage id="rp-preview"
+                                                value="#{fileDescriptorBacking.createUrl(di.image.resource)}"
+                                                styleClass="carousel-image"/>
+                            </div>
+                            <div>
+                                <p:commandButton id="image-viewer" type="button" icon="pi pi-eye"/>
+                                <p:overlayPanel for="image-viewer" dismissable="true"
+                                                showCloseIcon="true"
+                                                appendTo="@form:carousel">
+                                    <p:graphicImage id="large-image"
+                                                    value="#{fileDescriptorBacking.createUrl(di.image.resource)}"
+                                                    styleClass="carousel-image-enlarged"/>
+                                </p:overlayPanel>
+                            </div>
+                        </div>
+                    </div>
+                </p:carousel>
+            </div>
+
+            <p:divider/>
+
+            <div class="ui-fluid">
+                <div class="formgroup-inline">
+                    <div class="field">
+                        <p:outputLabel for="@next" value="Analysis Model"/>
+                        <p:selectOneMenu id="model-selector" value="#{settingsBacking.selectedModelVersion}"
+                                         hideNoSelectionOption="true">
+                            <p:ajax update="@this" process="@this"
+                                    listener="#{deviceBacking.handleSelectModelVersion}"/>
+                            <f:selectItem itemLabel="Select One" itemValue="#{null}" noSelectionOption="true"/>
+                            <f:selectItems value="#{deviceBacking.modelVersions}"/>
+                        </p:selectOneMenu>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-row flex-wrap">
+                <div class="two-column-grid">
+                    <div><strong>Estimated Lifespan (yr)</strong></div>
+                    <h:outputText value="#{deviceBacking.estimatedLifespan}"
+                                  title="Estimated lifespan based on product category and brand reputation">
+                        <f:convertNumber maxFractionDigits="1" minFractionDigits="0"/>
+                    </h:outputText>
+
+                    <div><strong>Technical Condition</strong></div>
+                    <h:outputText value="#{msg[deviceBacking.analysis.technicalCondition]}"
+                                  title="Estimated technical condition"/>
+
+                    <div><strong>Model Decision</strong></div>
+                    <h:outputText value="#{msg[deviceBacking.analysis.modelDecision]}"/>
+
+                    <div><strong>Warranty (months)</strong></div>
+                    <div>
+                        <h:outputText value="#{deviceBacking.deviceCategoryModel.warrantyMonths}"
+                                      rendered="#{not empty deviceBacking.deviceCategoryModel.warrantyMonths}"/>
+                        <h:outputText value="#{deviceBacking.modelParameterSet.defaultWarrantyMonths}"/>
+                    </div>
+
+                    <div><strong>P(Warranty Claim)</strong></div>
+                    <h:outputText value="#{deviceBacking.analysis.deviceFailDuringWarranty}"
+                                  title="Probability the device will fail in the warranty period">
+                        <f:convertNumber type="percent" maxFractionDigits="1" minFractionDigits="1"/>
+                    </h:outputText>
+
+                    <div><strong>Analysis Time</strong></div>
+                    <h:outputText value="#{deviceBacking.analysis.analysisTimeLocal}">
+                        <f:convertDateTime type="localDateTime" pattern="yyyy-MM-dd HH:mm"/>
+                    </h:outputText>
+
+                </div>
+
+                <div class="two-column-grid panel">
+                    <div><strong>P(Quality OK)</strong></div>
+                    <h:outputText value="#{deviceBacking.analysis.estimatedQualityGood}"
+                                  title="Probablity of acceptable overall quality">
+                        <f:convertNumber maxFractionDigits="2" minFractionDigits="2"/>
+                    </h:outputText>
+
+                    <div><strong>P(Marketable)</strong></div>
+                    <h:outputText value="#{deviceBacking.analysis.saleability}"
+                                  title="Probability of acceptable marketability">
+                        <f:convertNumber maxFractionDigits="2" minFractionDigits="2"/>
+                    </h:outputText>
+
+                    <div><strong>P(Spare Parts OK)</strong></div>
+                    <h:outputText value="#{deviceBacking.analysis.sparePartsQuality}"
+                                  title="Probability of acceptable quality of spare parts">
+                        <f:convertNumber maxFractionDigits="2" minFractionDigits="2"/>
+                    </h:outputText>
+
+                    <div><strong>Real Age Mean</strong></div>
+                    <h:outputText value="#{deviceBacking.analysis.realTechnicalAgeMean}"
+                                  title="Mean relative age with respect to lifespan">
+                        <f:convertNumber type="percent" maxFractionDigits="1" minFractionDigits="1"/>
+                    </h:outputText>
+
+                    <div><strong>Real Age Stddev</strong></div>
+                    <h:outputText value="#{deviceBacking.analysis.realTechnicalAgeStdDev}"
+                                  title="Standard deviation of relative age with respect to lifespan">
+                        <f:convertNumber type="percent" maxFractionDigits="1" minFractionDigits="1"/>
+                    </h:outputText>
+
+                    <div><strong>Remaining Life (yr)</strong></div>
+                    <h:outputText value="#{deviceBacking.estimatedRemainingLife}"
+                                  title="Estimated remaining years of lifespan">
+                        <f:convertNumber maxFractionDigits="1" minFractionDigits="0"/>
+                    </h:outputText>
+                </div>
+            </div>
+        </h:form>
+    </ui:define>
+</ui:composition>

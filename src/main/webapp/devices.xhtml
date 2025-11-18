@@ -29,7 +29,11 @@
                          multiViewState="true"
                          size="large"
                          stripedRows="true"
+                         selectionMode="single"
+                         selection="#{deviceListBacking.selectedDeviceAnalysis}"
+                         rowKey="#{da.device.id}"
             >
+                <p:ajax event="rowSelect" listener="#{deviceListBacking.onRowSelect}"/>
                 <f:facet name="header">
                     <div class="gv-toggleable-header">
                         <h5 class="flex-shrink-0"><h:outputText value="Device List"/></h5>
@@ -128,7 +132,8 @@
                     <h:outputText value="#{msg[da.modelDecision]}"/>
                 </p:column>
                 <p:column width="8rem" sortBy="#{da.technicalCondition}" styleClass="aleft"
-                          headerText="Technical Condition" toggleable="true" visible="false"
+                          headerText="Technical Condition" title="Estimated technical condition"
+                          toggleable="true" visible="false"
                           filterBy="#{da.technicalCondition}" filterMatchMode="exact">
                     <f:facet name="filter">
                         <p:selectOneMenu onchange="PF('wv-da-table').filter()" styleClass="gv-custom-filter">

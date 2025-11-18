@@ -1,5 +1,7 @@
 package nl.saxion.e6.dss.web;
 
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.FacesContext;
 import jakarta.faces.model.SelectItem;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
@@ -11,8 +13,11 @@ import nl.saxion.e6.dss.filter.SortDirection;
 import nl.saxion.e6.dss.service.DeviceService;
 import nl.saxion.e6.dss.web.common.BackingBean;
 import nl.saxion.e6.dss.web.util.FacesUtils;
+import org.primefaces.event.SelectEvent;
+import org.primefaces.event.UnselectEvent;
 import org.slf4j.Logger;
 
+import java.io.IOException;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -48,6 +53,7 @@ public class DeviceListBacking extends BackingBean implements Serializable {
     private final List<Device> devices = new ArrayList<>();
     private final List<DeviceAnalysis> latestAnalysisList = new ArrayList<>();
     private ModelVersion selectedModelVersion;
+    private DeviceAnalysis selectedDeviceAnalysis;
 
     public DeviceListBacking() {
         Arrays.stream(AgeCategory.values()).forEach((bc) ->
@@ -113,5 +119,25 @@ public class DeviceListBacking extends BackingBean implements Serializable {
 
     public void setSelectedModelVersion(ModelVersion selectedModelVersion) {
         this.selectedModelVersion = selectedModelVersion;
+    }
+
+    public DeviceAnalysis getSelectedDeviceAnalysis() {
+        return selectedDeviceAnalysis;
+    }
+
+    public void setSelectedDeviceAnalysis(DeviceAnalysis selectedDeviceAnalysis) {
+        this.selectedDeviceAnalysis = selectedDeviceAnalysis;
+    }
+
+    public void onRowSelect(SelectEvent<DeviceAnalysis> event) throws IOException {
+        ExternalContext ec = FacesContext.getCurrentInstance().getExternalContext();
+        ec.redirect(ec.getRequestContextPath() + "/device.xhtml?id=" + event.getObject().getDevice().getId());
+//        FacesMessage msg = new FacesMessage("Product Selected", String.valueOf(event.getObject().getId()));
+//        FacesContext.getCurrentInstance().addMessage(null, msg);
+    }
+
+    public void onRowUnselect(UnselectEvent<Device> event) {
+//        FacesMessage msg = new FacesMessage("Product Unselected", String.valueOf(event.getObject().getId()));
+//        FacesContext.getCurrentInstance().addMessage(null, msg);
     }
 }

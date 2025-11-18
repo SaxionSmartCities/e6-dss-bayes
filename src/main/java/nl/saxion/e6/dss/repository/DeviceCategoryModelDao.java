@@ -6,9 +6,12 @@ import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import nl.saxion.e6.dss.domain.DeviceCategory;
 import nl.saxion.e6.dss.domain.DeviceCategoryModel;
+import nl.saxion.e6.dss.domain.ModelVersion;
 import org.slf4j.Logger;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 
 @ApplicationScoped
@@ -40,11 +43,26 @@ public class DeviceCategoryModelDao extends AbstractDao<DeviceCategoryModel, Lon
                 .getSingleResult();
     }
 
-    public List<DeviceCategoryModel> findLatest() {
+    public List<DeviceCategoryModel> listLatest() {
         return em.createQuery(
                         "select dcm from DeviceCategoryModel dcm " +
                                 "where dcm.endTime is null",
                         DeviceCategoryModel.class)
                 .getResultList();
+    }
+
+    public Optional<DeviceCategoryModel> findByDeviceCategoryAndVersion(DeviceCategory deviceCategory, ModelVersion version) {
+        var dcms = em.createQuery(
+                        "select dcm from DeviceCategoryModel dcm " +
+                                "where dcm.deviceCategory = :deviceCategory and " +
+                                ":modelStartTime >= dcm.startTime and :modelStartTime < coalesce(dcm.endTime, :now)" +
+                                "order by dcm.startTime asc",
+                        DeviceCategoryModel.class)
+                .setParameter("deviceCategory", deviceCategory)
+                .setParameter("modelStartTime", version.getModelTimestamp())
+                .setParameter("now", Instant.now())
+                .setMaxResults(1)
+                .getResultList();
+        return dcms.isEmpty() ? Optional.empty() : Optional.of(dcms.getFirst());
     }
 }

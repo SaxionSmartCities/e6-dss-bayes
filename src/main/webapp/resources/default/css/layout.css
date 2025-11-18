@@ -76,7 +76,7 @@ body {
     }
 
     .logo img {
-        width: var(--main-left-pos);
+        width: 100%;
     }
 }
 

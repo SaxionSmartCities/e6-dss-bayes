@@ -68,7 +68,7 @@ public class DeviceCategoryListBacking extends BackingBean implements Serializab
             filter.setStandardOnly(false);
             var cursor = new Cursor();
             var cats = deviceService.getDeviceCategories(null, filter, cursor).getData();
-            var mods = deviceService.findLatestDeviceCategoryModel().stream().collect(Collectors.toMap(DeviceCategoryModel::getId, Function.identity()));
+            var mods = deviceService.listLatestDeviceCategoryModels().stream().collect(Collectors.toMap(DeviceCategoryModel::getId, Function.identity()));
             var rep = cats.stream().map(cat -> new Report(cat, mods.get(cat.getId()))).toList();
             categories.addAll(rep);
         }

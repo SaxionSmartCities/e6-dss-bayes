@@ -116,16 +116,34 @@ public class DeviceService implements Serializable {
         return brandCategoryModelDao.findLatestByBrandCategory(category);
     }
 
-    public DeviceCategoryModel findLatestByDeviceCategory(DeviceCategory category) {
+    public BrandCategoryModel findModelByBrandCategoryAndVersion(BrandCategory category, ModelVersion version) {
+        return brandCategoryModelDao.findByBrandCategoryAndVersion(category, version)
+                .orElseThrow(() -> new IllegalStateException(String.format("No brand category model found for category %s and version %s", category.name(), version.getId()))
+                );
+    }
+
+    public DeviceCategoryModel findLatestModelByDeviceCategory(DeviceCategory category) {
         return deviceCategoryModelDao.findLatestByDeviceCategory(category);
     }
 
-    public List<DeviceCategoryModel> findLatestDeviceCategoryModel() {
-        return deviceCategoryModelDao.findLatest();
+    public DeviceCategoryModel findModelByDeviceCategoryAndVersion(DeviceCategory category, ModelVersion version) {
+        return deviceCategoryModelDao.findByDeviceCategoryAndVersion(category, version)
+                .orElseThrow(() -> new IllegalStateException(String.format("No device category model found for category %s and version %s", category.getId(), version.getId()))
+                );
+    }
+
+    public List<DeviceCategoryModel> listLatestDeviceCategoryModels() {
+        return deviceCategoryModelDao.listLatest();
     }
 
     public ModelParameterSet findLatestModelParameterSet() {
         return modelParameterSetDao.findLatest();
+    }
+
+    public ModelParameterSet findModelParameterSetByVersion(ModelVersion version) {
+        return modelParameterSetDao.findByVersion(version)
+                .orElseThrow(() -> new IllegalStateException(String.format("No model parameter set found for version %s", version.getId()))
+                );
     }
 
     public ModelVersion findLatestModelVersion() {
@@ -138,6 +156,10 @@ public class DeviceService implements Serializable {
 
     public List<DeviceType> searchDeviceType(String contains) {
         return deviceTypeDao.searchDeviceTypeByDisplayName(contains);
+    }
+
+    public Optional<Device> findDevice(Long id, String graphName) {
+        return deviceDao.loadGraph(id, graphName);
     }
 
     public void saveDevice(Device device, DeviceAnalysis firstAnalysis) {
@@ -225,4 +247,16 @@ public class DeviceService implements Serializable {
         }
         return new PagedResult<>(results, cursor, ids.getTotalCount());
     }
+
+    public List<ModelVersion> listModelVersionsByDevice(Device device) {
+        return deviceAnalysisDao.findModelVersionsByDevice(device);
+    }
+
+    public DeviceAnalysis findDeviceAnalysisByDeviceAndVersion(Device device, ModelVersion version) {
+        return deviceAnalysisDao.findByDeviceAndModelVersion(device, version)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        String.format("No analysis exists for device %d and model version %d",
+                                device.getId(), version.getId())));
+    }
+
 }

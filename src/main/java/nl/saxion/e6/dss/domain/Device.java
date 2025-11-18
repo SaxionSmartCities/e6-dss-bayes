@@ -33,6 +33,15 @@ import java.util.Set;
                 @NamedAttributeNode(value = "deviceType")
         }
 )
+@NamedEntityGraph(
+        name = Device.FULL_GRAPH,
+        attributeNodes = {
+                @NamedAttributeNode(value = "brand"),
+                @NamedAttributeNode(value = "category"),
+                @NamedAttributeNode(value = "deviceType"),
+                @NamedAttributeNode(value = "images")
+        }
+)
 @Table(name = "device"
 //        uniqueConstraints = {
         // The database constraint should ignore the case.
@@ -41,9 +50,11 @@ import java.util.Set;
 )
 @Vetoed
 @SequenceGenerator(name = "device_sg", sequenceName = "device_seq", allocationSize = 1, initialValue = 50)
-@Cacheable(true)
+//@Cacheable(true)
+// Do not cache the device, it will cause issues when asking for a detailed view with the full graph.
 public class Device extends AbstractIdentifiable<Long> implements Serializable {
     public static final String DEFAULT_GRAPH = "device-default-graph";
+    public static final String FULL_GRAPH = "device-full-graph";
     public static final String DEVICE_LIST = "device-list-graph";
     @Serial
     private static final long serialVersionUID = 4727835675509500583L;

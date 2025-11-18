@@ -1,9 +1,6 @@
 package nl.saxion.e6.dss.domain;
 
-import jakarta.persistence.Embeddable;
-import jakarta.persistence.ForeignKey;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 
 import java.io.Serial;
@@ -21,12 +18,12 @@ public class DeviceImageId implements Serializable {
     private static final long serialVersionUID = 1316375643745868933L;
 
     @NotNull
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "device_id", foreignKey = @ForeignKey(name = "di_device_id"))
     private Device device;
 
     @NotNull
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "image_id", foreignKey = @ForeignKey(name = "di_image_fk"))
     private FileDescriptor image;
 
