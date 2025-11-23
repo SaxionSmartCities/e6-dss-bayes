@@ -3,6 +3,7 @@ html {
 }
 
 body {
+    --max-logo-size: 14rem;
     --main-left-pos: 14rem;
     --main-top-pos: 3.25rem;
     --saxion-green: #009c82;
@@ -57,7 +58,6 @@ body {
     top: var(--main-top-pos);
     bottom: 0;
     background-color: var(--surface-a);
-    width: var(--main-left-pos);
     overflow-y: auto;
     overscroll-behavior: contain;
     /* border-right: 1px solid var(--surface-d); */
@@ -76,7 +76,7 @@ body {
     }
 
     .logo img {
-        width: 100%;
+        max-width: var(--max-logo-size);
     }
 }
 
