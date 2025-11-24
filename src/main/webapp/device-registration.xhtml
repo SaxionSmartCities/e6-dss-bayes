@@ -87,15 +87,21 @@
                     <p:panel header="Device Pictures">
                         <p>Take one or more pictures of the rating plate and of the overall device. Check for good
                             light.</p>
-                        <h:panelGrid columns="2" cellpadding="5">
+                        <p:remoteCommand name="savePhotoCamDevice"
+                                         action="#{settingsBacking.savePhotoCamDevice}"/>
+                        <h:panelGrid columns="3" cellpadding="5">
                             <p:outputPanel id="photo-cam-panel">
                                 <p:photoCam id="photo-cam" widgetVar="photoCam"
                                             listener="#{deviceRegistrationBacking.onCapturePictures}"
+                                            device="#{settingsBacking.photoCamDevice}"
                                             photoWidth="640" photoHeight="480"
                                             update="carousel-panel"/>
                             </p:outputPanel>
                             <p:commandButton type="button" value="Capture"
                                              onclick="PF('photoCam').capture()"/>
+                            <p:commandButton type="button" value="Switch Camera"
+                                             onclick="window.AppUtils.switchPhotoCamDevice(PF('photoCam'))"
+                            />
                         </h:panelGrid>
                         <p:outputPanel id="carousel-panel">
                             <p:carousel id="carousel" value="#{deviceRegistrationBacking.deviceImageFiles}" var="fd"

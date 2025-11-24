@@ -2,12 +2,14 @@ package nl.saxion.e6.dss.web;
 
 import jakarta.enterprise.context.SessionScoped;
 import jakarta.enterprise.event.Event;
+import jakarta.faces.context.FacesContext;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import nl.saxion.e6.dss.annotation.EuCategorization;
 import nl.saxion.e6.dss.domain.ModelParameterSet;
 import nl.saxion.e6.dss.domain.ModelVersion;
 import nl.saxion.e6.dss.service.DeviceService;
+import org.omnifaces.util.Messages;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -48,6 +50,7 @@ public class SettingsBacking implements Serializable {
     private boolean alsoReviewer = false;
     private boolean supportSparePartsHarvesting = true;
     private ModelVersion selectedModelVersion;
+    private String photoCamDevice;
 
     public SettingsBacking() {
     }
@@ -116,5 +119,20 @@ public class SettingsBacking implements Serializable {
 
     public void setSelectedModelVersion(ModelVersion selectedModelVersion) {
         this.selectedModelVersion = selectedModelVersion;
+    }
+
+    public String getPhotoCamDevice() {
+        return photoCamDevice;
+    }
+
+    public void setPhotoCamDevice(String photoCamDevice) {
+        this.photoCamDevice = photoCamDevice;
+    }
+
+    public void savePhotoCamDevice() {
+        String device = FacesContext.getCurrentInstance().getExternalContext().getRequestParameterMap().get("photoCamDevice");
+        String label = FacesContext.getCurrentInstance().getExternalContext().getRequestParameterMap().get("photoCamLabel");
+        setPhotoCamDevice(device);
+        Messages.addInfo(null, "Active camera: " + label);
     }
 }
