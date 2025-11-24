@@ -104,35 +104,33 @@
                             />
                         </h:panelGrid>
                         <p:outputPanel id="carousel-panel">
-                            <p:carousel id="carousel" value="#{deviceRegistrationBacking.deviceImageFiles}" var="fd"
-                                        rendered="#{not empty deviceRegistrationBacking.deviceImageFiles}"
-                                        numVisible="5" styleClass="device-carousel"
-                                        numScroll="3"
-                                        responsiveOptions="#{deviceRegistrationBacking.responsiveOptions}">
-                                <div class="carousel-item">
-                                    <div class="carousel-item-content">
-                                        <div class="carousel-image-container mb-1">
-                                            <p:graphicImage id="preview"
-                                                            value="#{fileDescriptorBacking.createUrl(fd.resource)}"
-                                                            styleClass="carousel-image"/>
-                                        </div>
-                                        <div>
-                                            <p:commandButton id="delete-image" icon="pi pi-trash"
-                                                             action="#{deviceRegistrationBacking.deleteImage(fd)}"
-                                                             process="@this"
-                                                             update="@form:carousel-panel"/>
-                                            <p:commandButton id="image-viewer" type="button" icon="pi pi-eye"/>
-                                            <p:overlayPanel for="image-viewer" dismissable="true"
-                                                            showCloseIcon="true"
-                                                            appendTo="@form:carousel">
-                                                <p:graphicImage id="large-image"
+                            <ui:fragment rendered="#{not empty deviceRegistrationBacking.deviceImageFiles}">
+                                <ul class="gallery">
+                                    <ui:repeat value="#{deviceRegistrationBacking.deviceImageFiles}" var="fd">
+                                        <li class="gallery-item">
+                                            <div class="gallery-image-container mb-1">
+                                                <p:graphicImage id="preview"
                                                                 value="#{fileDescriptorBacking.createUrl(fd.resource)}"
-                                                                styleClass="carousel-image-enlarged"/>
-                                            </p:overlayPanel>
-                                        </div>
-                                    </div>
-                                </div>
-                            </p:carousel>
+                                                                styleClass="gallery-image"/>
+                                            </div>
+                                            <div>
+                                                <p:commandButton id="delete-image" icon="pi pi-trash"
+                                                                 action="#{deviceRegistrationBacking.deleteImage(fd)}"
+                                                                 process="@this"
+                                                                 update="@form:carousel-panel"/>
+                                                <p:commandButton id="image-viewer" type="button" icon="pi pi-eye"/>
+                                                <p:overlayPanel for="image-viewer" dismissable="true"
+                                                                showCloseIcon="true"
+                                                                appendTo="@form:carousel-panel">
+                                                    <p:graphicImage id="large-image"
+                                                                    value="#{fileDescriptorBacking.createUrl(fd.resource)}"
+                                                                    styleClass="gallery-image-enlarged"/>
+                                                </p:overlayPanel>
+                                            </div>
+                                        </li>
+                                    </ui:repeat>
+                                </ul>
+                            </ui:fragment>
                         </p:outputPanel>
                     </p:panel>
                 </p:tab>
@@ -143,25 +141,22 @@
                         </ui:fragment>
                         <ui:fragment rendered="#{not empty deviceRegistrationBacking.deviceImages}">
                             <p>Mark the rating plate images for easier and quicker automated analysis.</p>
-                            <p:carousel id="rp-carousel" value="#{deviceRegistrationBacking.deviceImages}" var="di"
-                                        numVisible="5" styleClass="device-carousel"
-                                        numScroll="3"
-                                        responsiveOptions="#{deviceRegistrationBacking.responsiveOptions}">
-                                <div class="carousel-item">
-                                    <div class="carousel-item-content">
-                                        <div class="carousel-image-container mb-1">
+                            <ul class="gallery">
+                                <ui:repeat value="#{deviceRegistrationBacking.deviceImages}" var="di">
+                                    <li class="gallery-item">
+                                        <div class="gallery-image-container mb-1">
                                             <p:graphicImage id="rp-preview"
                                                             value="#{fileDescriptorBacking.createUrl(di.image.resource)}"
-                                                            styleClass="carousel-image"/>
+                                                            styleClass="gallery-image"/>
                                         </div>
                                         <div>
                                             <p:selectBooleanCheckbox value="#{di.ratingPlateImage}"
                                                                      itemLabel="Rating Plate">
                                             </p:selectBooleanCheckbox>
                                         </div>
-                                    </div>
-                                </div>
-                            </p:carousel>
+                                    </li>
+                                </ui:repeat>
+                            </ul>
                         </ui:fragment>
                     </p:panel>
                 </p:tab>
@@ -507,27 +502,21 @@
                             <ui:param name="content" value="BR DC AG VC UI"/>
                         </ui:include>
                         <p:divider/>
-                        <p>On the condition the device is <i>fully functional</i> (yet to be verified):</p>
+                        <ui:fragment
+                                rendered="#{deviceRegistrationBacking.modelDecision eq 'REUSE' and empty deviceRegistrationBacking.expertDecision}">
+                            <p>On the condition the device is <i>fully functional</i> (yet to be verified):</p>
+                        </ui:fragment>
                         <div class="decision-grid">
-                            <p>The model decides:</p>
-                            <span class="final-decision">#{msg[deviceRegistrationBacking.modelDecision]}</span>
+                            <ui:fragment rendered="#{empty deviceRegistrationBacking.expertDecision}">
+                                <p>The model decides:</p>
+                                <span class="final-decision">#{msg[deviceRegistrationBacking.modelDecision]}</span>
+                            </ui:fragment>
 
                             <ui:fragment rendered="#{not empty deviceRegistrationBacking.expertDecision}">
                                 <p>Your decision:</p>
                                 <span class="final-decision">#{msg[deviceRegistrationBacking.expertDecision]}</span>
                             </ui:fragment>
                         </div>
-
-                        <!--                        <ui:fragment rendered="#{not empty deviceRegistrationBacking.expertDecision}">-->
-                        <!--                            <ui:fragment-->
-                        <!--                                    rendered="#{deviceRegistrationBacking.expertDecision ne deviceRegistrationBacking.modelDecision}">-->
-                        <!--                                <p>You do not agree with the model. No problem, the model has still to learn.</p>-->
-                        <!--                            </ui:fragment>-->
-                        <!--                            <ui:fragment-->
-                        <!--                                    rendered="#{deviceRegistrationBacking.expertDecision eq deviceRegistrationBacking.modelDecision}">-->
-                        <!--                                <p>You do agree with the model. Good for the model!</p>-->
-                        <!--                            </ui:fragment>-->
-                        <!--                        </ui:fragment>-->
                         <p>Please save the results.</p>
                         <ui:fragment rendered="#{settingsBacking.showDetails and not settingsBacking.alsoReviewer}">
                             <p:divider/>
@@ -539,13 +528,13 @@
                                 deviceRegistrationBacking.expertDecision eq 'REUSE'}">
                             <p>The decision is based on the condition that the device is functional. However, we don't know
                                 that yet. Next step is to proceed with tests to verify whether the device is
-                                a candidate for life-time extension of the device: </p>
+                                a candidate for life-time extension: </p>
                             <ul>
                                 <li>An electrical test</li>
                                 <li>A functional test</li>
                             </ul>
-                            <p>If one or both tests fail, repairs are required. A diagnose is needed and a quote has
-                                to be made to see whether the device is worths the additional cost. This phase is
+                            <p>If either or both tests fail, repairs are required. A diagnose is needed and a quote has
+                                to be requested to see whether the device is worth the additional cost. This phase is
                                 currently out of scope for the Decision Support.</p>
                             <p:divider/>
                         </ui:fragment>

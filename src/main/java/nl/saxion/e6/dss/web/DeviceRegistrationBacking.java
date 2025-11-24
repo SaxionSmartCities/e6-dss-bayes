@@ -121,10 +121,10 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         );
 
         responsiveOptions = new ArrayList<>();
-        responsiveOptions.add(new ResponsiveOption("101rem", 5, 1));
-        responsiveOptions.add(new ResponsiveOption("89rem", 4, 1));
-        responsiveOptions.add(new ResponsiveOption("76rem", 3, 1));
-        responsiveOptions.add(new ResponsiveOption("63rem", 2, 1));
+        responsiveOptions.add(new ResponsiveOption("101rem", 5, 5));
+        responsiveOptions.add(new ResponsiveOption("89rem", 4, 4));
+        responsiveOptions.add(new ResponsiveOption("76rem", 3, 3));
+        responsiveOptions.add(new ResponsiveOption("63rem", 2, 2));
         responsiveOptions.add(new ResponsiveOption("50rem", 1, 1));
     }
 

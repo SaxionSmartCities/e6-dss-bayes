@@ -418,8 +418,31 @@ body .ui-paginator.ui-paginator-bottom .ui-paginator-bottom-right-content {
     padding: 0.5rem;
 }
 
+.gallery {
+    display: flex;
+    flex-flow: row wrap;
+    justify-items: flex-start;
+    padding-inline-start: 0;
+
+    .gallery-item {
+        border: 1px solid var(--surface-d);
+        border-radius: 3px;
+        margin: .3rem;
+        text-align: center;
+        padding: 0 0 0.5rem 0;
+        list-style: none;
+        display: inline-block;
+        flex: none;
+    }
+
+    .gallery-image {
+        max-width: 12rem;
+        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23);
+    }
+
+}
+
 .carousel-item {
-    /*justify-items: flex-start;*/
 
     .carousel-item-content {
         border: 1px solid var(--surface-d);
