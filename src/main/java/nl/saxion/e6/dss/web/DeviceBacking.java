@@ -10,7 +10,6 @@ import nl.saxion.e6.dss.service.DeviceService;
 import nl.saxion.e6.dss.web.common.BackingBean;
 import org.omnifaces.util.Faces;
 import org.primefaces.event.SelectEvent;
-import org.primefaces.model.ResponsiveOption;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -41,8 +40,6 @@ public class DeviceBacking extends BackingBean implements Serializable {
      * Device under edit.
      */
     private Device device;
-    //    private List<FileDescriptor> deviceImages = null;
-    private final List<ResponsiveOption> responsiveOptions;
     private final List<SelectItem> modelVersions = new ArrayList<>();
     private DeviceAnalysis analysis;
     private DeviceCategoryModel deviceCategoryModel;
@@ -51,12 +48,6 @@ public class DeviceBacking extends BackingBean implements Serializable {
 
 
     public DeviceBacking() {
-        responsiveOptions = new ArrayList<>();
-        responsiveOptions.add(new ResponsiveOption("101rem", 5, 1));
-        responsiveOptions.add(new ResponsiveOption("89rem", 4, 1));
-        responsiveOptions.add(new ResponsiveOption("76rem", 3, 1));
-        responsiveOptions.add(new ResponsiveOption("63rem", 2, 1));
-        responsiveOptions.add(new ResponsiveOption("50rem", 1, 1));
     }
 
     @PostConstruct
@@ -101,10 +92,6 @@ public class DeviceBacking extends BackingBean implements Serializable {
         } else {
             this.device = new Device();
         }
-    }
-
-    public List<ResponsiveOption> getResponsiveOptions() {
-        return responsiveOptions;
     }
 
     public List<SelectItem> getModelVersions() {

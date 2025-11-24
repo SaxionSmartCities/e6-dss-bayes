@@ -122,32 +122,34 @@
                     </ui:fragment>
 
                 </div>
-                <p:carousel id="carousel" value="#{deviceBacking.device.images}" var="di"
-                            numVisible="5" styleClass="device-carousel"
-                            numScroll="3"
-                            responsiveOptions="#{deviceBacking.responsiveOptions}"
-                            rendered="#{not empty deviceBacking.device.images}">
-                    <div class="carousel-item">
-                        <div class="carousel-item-content">
-                            <div class="carousel-image-container mb-1">
+            </div>
+
+            <ui:fragment rendered="#{empty deviceBacking.device.images}">
+                <p>No images available!</p>
+            </ui:fragment>
+            <ui:fragment rendered="#{not empty deviceBacking.device.images}">
+                <ul class="gallery">
+                    <ui:repeat value="#{deviceBacking.device.images}" var="di">
+                        <li class="gallery-item">
+                            <div class="gallery-image-container mb-1">
                                 <p:graphicImage id="rp-preview"
                                                 value="#{fileDescriptorBacking.createUrl(di.image.resource)}"
-                                                styleClass="carousel-image"/>
+                                                styleClass="gallery-image"/>
                             </div>
                             <div>
                                 <p:commandButton id="image-viewer" type="button" icon="pi pi-eye"/>
                                 <p:overlayPanel for="image-viewer" dismissable="true"
                                                 showCloseIcon="true"
-                                                appendTo="@form:carousel">
+                                                appendTo="@form:carousel-panel">
                                     <p:graphicImage id="large-image"
                                                     value="#{fileDescriptorBacking.createUrl(di.image.resource)}"
-                                                    styleClass="carousel-image-enlarged"/>
+                                                    styleClass="gallery-image-enlarged"/>
                                 </p:overlayPanel>
                             </div>
-                        </div>
-                    </div>
-                </p:carousel>
-            </div>
+                        </li>
+                    </ui:repeat>
+                </ul>
+            </ui:fragment>
 
             <p:divider/>
 

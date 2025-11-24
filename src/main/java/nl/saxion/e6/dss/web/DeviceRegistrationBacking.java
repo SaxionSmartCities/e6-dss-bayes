@@ -22,7 +22,6 @@ import org.primefaces.event.CaptureEvent;
 import org.primefaces.event.FlowEvent;
 import org.primefaces.event.SelectEvent;
 import org.primefaces.event.SlideEndEvent;
-import org.primefaces.model.ResponsiveOption;
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -83,7 +82,6 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     private final List<SelectItem> decisions = new ArrayList<>();
 
     private Device device;
-    private final List<ResponsiveOption> responsiveOptions;
     private final List<DeviceImage> deviceImages = new ArrayList<>();
     private final List<FileDescriptor> deviceImageFiles = new ArrayList<>();
 
@@ -120,12 +118,6 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
                 )
         );
 
-        responsiveOptions = new ArrayList<>();
-        responsiveOptions.add(new ResponsiveOption("101rem", 5, 5));
-        responsiveOptions.add(new ResponsiveOption("89rem", 4, 4));
-        responsiveOptions.add(new ResponsiveOption("76rem", 3, 3));
-        responsiveOptions.add(new ResponsiveOption("63rem", 2, 2));
-        responsiveOptions.add(new ResponsiveOption("50rem", 1, 1));
     }
 
     @PostConstruct
@@ -176,7 +168,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
             var cursor = new Cursor();
             categories.addAll(deviceService.getDeviceCategories(null, filter, cursor).getData());
             if (categories.size() == 1) {
-                device.setCategory(categories.get(0));
+                device.setCategory(categories.getFirst());
             }
         }
         return categories;
@@ -640,14 +632,6 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         return deviceImageFiles;
     }
 
-    public List<ResponsiveOption> getResponsiveOptions() {
-        return responsiveOptions;
-    }
-
-    //    public List<FileDescriptor> getDeviceImagesReversed() {
-//        return device.getImages().stream().map(DeviceImage::getImage).toList().reversed();
-//    }
-//
     public void deleteImage(FileDescriptor fd) {
         try {
             var dvi = device.getImages().stream().filter(di -> di.getImage() == fd).findFirst();
