@@ -132,14 +132,19 @@
                     <ui:repeat value="#{deviceBacking.device.images}" var="di">
                         <li class="gallery-item">
                             <div class="gallery-image-container mb-1">
-                                <p:graphicImage id="rp-preview"
+                                <p:badge rendered="#{di.ratingPlateImage}" icon="pi pi-file">
+                                    <p:graphicImage id="rp-image"
+                                                    value="#{fileDescriptorBacking.createUrl(di.image.resource)}"
+                                                    styleClass="gallery-image"/>
+                                </p:badge>
+                                <p:graphicImage id="image" rendered="#{not di.ratingPlateImage}"
                                                 value="#{fileDescriptorBacking.createUrl(di.image.resource)}"
                                                 styleClass="gallery-image"/>
                             </div>
                             <div>
                                 <p:commandButton id="image-viewer" type="button" icon="pi pi-eye"/>
                                 <p:overlayPanel for="image-viewer" dismissable="true"
-                                                showCloseIcon="true"
+                                                showCloseIcon="true" collision="fit" at="left bottom"
                                                 appendTo="@form:carousel-panel">
                                     <p:graphicImage id="large-image"
                                                     value="#{fileDescriptorBacking.createUrl(di.image.resource)}"
