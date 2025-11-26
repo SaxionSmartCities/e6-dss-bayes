@@ -131,6 +131,21 @@
                     </f:facet>
                     <h:outputText value="#{msg[da.modelDecision]}"/>
                 </p:column>
+                <p:column width="9rem" sortBy="#{da.device.expertDecision}" styleClass="aleft"
+                          headerText="Expert Decision" toggleable="true" visible="false"
+                          filterBy="#{da.device.expertDecision}" filterMatchMode="exact">
+                    <f:facet name="filter">
+                        <p:selectOneMenu onchange="PF('wv-da-table').filter()" styleClass="gv-custom-filter">
+                            <f:selectItem itemLabel="Select..." itemValue="#{null}" noSelectionOption="true"/>
+                            <f:selectItems value="#{deviceListBacking.decisions}"/>
+                        </p:selectOneMenu>
+                    </f:facet>
+                    <h:outputText value="#{msg[da.device.expertDecision]}"/>
+                </p:column>
+                <p:column width="20rem" styleClass="aleft"
+                          headerText="Expert Explanation" toggleable="true" visible="false">
+                    <h:outputText value="#{da.device.expertExplanation}"/>
+                </p:column>
                 <p:column width="8rem" sortBy="#{da.technicalCondition}" styleClass="aleft"
                           headerText="Technical Condition" title="Estimated technical condition"
                           toggleable="true" visible="false"

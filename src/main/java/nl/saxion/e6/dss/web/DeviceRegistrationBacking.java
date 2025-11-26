@@ -574,24 +574,13 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         return outcome;
     }
 
-    public void onCaptureRatingPlate(CaptureEvent captureEvent) {
-        FileDescriptor fd = FileDescriptor.newTempFile("image/jpeg", null);
-        fd.setData(captureEvent.getData());
-        try {
-            fileManager.create(fd);
-            device.addRatingPlateImage(fd);
-            deviceImages.clear();
-        } catch (IOException e) {
-            FacesUtils.addError("Error saving captures image", e, logger);
-        }
-    }
-
     public void onCapturePictures(CaptureEvent captureEvent) {
         FileDescriptor fd = FileDescriptor.newTempFile("image/jpeg", null);
         fd.setData(captureEvent.getData());
         try {
             fileManager.create(fd);
             device.addImage(fd);
+            deviceImages.clear();
             deviceImageFiles.clear();
         } catch (IOException e) {
             FacesUtils.addError("Error saving captures image", e, logger);

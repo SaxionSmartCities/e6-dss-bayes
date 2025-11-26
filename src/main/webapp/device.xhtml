@@ -69,11 +69,6 @@
                                       value="#{deviceBacking.device.age} years (#{msg[deviceBacking.device.ageCategory]})"/>
                     </div>
 
-                    <ui:fragment rendered="#{not empty deviceBacking.device.expertDecision}">
-                        <div><strong>Expert Decision</strong></div>
-                        <h:outputText value="#{msg[deviceBacking.device.expertDecision]}"/>
-                    </ui:fragment>
-
                 </div>
 
                 <div class="two-column-grid panel">
@@ -115,6 +110,11 @@
                                       value="#{msg[deviceBacking.device.usageIntensity]}"/>
 
                     </div>
+
+                    <ui:fragment rendered="#{not empty deviceBacking.device.expertDecision}">
+                        <div><strong>Expert Decision</strong></div>
+                        <h:outputText value="#{msg[deviceBacking.device.expertDecision]}"/>
+                    </ui:fragment>
 
                     <ui:fragment rendered="#{not empty deviceBacking.device.expertExplanation}">
                         <div><strong>Expert Explanation</strong></div>
