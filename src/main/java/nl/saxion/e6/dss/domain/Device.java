@@ -141,6 +141,8 @@ public class Device extends AbstractIdentifiable<Long> implements Serializable {
      * The images of the device.
      */
     @OneToMany(mappedBy = "pk.device", fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
+    // Orde by descending primary key, so the latest image is first.
+    @OrderBy("pk.image DESC")
     public Set<DeviceImage> images = new HashSet<>();
 
     /**
