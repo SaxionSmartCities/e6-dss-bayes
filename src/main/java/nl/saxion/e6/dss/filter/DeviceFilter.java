@@ -3,7 +3,7 @@ package nl.saxion.e6.dss.filter;
 import nl.saxion.e6.dss.domain.Brand;
 import nl.saxion.e6.dss.domain.DeviceCategory;
 
-public class DeviceFilter extends BaseFilter {
+public class DeviceFilter extends PeriodFilter {
 
     private Brand brand;
     private DeviceCategory category;

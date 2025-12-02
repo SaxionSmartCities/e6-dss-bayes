@@ -84,7 +84,7 @@ public class DeviceListBacking extends BackingBean implements Serializable {
             selectedModelVersion = deviceService.findLatestModelVersion();
             filter.setVersion(selectedModelVersion);
             var cursor = new Cursor(10000, 0);
-            latestAnalysisList.addAll(deviceService.getDeviceAnalysisList(DeviceAnalysis.DEVICE_GRAPH, filter, cursor).getData());
+            latestAnalysisList.addAll(deviceService.listDeviceAnalysisRecords(DeviceAnalysis.DEVICE_GRAPH, filter, cursor).getData());
         }
         return latestAnalysisList;
     }

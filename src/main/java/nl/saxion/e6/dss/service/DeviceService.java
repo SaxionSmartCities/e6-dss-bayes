@@ -215,7 +215,7 @@ public class DeviceService implements Serializable {
         return new PagedResult<>(results, cursor, ids.getTotalCount());
     }
 
-    public PagedResult<Device> getDevices(String graphName, DeviceFilter filter, Cursor cursor) {
+    public PagedResult<Device> listDevices(String graphName, DeviceFilter filter, Cursor cursor) {
         cursor.validate(1000, 0);
         var constraintViolations = validator.validate(filter);
         if (!constraintViolations.isEmpty()) {
@@ -230,7 +230,7 @@ public class DeviceService implements Serializable {
         return new PagedResult<>(results, cursor, ids.getTotalCount());
     }
 
-    public PagedResult<DeviceAnalysis> getDeviceAnalysisList(String graphName, DeviceAnalysisFilter filter, Cursor cursor) {
+    public PagedResult<DeviceAnalysis> listDeviceAnalysisRecords(String graphName, DeviceAnalysisFilter filter, Cursor cursor) {
         cursor.validate(10000, 0);
         var constraintViolations = validator.validate(filter);
         if (!constraintViolations.isEmpty()) {

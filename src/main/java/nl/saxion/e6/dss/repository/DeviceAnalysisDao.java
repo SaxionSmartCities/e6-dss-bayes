@@ -5,16 +5,14 @@ import jakarta.enterprise.inject.Typed;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.criteria.Predicate;
-import nl.saxion.e6.dss.domain.Device;
-import nl.saxion.e6.dss.domain.DeviceAnalysis;
-import nl.saxion.e6.dss.domain.DeviceAnalysis_;
-import nl.saxion.e6.dss.domain.ModelVersion;
+import nl.saxion.e6.dss.domain.*;
 import nl.saxion.e6.dss.filter.Cursor;
 import nl.saxion.e6.dss.filter.DeviceAnalysisFilter;
 import nl.saxion.e6.dss.filter.PagedResult;
 import org.hibernate.Session;
 import org.slf4j.Logger;
 
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -47,6 +45,15 @@ public class DeviceAnalysisDao extends AbstractDao<DeviceAnalysis, Long> {
         var predicates = new ArrayList<Predicate>();
         if (filter.getVersion() != null) {
             predicates.add(hcb.equal(root.get(DeviceAnalysis_.modelVersion), filter.getVersion()));
+        }
+
+        if (filter.getSince() != null) {
+            predicates.add(hcb.greaterThanOrEqualTo(root.get(DeviceAnalysis_.device).get(Device_.entryTime),
+                    filter.getSince().atZone(ZoneId.of("Europe/Amsterdam")).toInstant()));
+        }
+        if (filter.getUntil() != null) {
+            predicates.add(hcb.lessThanOrEqualTo(root.get(DeviceAnalysis_.device).get(Device_.entryTime),
+                    filter.getUntil().atZone(ZoneId.of("Europe/Amsterdam")).toInstant()));
         }
         cq.where(hcb.and(predicates.toArray(new Predicate[0])));
         return queryIdList(cq, root.get(DeviceAnalysis_.id), filter.getSortDir(), cursor);

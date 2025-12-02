@@ -54,7 +54,13 @@
                     <p:commandButton value="Reset Table"
                                      action="#{deviceListBacking.clearMultiViewState}"
                                      update="@form"/>
+                    <p:button value="Export..."
+                              onclick="PF('exportPopup').show(); return false;"/>
                 </f:facet>
+                <p:column width="4rem" sortBy="#{da.device.id}" styleClass="aright"
+                          headerText="Device ID" toggleable="true" visible="false">
+                    <h:outputText value="#{da.device.id}"/>
+                </p:column>
                 <p:column width="12rem" sortBy="#{da.device.deviceType.displayName}" styleClass="aleft"
                           headerText="Device Class" toggleable="true" visible="true"
                           filterBy="#{da.device.deviceType.displayName}" filterMatchMode="contains">
@@ -213,4 +219,37 @@
         </h:form>
     </ui:define>
 
+    <ui:define name="dialogs">
+        <p:dialog id="devicesExportDialog" widgetVar="exportPopup" modal="true"
+                  header="Export Devices Dialog">
+            <h:form id="exportPopupForm">
+                <div class="ui-fluid">
+                    <div class="field">
+                        <p:outputLabel for="dateRange" value="Date Range"/>
+                        <p:datePicker id="dateRange" selectionMode="range" value="#{exportBacking.range}"
+                                      readonlyInput="true" hideOnRangeSelection="true" pattern="dd-MM-yyyy">
+                        </p:datePicker>
+                    </div>
+                    <div class="formgroup-inline">
+                        <div class="field">
+                            <p:commandButton id="export" value="Export" icon="pi pi-download"
+                                             action="#{exportBacking.export}"
+                                             oncomplete="if (args &amp;&amp; !args.validationFailed) { PF('exportPopup').hide(); document.getElementById('exportPopupForm:linkId').click(); }"
+                                             update="@form"/>
+                            <h:commandLink id="linkId" action="#{exportBacking.download}" style="display:none;"/>
+                        </div>
+                        <div class="field">
+                            <p:commandButton id="cancel-brand" value="Cancel" icon="pi pi-times" immediate="true"
+                                             onclick="PF('exportPopup').hide()"/>
+                        </div>
+                    </div>
+                </div>
+                <h:panelGrid columns="1">
+                    <h:panelGroup layout="block">
+                    </h:panelGroup>
+                </h:panelGrid>
+            </h:form>
+        </p:dialog>
+
+    </ui:define>
 </ui:composition>

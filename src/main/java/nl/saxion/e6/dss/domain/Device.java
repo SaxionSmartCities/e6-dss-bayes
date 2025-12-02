@@ -279,6 +279,14 @@ public class Device extends AbstractIdentifiable<Long> implements Serializable {
         return expertReviewTime;
     }
 
+    @Transient
+    public LocalDateTime getExpertReviewTimeLocal() {
+        if (expertReviewTime == null) {
+            return null;
+        }
+        return expertReviewTime.atZone(ZoneId.systemDefault()).toLocalDateTime();
+    }
+    
     public void setExpertReviewTime(Instant expertReviewTime) {
         this.expertReviewTime = expertReviewTime;
     }

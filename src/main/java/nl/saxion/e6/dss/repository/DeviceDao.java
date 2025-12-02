@@ -14,6 +14,7 @@ import nl.saxion.e6.dss.filter.PagedResult;
 import org.hibernate.Session;
 import org.slf4j.Logger;
 
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -48,6 +49,14 @@ public class DeviceDao extends AbstractDao<Device, Long> {
         }
         if (filter.getCategory() != null) {
             predicates.add(hcb.equal(root.get(Device_.category), filter.getCategory()));
+        }
+        if (filter.getSince() != null) {
+            predicates.add(hcb.greaterThanOrEqualTo(root.get(Device_.entryTime),
+                    filter.getSince().atZone(ZoneId.of("Europe/Amsterdam")).toInstant()));
+        }
+        if (filter.getUntil() != null) {
+            predicates.add(hcb.lessThanOrEqualTo(root.get(Device_.entryTime),
+                    filter.getUntil().atZone(ZoneId.of("Europe/Amsterdam")).toInstant()));
         }
         cq.where(hcb.and(predicates.toArray(new Predicate[0])));
         return queryIdList(cq, root.get(Device_.id), filter.getSortDir(), cursor);

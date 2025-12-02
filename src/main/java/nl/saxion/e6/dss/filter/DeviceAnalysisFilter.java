@@ -2,7 +2,7 @@ package nl.saxion.e6.dss.filter;
 
 import nl.saxion.e6.dss.domain.ModelVersion;
 
-public class DeviceAnalysisFilter extends BaseFilter {
+public class DeviceAnalysisFilter extends PeriodFilter {
 
     private ModelVersion version;
     private boolean latestVersion;
