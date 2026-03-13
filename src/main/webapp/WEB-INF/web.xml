@@ -116,54 +116,32 @@
         <filter-name>facesExceptionFilter</filter-name>
         <servlet-name>facesServlet</servlet-name>
     </filter-mapping>
-    <!--	<security-constraint>-->
-    <!--		<web-resource-collection>-->
-    <!--			<web-resource-name>AdminPages</web-resource-name>-->
-    <!--			<url-pattern>/admin/*</url-pattern>-->
-    <!--			&lt;!&ndash;<url-pattern>/test/*</url-pattern> &ndash;&gt;-->
-    <!--		</web-resource-collection>-->
-    <!--		<auth-constraint>-->
-    <!--			<role-name>ADMIN</role-name>-->
-    <!--		</auth-constraint>-->
-    <!--	</security-constraint>-->
-    <!--	<security-constraint>-->
-    <!--		<web-resource-collection>-->
-    <!--			<web-resource-name>DomainAdminPages</web-resource-name>-->
-    <!--			<url-pattern>/domainadmin/*</url-pattern>-->
-    <!--		</web-resource-collection>-->
-    <!--		<auth-constraint>-->
-    <!--			<role-name>DOMAIN_ADMIN</role-name>-->
-    <!--			<role-name>ADMIN</role-name>-->
-    <!--		</auth-constraint>-->
-    <!--	</security-constraint>-->
-    <!--	<security-constraint>-->
-    <!--		<web-resource-collection>-->
-    <!--			<web-resource-name>UserPages</web-resource-name>-->
-    <!--			<url-pattern>/user/*</url-pattern>-->
-    <!--		</web-resource-collection>-->
-    <!--		<auth-constraint>-->
-    <!--			<role-name>USER</role-name>-->
-    <!--			<role-name>DOMAIN_ADMIN</role-name>-->
-    <!--			<role-name>ADMIN</role-name>-->
-    <!--		</auth-constraint>-->
-    <!--	</security-constraint>-->
-    <!--	<security-role>-->
-    <!--		<role-name>ADMIN</role-name>-->
-    <!--	</security-role>-->
-    <!--	<security-role>-->
-    <!--		<role-name>DOMAIN_ADMIN</role-name>-->
-    <!--	</security-role>-->
-    <!--	<security-role>-->
-    <!--		<role-name>USER</role-name>-->
-    <!--	</security-role>-->
-    <!--	<login-config>-->
-    <!--		<auth-method>FORM</auth-method>-->
-    <!--		<realm-name>buzzcuit-policy</realm-name>-->
-    <!--		<form-login-config>-->
-    <!--			<form-login-page>/login.xhtml</form-login-page>-->
-    <!--			<form-error-page>/login.xhtml</form-error-page>-->
-    <!--		</form-login-config>-->
-    <!--	</login-config>-->
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Public</web-resource-name>
+            <url-pattern>/*</url-pattern>
+        </web-resource-collection>
+    </security-constraint>
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Protected</web-resource-name>
+            <url-pattern>/device-registration.xhtml</url-pattern>
+            <url-pattern>/diag</url-pattern>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>user</role-name>
+            <role-name>admin</role-name>
+        </auth-constraint>
+    </security-constraint>
+    <!--    <login-config>-->
+    <!--        <auth-method>OIDC</auth-method>-->
+    <!--    </login-config>-->
+    <security-role>
+        <role-name>user</role-name>
+    </security-role>
+    <security-role>
+        <role-name>admin</role-name>
+    </security-role>
     <welcome-file-list>
         <welcome-file>/index.xhtml</welcome-file>
     </welcome-file-list>

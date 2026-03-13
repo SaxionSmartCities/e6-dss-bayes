@@ -41,4 +41,5 @@ public class Resources {
     static {
         SmileHelper.triggerSmileLibrary();
     }
+
 }
