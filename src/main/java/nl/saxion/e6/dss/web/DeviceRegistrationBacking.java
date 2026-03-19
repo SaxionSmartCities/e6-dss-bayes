@@ -567,7 +567,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         try {
             deviceService.saveDevice(d, da);
             bayesBacking.clearAllEvidence();
-            outcome = "device-registration.html?faces-redirect=true";
+            outcome = "device-registration.xhtml?faces-redirect=true";
         } catch (Exception e) {
             FacesUtils.addError("Error saving device registration", e, logger);
         }

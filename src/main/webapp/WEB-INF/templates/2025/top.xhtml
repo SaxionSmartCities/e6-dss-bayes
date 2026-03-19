@@ -1,6 +1,7 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:ui="jakarta.faces.facelets"
                 xmlns:h="jakarta.faces.html"
+                xmlns:p="http://primefaces.org/ui"
 >
 
     <div class="layout-topbar">
@@ -18,5 +19,12 @@
 
         <h4 class="title">#{msg.main_title}</h4>
 
+        <h:form id="topbar-menu-form" class="topbar-form" rendered="#{authBacking.authenticated}">
+            <p:menuButton value="#{authBacking.currentIdentityName}"
+                          styleClass="topbar-menu-button">
+                <p:menuitem value="Logout" ajax="false" action="#{authBacking.logout}"
+                            icon="fas fa-sign-out-alt"/>
+            </p:menuButton>
+        </h:form>
     </div>
 </ui:composition>
