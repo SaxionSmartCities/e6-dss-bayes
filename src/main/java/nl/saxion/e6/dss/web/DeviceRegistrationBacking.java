@@ -15,6 +15,7 @@ import nl.saxion.e6.dss.filter.DeviceCategoryFilter;
 import nl.saxion.e6.dss.filter.SortDirection;
 import nl.saxion.e6.dss.service.DeviceService;
 import nl.saxion.e6.dss.service.FileManager;
+import nl.saxion.e6.dss.service.UserService;
 import nl.saxion.e6.dss.web.common.BackingBean;
 import nl.saxion.e6.dss.web.util.FacesUtils;
 import org.omnifaces.util.Faces;
@@ -55,6 +56,8 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     @Inject
     private FileManager fileManager;
     @Inject
+    private UserService userService;
+    @Inject
     private LocaleBacking localeBacking;
     @Inject
     private SettingsBacking settingsBacking;
@@ -87,6 +90,10 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
 
     @Inject
     private BayesBacking bayesBacking;
+
+    @Inject
+    private AuthBacking authBacking;
+    private User user;
 
     public DeviceRegistrationBacking() {
         String unknownLabel = FacesUtils.findLabel("msg", "UNKNOWN");
@@ -125,6 +132,9 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         logger.debug("init() called. Is Postback request: {}", Faces.isPostback());
         device = new Device();
         modelParameterSet = deviceService.findLatestModelParameterSet();
+        var usr = authBacking.createFromSecurityContext();
+        var dbuser = userService.findUser(usr.getEmailAddress(), usr.getIssuer());
+        user = dbuser.orElseGet(() -> userService.createUser(usr));
     }
 
     public String onFlowProcess(FlowEvent event) {
@@ -545,6 +555,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         var now = Instant.now();
         var d = device;
         d.setEntryTime(now);
+        d.setCreatedBy(user);
         d.setIntakeDurationSecs(Math.toIntExact(now.getEpochSecond() - startTime.getEpochSecond()));
         d.setProductionDate(LocalDate.now().minusYears(selectedAge));
         // If the user uses the age categories, the production date is an estimation

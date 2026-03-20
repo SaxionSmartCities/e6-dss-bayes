@@ -30,6 +30,7 @@ import java.util.Set;
         attributeNodes = {
                 @NamedAttributeNode(value = "brand"),
                 @NamedAttributeNode(value = "category"),
+                @NamedAttributeNode(value = "createdBy"),
                 @NamedAttributeNode(value = "deviceType")
         }
 )
@@ -38,6 +39,7 @@ import java.util.Set;
         attributeNodes = {
                 @NamedAttributeNode(value = "brand"),
                 @NamedAttributeNode(value = "category"),
+                @NamedAttributeNode(value = "createdBy"),
                 @NamedAttributeNode(value = "deviceType"),
                 @NamedAttributeNode(value = "images")
         }
@@ -153,6 +155,10 @@ public class Device extends AbstractIdentifiable<Long> implements Serializable {
     @JoinColumn(name = "device_type", foreignKey = @ForeignKey(name = "device_type_fk"))
     @ManyToOne(fetch = FetchType.LAZY, optional = true)
     public DeviceType deviceType;
+
+    @JoinColumn(name = "created_by", foreignKey = @ForeignKey(name = "device_created_by_fk"))
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    public User createdBy;
 
     public Long getId() {
         return id;
@@ -286,7 +292,7 @@ public class Device extends AbstractIdentifiable<Long> implements Serializable {
         }
         return expertReviewTime.atZone(ZoneId.systemDefault()).toLocalDateTime();
     }
-    
+
     public void setExpertReviewTime(Instant expertReviewTime) {
         this.expertReviewTime = expertReviewTime;
     }
@@ -325,6 +331,14 @@ public class Device extends AbstractIdentifiable<Long> implements Serializable {
 
     public DeviceType getDeviceType() {
         return deviceType;
+    }
+
+    public User getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(User createdBy) {
+        this.createdBy = createdBy;
     }
 
     public void setDeviceType(DeviceType deviceType) {

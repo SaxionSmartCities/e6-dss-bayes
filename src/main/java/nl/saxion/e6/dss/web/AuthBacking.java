@@ -5,6 +5,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.security.enterprise.SecurityContext;
 import jakarta.servlet.http.HttpSession;
+import nl.saxion.e6.dss.domain.User;
 import org.wildfly.security.soteria.original.OpenIdContextImpl;
 
 import java.io.Serial;
@@ -32,11 +33,10 @@ public class AuthBacking implements Serializable {
     }
 
     public String getCurrentIdentityName() {
-//        var nameClaim = openIdContext.getClaims().getName();
-//        return nameClaim.orElse(null);
         var name = Optional.ofNullable(securityContext.getCallerPrincipal().getName());
         return name.orElse(null);
     }
+
 
     public boolean hasAdminRole() {
         return securityContext.isCallerInRole("admin");
@@ -47,5 +47,18 @@ public class AuthBacking implements Serializable {
             session.invalidate();
         }
         return "index.xhtml?faces-redirect=true";
+    }
+
+    public User createFromSecurityContext() {
+        var issuer = openIdContext.getAccessToken().getJwtClaims().getIssuer();
+//        var email = openIdContext.getClaims().getEmail();
+        var email = Optional.ofNullable(securityContext.getCallerPrincipal().getName());
+        if (issuer.isEmpty()) {
+            throw new IllegalStateException("No issuer found in OpenID token");
+        }
+        if (email.isEmpty()) {
+            throw new IllegalStateException("No email address defined in security context");
+        }
+        return new User(email.get(), issuer.get());
     }
 }
