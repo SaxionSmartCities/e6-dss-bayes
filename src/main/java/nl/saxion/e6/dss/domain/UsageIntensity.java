@@ -10,5 +10,5 @@ public enum UsageIntensity {
     HARDLY_USED,
     LIGHT,
     MODERATE,
-    HEAVY;
+    HEAVY
 }

@@ -10,5 +10,5 @@ public enum VisualCondition {
     AS_NEW,
     GOOD,
     FAIR,
-    POOR;
+    POOR
 }

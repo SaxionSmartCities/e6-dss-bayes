@@ -33,7 +33,7 @@ import java.time.LocalDate;
 import java.util.*;
 
 enum AgeSelection {
-    RADIO, SLIDER;
+    RADIO, SLIDER
 }
 
 /**

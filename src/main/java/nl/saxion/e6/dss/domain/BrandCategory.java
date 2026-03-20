@@ -6,5 +6,5 @@ package nl.saxion.e6.dss.domain;
 public enum BrandCategory {
     A,  // Premium
     B,  // Standard
-    C;  // Budget
+    C  // Budget
 }

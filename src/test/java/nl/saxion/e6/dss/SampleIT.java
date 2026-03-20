@@ -28,7 +28,7 @@ public class SampleIT {
     public static Archive<?> getEarArchive() {
         // Import the web archive that was created by Maven:
         File f = new File("./target/wildfly-test.war");
-        if (f.exists() == false) {
+        if (!f.exists()) {
             throw new RuntimeException("File " + f.getAbsolutePath() + " does not exist.");
         }
         WebArchive war = ShrinkWrap.create(ZipImporter.class, "wildfly-test.war").importFrom(f).as(WebArchive.class);

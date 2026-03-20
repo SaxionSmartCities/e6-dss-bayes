@@ -11,5 +11,5 @@ public enum AgeCategory {
     MIDLIFE,
     AGING,
     OLD,
-    ANTIQUE;
+    ANTIQUE
 }

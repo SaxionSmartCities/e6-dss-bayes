@@ -40,8 +40,8 @@ public class DeviceCategoryListBacking extends BackingBean implements Serializab
     private DeviceService deviceService;
 
     public static class Report {
-        private DeviceCategory category;
-        private DeviceCategoryModel model;
+        private final DeviceCategory category;
+        private final DeviceCategoryModel model;
 
         public Report(DeviceCategory aCategory, DeviceCategoryModel aModel) {
             this.category = aCategory;

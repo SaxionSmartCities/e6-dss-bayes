@@ -11,5 +11,5 @@ public enum TechnicalCondition {
     GOOD,
     FAIR,
     DUBIOUS,
-    OBSOLETE;
+    OBSOLETE
 }

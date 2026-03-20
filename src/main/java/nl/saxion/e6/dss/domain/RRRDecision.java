@@ -9,5 +9,5 @@ package nl.saxion.e6.dss.domain;
 public enum RRRDecision {
     REUSE,
     SPARE_PARTS,
-    RECYCLE;
+    RECYCLE
 }
