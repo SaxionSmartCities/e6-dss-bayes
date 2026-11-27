@@ -1,4 +1,4 @@
-package nl.saxion.e6.dss;
+package nl.saxion.e6.dss.security;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -23,7 +23,10 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
         jwksConnectTimeout = 10_000,
         claimsDefinition = @ClaimsDefinition(callerNameClaim = "email"),
         logout = @LogoutDefinition(redirectURI = "${baseURL}/index.xhtml"),
-        useNonce = false
+        useNonce = false,
+        tokenAutoRefresh = true
+
+
 )
 @Named("oidConfig")
 @ApplicationScoped

@@ -5,7 +5,6 @@ import jakarta.inject.Inject;
 import jakarta.security.enterprise.identitystore.CredentialValidationResult;
 import jakarta.security.enterprise.identitystore.IdentityStore;
 import jakarta.security.enterprise.identitystore.openid.OpenIdContext;
-import nl.saxion.e6.dss.OpenIDSecurityConfiguration;
 
 import java.util.Arrays;
 import java.util.EnumSet;
