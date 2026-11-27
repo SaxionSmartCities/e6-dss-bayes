@@ -27,6 +27,7 @@ import java.time.ZoneId;
                         attributeNodes = {
                                 @NamedAttributeNode(value = "brand"),
                                 @NamedAttributeNode(value = "category"),
+                                @NamedAttributeNode(value = "createdBy"),
                                 @NamedAttributeNode(value = "deviceType")
                         })
         }

@@ -6,6 +6,7 @@ import jakarta.inject.Named;
 import jakarta.security.enterprise.SecurityContext;
 import jakarta.servlet.http.HttpSession;
 import nl.saxion.e6.dss.domain.User;
+import org.slf4j.Logger;
 import org.wildfly.security.soteria.original.OpenIdContextImpl;
 
 import java.io.Serial;
@@ -17,6 +18,9 @@ import java.util.Optional;
 public class AuthBacking implements Serializable {
     @Serial
     private static final long serialVersionUID = 4504200361751115512L;
+
+    @Inject
+    private Logger log;
 
     @Inject
     private SecurityContext securityContext;
@@ -34,6 +38,11 @@ public class AuthBacking implements Serializable {
 
     public String getCurrentIdentityName() {
         var name = Optional.ofNullable(securityContext.getCallerPrincipal().getName());
+        var at = Optional.ofNullable(openIdContext.getAccessToken());
+        if (at.isPresent()) {
+            var expTime = at.get().getJwtClaims().getExpirationTime();
+            expTime.ifPresent(instant -> log.debug("Access token expires at: {}", instant));
+        }
         return name.orElse(null);
     }
 
@@ -50,7 +59,11 @@ public class AuthBacking implements Serializable {
     }
 
     public User createFromSecurityContext() {
-        var issuer = openIdContext.getAccessToken().getJwtClaims().getIssuer();
+        var at = Optional.ofNullable(openIdContext.getAccessToken());
+        if (at.isEmpty()) {
+            throw new IllegalStateException("No access token");
+        }
+        var issuer = at.get().getJwtClaims().getIssuer();
 //        var email = openIdContext.getClaims().getEmail();
         var email = Optional.ofNullable(securityContext.getCallerPrincipal().getName());
         if (issuer.isEmpty()) {

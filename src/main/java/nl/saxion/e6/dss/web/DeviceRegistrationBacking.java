@@ -93,7 +93,6 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
 
     @Inject
     private AuthBacking authBacking;
-    private User user;
 
     public DeviceRegistrationBacking() {
         String unknownLabel = FacesUtils.findLabel("msg", "UNKNOWN");
@@ -133,8 +132,9 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         device = new Device();
         modelParameterSet = deviceService.findLatestModelParameterSet();
         var usr = authBacking.createFromSecurityContext();
-        var dbuser = userService.findUser(usr.getEmailAddress(), usr.getIssuer());
-        user = dbuser.orElseGet(() -> userService.createUser(usr));
+        var dbUser = userService.findUser(usr.getEmailAddress(), usr.getIssuer());
+        var user = dbUser.orElseGet(() -> userService.createUser(usr));
+        device.setCreatedBy(user);
     }
 
     public String onFlowProcess(FlowEvent event) {
@@ -555,7 +555,6 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         var now = Instant.now();
         var d = device;
         d.setEntryTime(now);
-        d.setCreatedBy(user);
         d.setIntakeDurationSecs(Math.toIntExact(now.getEpochSecond() - startTime.getEpochSecond()));
         d.setProductionDate(LocalDate.now().minusYears(selectedAge));
         // If the user uses the age categories, the production date is an estimation

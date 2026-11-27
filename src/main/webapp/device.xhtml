@@ -72,6 +72,12 @@
                 </div>
 
                 <div class="two-column-grid panel">
+                    <div><strong>Created By</strong></div>
+                    <div>
+                        <h:outputText rendered="#{not empty deviceBacking.device.createdBy}"
+                                      value="#{deviceBacking.device.createdBy.emailAddress}"/>
+                    </div>
+
                     <div><strong>Serial Number</strong></div>
                     <div>
                         <h:outputText rendered="#{not empty deviceBacking.device.serialNr}"

@@ -137,6 +137,11 @@
                     </f:facet>
                     <h:outputText value="#{msg[da.modelDecision]}"/>
                 </p:column>
+                <p:column width="10rem" sortBy="#{da.device.createdBy.emailAddress}" styleClass="aleft"
+                          headerText="Created By" title="Email adress of the creator of this record"
+                          toggleable="true" visible="false">
+                    <h:outputText value="#{da.device.createdBy.emailAddress}"/>
+                </p:column>
                 <p:column width="9rem" sortBy="#{da.device.expertDecision}" styleClass="aleft"
                           headerText="Expert Decision" toggleable="true" visible="false"
                           filterBy="#{da.device.expertDecision}" filterMatchMode="exact">
