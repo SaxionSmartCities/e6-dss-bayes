@@ -6,6 +6,11 @@ network.
 The application collects information about devices, including their condition and category, and uses a Bayesian
 network to support decisions about their reuse or recycling.
 
+## Documentation
+
+- [Introduction to Bayesian networks](doc/bayesian-networks.md)
+- [E6 Decision Support System for Lifetime Extension](doc/e6-decision-support-bayes.md)
+
 ## Deployment prerequisites
 
 - JDK 21 and Maven, with access to the repositories configured in `pom.xml`. The build also needs the
@@ -18,8 +23,7 @@ network to support decisions about their reuse or recycling.
 - A WildFly `smile` module containing the SMILE Java library and Smile Helper, with a compatible native SMILE
   library and license. These dependencies are provided by the server, not packaged in the WAR. See Smile Helper below.
 - A compatible Bayesian network named `e6-dss.xdsl` in the WildFly server configuration directory
-  (`jboss.server.config.dir`). `data/VentureBN.xdsl` is a model file in the repository; verify it is compatible
-  before using it as the deployed model.
+  (`jboss.server.config.dir`). `data/VentureBN.xdsl` is an example model file in the repository.
 - OpenID Connect configuration supplied through MicroProfile Config: `nl.saxion.e6.dss.security.openid.clientId`,
   `nl.saxion.e6.dss.security.openid.clientSecret`, `nl.saxion.e6.dss.security.openid.provider.uri`, and
   `nl.saxion.e6.dss.security.openid.custom.admins` (a whitespace-separated list). Register the application's
@@ -61,11 +65,14 @@ files on the server's filesystem.
 - `src/main/resources` and `src/main/resources-filtered` — persistence configuration, messages, and filtered resources.
 - `src/main/database` — PostgreSQL schema and change scripts.
 - `src/test` — unit and Arquillian integration tests and their configuration.
+- `etc` — Wildfly module, native library, and license setup for BayesFusion Smile library.
 - `data` — reference data and a Bayesian network model.
 - `doc` — supporting documentation.
 - `target` — generated Maven build output.
 
 # Smile Helper
 
-TODO: Add documentation about the Smile Helper library and its usage in the project. This is a small library that loads
-the smile library. It must be placed in the module hierarchy of Wildfly to be accessible by the application.
+To load the native Smile library a Smile Helper library is required to prevent class loading issues. It must be placed
+in the module hierarchy of Wildfly to be accessible by the application.
+
+See the [SMILE deployment instructions](etc/README.md) for WildFly module, native library, and license setup.
