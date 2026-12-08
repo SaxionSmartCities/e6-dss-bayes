@@ -1,0 +1,328 @@
+openapi: 3.0.2
+info:
+  title: E6 - Decision Support API
+  version: 1.0.0
+  description: API for deciding on reuse of electrical devices, part of the European E6 project.
+  contact:
+    name: Jaap Reitsma
+    url: 'https://www.saxion.nl/onderzoek/lectoraten/smart-cities'
+    email: j.reitsma@saxion.nl
+  license:
+    name: MIT License
+    url: 'https://opensource.org/licenses/MIT'
+servers:
+  - url: /api/v1
+    description: Relative base path for API version 1
+  - url: http://localhost:8080/dss/api/v1
+    description: Local development environment
+  - url: https://api.care2repair.eu/dss/api/v1
+    description: Production environment
+security:
+  - Bearer-only: [ ]
+paths:
+  /brands:
+    summary: Path used to list brands.
+    description: REST endpoint used to list brands.
+    get:
+      tags: [ DeviceTypes ]
+      summary: List brands
+      description: Retrieves a list of brands.
+      security: [ ]
+      operationId: listBrands
+      responses:
+        '200':
+          description: Successful response - returns an array of `Brand` entities.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BrandType'
+  /device-families:
+    summary: Path used to manage and search device families.
+    description: REST endpoint used to search and list device families.
+    get:
+      tags: [ DeviceTypes ]
+      summary: Search and list device families
+      description: Retrieves a list of device families matching filter criteria.
+      security: [ ]
+      operationId: searchDeviceFamilies
+      parameters:
+        - name: categoryEu6
+          in: query
+          required: false
+          description: Filter by EU6 category.
+          schema:
+            type: string
+        - name: categoryEu10
+          in: query
+          required: false
+          description: Filter by EU10 category.
+          schema:
+            type: string
+        - name: standardOnly
+          in: query
+          required: false
+          description: Filter to only include standard categories.
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Successful response - returns an array of `DeviceFamily` entities.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeviceFamilyType'
+  '/device-families/{deviceFamilyId}':
+    summary: Path used to manage a single device family.
+    description: REST endpoint used to retrieve a single device family by its ID.
+    get:
+      tags: [ DeviceFamilies ]
+      summary: Get a Device Family
+      description: Gets the details of a single instance of a `DeviceFamily`.
+      security: [ ]
+      operationId: getDeviceFamily
+      parameters:
+        - name: deviceFamilyId
+          in: path
+          required: true
+          description: Unique identifier of the device family (UNU-key).
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Successful response - returns a single `DeviceFamily`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceFamilyType'
+        '404':
+          description: Device family not found.
+  /device-types:
+    summary: Path used to manage and search device types.
+    description: REST endpoint used to search and list device types.
+    get:
+      tags: [ DeviceTypes ]
+      summary: Search and list device types
+      description: Retrieves a list of device types matching search criteria.
+      security: [ ]
+      operationId: searchDeviceTypes
+      parameters:
+        - name: search
+          in: query
+          required: false
+          description: Search term to filter device types by display name.
+          schema:
+            type: string
+        - name: familyId
+          in: query
+          required: false
+          description: Filter by device family id (unu-key).
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response - returns an array of `DeviceType` entities.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeviceType'
+  '/device-types/{deviceTypeId}':
+    summary: Path used to manage a single device type.
+    description: REST endpoint used to retrieve a single device type by its ID.
+    get:
+      tags: [ DeviceTypes ]
+      summary: Get a Device Type
+      description: Gets the details of a single instance of a `DeviceType`.
+      security: [ ]
+      operationId: getDeviceType
+      parameters:
+        - name: deviceTypeId
+          in: path
+          required: true
+          description: Unique identifier of the device type.
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Successful response - returns a single `DeviceType`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceType'
+        '404':
+          description: Device type not found.
+  '/device-types/{deviceTypeId}/estimate':
+    post:
+      tags: [ DeviceTypes ]
+      summary: Get a Device Type
+      description: Estimate the eligibility for reuse of a device.
+      security: [ ]
+      operationId: estimate
+      parameters:
+        - name: deviceTypeId
+          in: path
+          required: true
+          description: Unique identifier of the device type.
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DecisionRequestType' }
+      responses:
+        '201':
+          description: Made a decision.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DecisionResponseType' }
+        '400': { description: Invalid request. }
+        '404': { description: Device type not found. }
+        '422': { description: Unsupported or invalid configuration. }
+components:
+  securitySchemes:
+    Bearer-only:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Keycloak access token.
+    Keycloak-discovery:
+      openIdConnectUrl: 'https://idm.data-ai-lab.nl/realms/recaf/.well-known/openid-configuration'
+      type: openIdConnect
+      description: Reconditioning Assistant Keycloak server.
+  schemas:
+    VisualConditionType:
+      type: string
+      enum: [ AS_NEW, GOOD, FAIR, POOR ]
+      description: Estimated visual condition of the device.
+    UsageIntensityType:
+      type: string
+      enum: [ HARDLY_USED, LIGHT, MODERATE, HEAVY ]
+      description: Estimated usage intensity of the device.
+    AgeCategoryType:
+      type: string
+      enum: [ YOUNG, MIDLIFE, AGING, OLD, ANTIQUE ]
+      description: Relative (to its economic lifetime) estimated age. Cannot be used with age.
+    DecisionRequestType:
+      title: Request for a decision decision
+      type: object
+      properties:
+        age:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 50
+          description: Estimated age of the device. Cannot be used together with ageCategory.
+        ageCategory:
+          $ref: '#/components/schemas/AgeCategoryType'
+        brand:
+          $ref: '#/components/schemas/DecisionType'
+        deviceFamilyId:
+          type: integer
+          format: int64
+          minimum: 1
+          description: The UNU-key of the device, retrieved through the device family list.
+        visualCondition:
+          $ref: '#/components/schemas/VisualConditionType'
+        usageIntensity:
+          $ref: '#/components/schemas/UsageIntensityType'
+        warrantyMonths:
+          type: number
+          minimum: 1
+          description: Warranty period in months. Default is 12 months.
+        minCommercialViabilityThreshold:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Probability of commercial viability threshold; Higher is OK. Default is
+        minSparePartsQualityThreshold:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Probability of good quality of spare parts threshold; Higher is OK.
+        maxFailInWarrantyChance:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Chance of early failure within warranty period threshold; Lower is OK.
+    DecisionType:
+      type: string
+      enum: [ REUSE, SPARE_PARTS, RECYCLE ]
+    DecisionResponseType:
+      title: Response on a decision request
+      type: object
+      properties:
+        decision:
+          $ref: '#/components/schemas/DecisionType'
+        commercialViable: {
+          type: number,
+          minimum: 0,
+          maximum: 1,
+          description: Estimated probability of commercial viability.
+        }
+        sparePartsValue: {
+          type: number,
+          minimum: 0,
+          maximum: 1,
+          description: Estimated probability of qualitative good spare parts.
+        }
+        riskOfEarlyFail: {
+          type: number,
+          minimum: 0,
+          maximum: 1,
+          description: Risk of failure within warranty period.
+        }
+    BrandCategoryType:
+      type: string
+      enum: [ A, B, C ]
+    BrandType:
+      title: Brand of the device
+      type: object
+      properties:
+        id:
+          format: int64
+          type: integer
+        displayName:
+          type: string
+        name:
+          type: string
+        brandCategory:
+          $ref: '#/components/schemas/BrandCategoryType'
+    DeviceType:
+      title: Type of the device
+      type: object
+      properties:
+        id:
+          format: int64
+          type: integer
+        displayName:
+          type: string
+        serviceHubUrn:
+          type: string
+        deviceFamily:
+          $ref: '#/components/schemas/DeviceFamilyType'
+    DeviceFamilyType:
+      title: Device family
+      type: object
+      properties:
+        id:
+          format: int64
+          type: integer
+        displayName:
+          type: string
+        explanation:
+          type: string
+        categoryEu6:
+          type: string
+        categoryEu10:
+          type: string
+        standard:
+          type: boolean
