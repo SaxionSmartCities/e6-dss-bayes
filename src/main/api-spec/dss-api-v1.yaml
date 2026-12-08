@@ -42,7 +42,7 @@ paths:
     summary: Path used to manage and search device families.
     description: REST endpoint used to search and list device families.
     get:
-      tags: [ DeviceTypes ]
+      tags: [ DeviceFamilies ]
       summary: Search and list device families
       description: Retrieves a list of device families matching filter criteria.
       security: [ ]
@@ -120,7 +120,7 @@ paths:
         - name: familyId
           in: query
           required: false
-          description: Filter by device family id (unu-key).
+          description: Filter by device family id (unu-key) formatted as a integer.
           schema:
             type: integer
       responses:
@@ -308,7 +308,7 @@ components:
         serviceHubUrn:
           type: string
         deviceFamily:
-          $ref: '#/components/schemas/DeviceFamilyType'
+          $ref: '#/components/schemas/DeviceFamilyTypeId'
     DeviceFamilyType:
       title: Device family
       type: object
@@ -326,3 +326,10 @@ components:
           type: string
         standard:
           type: boolean
+    DeviceFamilyTypeId:
+      title: Device family
+      type: object
+      properties:
+        id:
+          format: int64
+          type: integer

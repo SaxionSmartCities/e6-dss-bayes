@@ -58,6 +58,9 @@ public class DeviceTypeDao extends AbstractDao<DeviceType, Long> {
         if (filter.getDeviceCategory() != null) {
             predicates.add(hcb.equal(root.get(DeviceType_.deviceCategory), filter.getDeviceCategory()));
         }
+        if (filter.getSearch() != null) {
+            predicates.add(hcb.ilike(root.get(DeviceType_.displayName), "%" + filter.getSearch() + "%"));
+        }
         cq.where(hcb.and(predicates.toArray(new Predicate[0])));
         return queryIdList(cq, root.get(DeviceType_.id), filter.getSortDir(), cursor);
     }

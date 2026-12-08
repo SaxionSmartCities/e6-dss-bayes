@@ -46,7 +46,7 @@
 
         <!-- other plugin versions -->
         <version.compiler.plugin>3.14.0</version.compiler.plugin>
-        <version.failsafe.plugin>3.5.3</version.failsafe.plugin>
+        <version.failsafe.plugin>3.6.1</version.failsafe.plugin>
         <version.war.plugin>3.4.0</version.war.plugin>
 
         <!-- maven-compiler-plugin -->
@@ -60,9 +60,11 @@
         <version.commons-lang3>3.18.0</version.commons-lang3>
         <version.git-commit-id.plugin>9.0.2</version.git-commit-id.plugin>
         <version.hibernate>6.6.7.Final</version.hibernate>
+        <version.imp-sort.plugin>1.13.0</version.imp-sort.plugin>
         <version.jackson>2.18.3</version.jackson>
         <version.omnifaces>4.6.5</version.omnifaces>
         <!--  Use exactly the same SLF4J as defined by JBOSS  -->
+        <version.openapi-generator>7.27.0</version.openapi-generator>
         <version.org.slf4j>2.0.17</version.org.slf4j>
         <version.primefaces>15.0.8</version.primefaces>
         <version.primefaces-themes>1.1.0</version.primefaces-themes>
@@ -309,6 +311,21 @@
             <artifactId>slf4j-api</artifactId>
             <scope>provided</scope>
         </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-core</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-annotations</artifactId>
+            <scope>provided</scope>
+        </dependency>
 
         <dependency>
             <groupId>com.bayesfusion</groupId>
@@ -374,6 +391,64 @@
             </resource>
         </resources>
 
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.openapitools</groupId>
+                    <artifactId>openapi-generator-maven-plugin</artifactId>
+                    <version>${version.openapi-generator}</version>
+                    <configuration>
+                        <generatorName>jaxrs-spec</generatorName>
+                        <configOptions>
+                            <!-- See https://openapi-generator.tech/docs/generators/jaxrs-spec -->
+                            <!-- <additionalModelTypeAnnotations>JsonInclude(Include.NON_NULL)</additionalModelTypeAnnotations> -->
+                            <dateLibrary>java8</dateLibrary>
+                            <disableHtmlEscaping>true</disableHtmlEscaping>
+                            <disallowAdditionalPropertiesIfNotPresent>true</disallowAdditionalPropertiesIfNotPresent>
+                            <interfaceOnly>true</interfaceOnly>
+                            <generatePom>false</generatePom>
+                            <java8>true</java8>
+                            <openApiSpecFileLocation>
+                                ${project.build.directory}/generated-sources/openapi/src/main/resources/META-INF
+                            </openApiSpecFileLocation>
+                            <returnResponse>true</returnResponse>
+                            <sortParamsByRequiredFlag>false</sortParamsByRequiredFlag>
+                            <sourceFolder>src/main/java</sourceFolder>
+                            <useBeanValidation>false</useBeanValidation>
+                            <useJakartaEe>true</useJakartaEe>
+                            <useJsonbAnnotations>true</useJsonbAnnotations>
+                            <useSwaggerAnnotations>false</useSwaggerAnnotations>
+                            <withXml>false</withXml>
+                        </configOptions>
+                        <configHelp>false</configHelp>
+                        <skipValidateSpec>false</skipValidateSpec>
+                        <generateApiTests>false</generateApiTests>
+                        <generateModels>true</generateModels>
+                        <generateModelTests>false</generateModelTests>
+                        <generateModelDocumentation>true</generateModelDocumentation>
+                        <generateSupportingFiles>false</generateSupportingFiles>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>net.revelc.code</groupId>
+                    <artifactId>impsort-maven-plugin</artifactId>
+                    <version>${version.imp-sort.plugin}</version>
+                    <configuration>
+                        <groups>java.,jakarta.,org.,com., nl.</groups>
+                        <staticGroups>java,*</staticGroups>
+                        <removeUnused>true</removeUnused>
+                    </configuration>
+                    <executions>
+                        <execution>
+                            <id>remove-obsolete-imports</id>
+                            <goals>
+                                <goal>sort</goal><!-- runs at process-sources phase by default -->
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
+        </pluginManagement>
         <plugins>
             <!--Configuration of the maven-compiler-plugin -->
             <plugin>
@@ -386,13 +461,6 @@
                             <groupId>org.hibernate.orm</groupId>
                             <artifactId>hibernate-jpamodelgen</artifactId>
                             <version>${version.hibernate}</version>
-                            <!-- Optionally exclude transitive dependencies -->
-                            <!--                            <exclusions>-->
-                            <!--                                <exclusion>-->
-                            <!--                                    <groupId>org.sample</groupId>-->
-                            <!--                                    <artifactId>sample-dependency</artifactId>-->
-                            <!--                                </exclusion>-->
-                            <!--                            </exclusions>-->
                         </path>
                     </annotationProcessorPaths>
                 </configuration>
@@ -413,22 +481,6 @@
                 <groupId>org.wildfly.plugins</groupId>
                 <artifactId>wildfly-maven-plugin</artifactId>
                 <version>${version.wildfly.maven.plugin}</version>
-                <!--                <configuration>-->
-                <!--                    <discover-provisioning-info>-->
-                <!--                        <version>${version.wildfly.bom}</version>-->
-                <!--                        <suggest>false</suggest>-->
-                <!--                        <addOns>-->
-                <!--                            <addOn>postgresql:default</addOn>-->
-                <!--                        </addOns>-->
-                <!--                    </discover-provisioning-info>-->
-                <!--                </configuration>-->
-                <!--                <executions>-->
-                <!--                    <execution>-->
-                <!--                        <goals>-->
-                <!--                            <goal>package</goal>-->
-                <!--                        </goals>-->
-                <!--                    </execution>-->
-                <!--                </executions>-->
             </plugin>
 
             <plugin>
@@ -479,6 +531,32 @@
                     <!-- 	                        <includeOnlyProperty>^git.(tags|branch|dirty)$</includeOnlyProperty> -->
                     <!-- 	                    </includeOnlyProperties> -->
                     <commitIdGenerationMode>flat</commitIdGenerationMode>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.openapitools</groupId>
+                <artifactId>openapi-generator-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>api-model</id>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <inputSpec>${project.basedir}/src/main/api-spec/dss-api-v1.yaml</inputSpec>
+                            <apiPackage>nl.saxion.e6.dss.api</apiPackage>
+                            <modelPackage>nl.saxion.e6.dss.api.model</modelPackage>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>net.revelc.code</groupId>
+                <artifactId>impsort-maven-plugin</artifactId>
+                <configuration>
+                    <directories>
+                        <directory>target/generated-sources/openapi/src/main/java</directory>
+                    </directories>
                 </configuration>
             </plugin>
         </plugins>

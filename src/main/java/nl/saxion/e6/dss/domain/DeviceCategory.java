@@ -1,7 +1,12 @@
 package nl.saxion.e6.dss.domain;
 
 import jakarta.enterprise.inject.Vetoed;
-import jakarta.persistence.*;
+import jakarta.persistence.Cacheable;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.NamedEntityGraph;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -70,6 +75,13 @@ public class DeviceCategory extends AbstractIdentifiable<Long> implements Serial
     @NotNull
     @Column(name = "standard")
     private boolean standard;
+
+    public DeviceCategory() {
+    }
+
+    public DeviceCategory(Long id) {
+        this.id = id;
+    }
 
     @Override
     public Long getId() {
