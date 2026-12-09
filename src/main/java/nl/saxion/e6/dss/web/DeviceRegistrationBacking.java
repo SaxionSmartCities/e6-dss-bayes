@@ -9,7 +9,21 @@ import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import nl.saxion.e6.dss.annotation.EuCategorization;
-import nl.saxion.e6.dss.domain.*;
+import nl.saxion.e6.dss.domain.AgeCategory;
+import nl.saxion.e6.dss.domain.Brand;
+import nl.saxion.e6.dss.domain.BrandCategory;
+import nl.saxion.e6.dss.domain.BrandCategoryModel;
+import nl.saxion.e6.dss.domain.Device;
+import nl.saxion.e6.dss.domain.DeviceAnalysis;
+import nl.saxion.e6.dss.domain.DeviceCategory;
+import nl.saxion.e6.dss.domain.DeviceCategoryModel;
+import nl.saxion.e6.dss.domain.DeviceImage;
+import nl.saxion.e6.dss.domain.DeviceType;
+import nl.saxion.e6.dss.domain.FileDescriptor;
+import nl.saxion.e6.dss.domain.ModelParameterSet;
+import nl.saxion.e6.dss.domain.RRRDecision;
+import nl.saxion.e6.dss.domain.UsageIntensity;
+import nl.saxion.e6.dss.domain.VisualCondition;
 import nl.saxion.e6.dss.filter.Cursor;
 import nl.saxion.e6.dss.filter.DeviceCategoryFilter;
 import nl.saxion.e6.dss.filter.SortDirection;
@@ -30,7 +44,11 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
 
 enum AgeSelection {
     RADIO, SLIDER
@@ -207,9 +225,9 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         try {
             deviceCategoryModel = deviceService.findLatestModelByDeviceCategory(category);
             ageCategories.clear();
-            ageCategories.addAll(createAgeCategories(deviceCategoryModel.getWeibullScale()));
-            maxAge = findAverageAge(AgeCategory.ANTIQUE) + 1;
-            bayesBacking.setWeibull(deviceCategoryModel.getWeibullScale(), deviceCategoryModel.getWeibullShape());
+            ageCategories.addAll(createAgeCategories(deviceCategoryModel));
+            maxAge = findAverageAge(AgeCategory.ANTIQUE, deviceCategoryModel) + 1;
+            bayesBacking.setWeibull(deviceCategoryModel);
             Integer warrantyMonths = deviceCategoryModel.getWarrantyMonths();
             if (warrantyMonths == null) {
                 warrantyMonths = modelParameterSet.getDefaultWarrantyMonths();
@@ -305,14 +323,14 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
     // This series is correlated to the AgeCategory enum values!
     private static final double[] ageSeries = {0.3, 0.7, 1.0, 1.5};
 
-    private List<SelectItem> createAgeCategories(double scale) {
+    private List<SelectItem> createAgeCategories(DeviceCategoryModel model) {
         ArrayList<SelectItem> sc = new ArrayList<>();
         int prevMax = 0;
         sc.add(new SelectItem(null, FacesUtils.findLabel("msg", "UNKNOWN")));
         for (int ix = 0; ix < ageSeries.length; ix++) {
             double v = ageSeries[ix];
             int mn = prevMax;
-            int mx = Math.toIntExact(Math.round((float) v * scale));
+            int mx = Math.toIntExact(Math.round((float) v * model.getWeibullScale()));
             AgeCategory ac = AgeCategory.values()[ix];
             String label = String.format("%s (%d - %d)", FacesUtils.findLabel("msg", ac.name()), mn, mx);
             sc.add(new SelectItem(ac.name(), label));
@@ -328,7 +346,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         return sc;
     }
 
-    private AgeCategory findAgeCategory(Integer age) {
+    private AgeCategory findAgeCategory(Integer age, DeviceCategoryModel deviceCategoryModel) {
         if (age == null) {
             return null;
         }
@@ -342,7 +360,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         return ix < ageSeries.length ? AgeCategory.values()[ix] : AgeCategory.ANTIQUE;
     }
 
-    private Integer findAverageAge(AgeCategory ac) {
+    private Integer findAverageAge(AgeCategory ac, DeviceCategoryModel deviceCategoryModel) {
         if (ac == null) {
             return null;
         }
@@ -357,6 +375,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         }
         return Math.toIntExact(Math.round(age));
     }
+
 
     public void updateAgeCategory(AgeCategory selectedAgeCategory) {
         logger.debug("updateAgeCategory called");
@@ -376,7 +395,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         int value = (int) event.getValue();
         logger.debug("onSlideEnd called: age = {}", value);
         setSelectedAge(value);
-        updateAgeCategory(findAgeCategory(value));
+        updateAgeCategory(findAgeCategory(value, deviceCategoryModel));
     }
 
     public Integer getSelectedAge() {
@@ -393,7 +412,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         logger.debug("handleSelectAgeCategory called");
         ageSelection = AgeSelection.RADIO;
         // At this point the age category is already set
-        updateAge(findAverageAge(device.getAgeCategory()));
+        updateAge(findAverageAge(device.getAgeCategory(), deviceCategoryModel));
 
     }
 
@@ -442,7 +461,7 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         bayesBacking.updateBeliefs();
 //        var v = bayesBacking.getMostProbableValue("realTechnicalAge");
 //        var t_age = v * deviceCategoryModel.getWeibullScale();
-        var mta = bayesBacking.getNodeMean("realTechnicalAge");
+        var mta = bayesBacking.getRealTechnicalAgeMean();
         var eco_lifetime = deviceCategoryModel.getWeibullScale() * brandCategoryModel.getWeibullScaleFactor();
         var rem_lifetime = (1 - mta) * eco_lifetime;
         logger.debug("Mean realtechnicalAge = {} {} years, remaining {} years", mta, eco_lifetime, rem_lifetime);

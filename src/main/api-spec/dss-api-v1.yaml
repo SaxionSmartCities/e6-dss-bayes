@@ -101,6 +101,34 @@ paths:
                 $ref: '#/components/schemas/DeviceFamilyType'
         '404':
           description: Device family not found.
+  '/device-families/{deviceFamilyId}/estimate':
+    post:
+      tags: [ DeviceFamilies ]
+      summary: Estimate the eligibility for reuse of a device.
+      description: Estimate the eligibility for reuse of a device. Default brand category is B. Default warranty months is 12.
+      security: [ ]
+      operationId: estimate
+      parameters:
+        - name: deviceFamilyId
+          in: path
+          required: true
+          description: Unique identifier of the device family (uniu-key).
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DecisionRequestType' }
+      responses:
+        '201':
+          description: Made a decision.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DecisionResponseType' }
+        '400': { description: Invalid request. }
+        '404': { description: Device family not found. }
+        '422': { description: Unsupported or invalid configuration. }
   /device-types:
     summary: Path used to manage and search device types.
     description: REST endpoint used to search and list device types.
@@ -158,35 +186,6 @@ paths:
                 $ref: '#/components/schemas/DeviceType'
         '404':
           description: Device type not found.
-  '/device-types/{deviceTypeId}/estimate':
-    post:
-      tags: [ DeviceTypes ]
-      summary: Get a Device Type
-      description: Estimate the eligibility for reuse of a device.
-      security: [ ]
-      operationId: estimate
-      parameters:
-        - name: deviceTypeId
-          in: path
-          required: true
-          description: Unique identifier of the device type.
-          schema:
-            type: integer
-            format: int64
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/DecisionRequestType' }
-      responses:
-        '201':
-          description: Made a decision.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/DecisionResponseType' }
-        '400': { description: Invalid request. }
-        '404': { description: Device type not found. }
-        '422': { description: Unsupported or invalid configuration. }
 components:
   securitySchemes:
     Bearer-only:
@@ -212,7 +211,7 @@ components:
       enum: [ YOUNG, MIDLIFE, AGING, OLD, ANTIQUE ]
       description: Relative (to its economic lifetime) estimated age. Cannot be used with age.
     DecisionRequestType:
-      title: Request for a decision decision
+      title: Request for a decision decision.
       type: object
       properties:
         age:
@@ -223,8 +222,8 @@ components:
           description: Estimated age of the device. Cannot be used together with ageCategory.
         ageCategory:
           $ref: '#/components/schemas/AgeCategoryType'
-        brand:
-          $ref: '#/components/schemas/DecisionType'
+        brandCategory:
+          $ref: '#/components/schemas/BrandCategoryType'
         deviceFamilyId:
           type: integer
           format: int64
@@ -235,51 +234,106 @@ components:
         usageIntensity:
           $ref: '#/components/schemas/UsageIntensityType'
         warrantyMonths:
-          type: number
+          type: integer
           minimum: 1
           description: Warranty period in months. Default is 12 months.
         minCommercialViabilityThreshold:
           type: number
+          format: double
           minimum: 0
           maximum: 1
           description: Probability of commercial viability threshold; Higher is OK. Default is
         minSparePartsQualityThreshold:
           type: number
+          format: double
           minimum: 0
           maximum: 1
           description: Probability of good quality of spare parts threshold; Higher is OK.
         maxFailInWarrantyChance:
           type: number
+          format: double
           minimum: 0
           maximum: 1
           description: Chance of early failure within warranty period threshold; Lower is OK.
+        qualityMargin:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+          description: The margin in probability to decide the traffic light color for quality estimations. Default 0.05.
+        failMargin:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+          description: The margin in probability to decide the traffic light color for the risk of failure. Default 0.02.
     DecisionType:
       type: string
       enum: [ REUSE, SPARE_PARTS, RECYCLE ]
+    TechnicalConditionType:
+      type: string
+      enum: [ EXCELLENT, GOOD, FAIR, DUBIOUS, OBSOLETE ]
+    TrafficLightType:
+      type: string
+      enum: [ RED, ORANGE, GREEN ]
     DecisionResponseType:
       title: Response on a decision request
       type: object
       properties:
         decision:
           $ref: '#/components/schemas/DecisionType'
-        commercialViable: {
-          type: number,
-          minimum: 0,
-          maximum: 1,
+        technicalCondition:
+          $ref: '#/components/schemas/TechnicalConditionType'
+        estimatedQualityGood:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+          description: Estimation of good quality of the device.
+        commercialViabilityGood:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
           description: Estimated probability of commercial viability.
-        }
-        sparePartsValue: {
-          type: number,
-          minimum: 0,
-          maximum: 1,
+        commercialViabilityColor:
+          $ref: '#/components/schemas/TrafficLightType'
+        sparePartsQualityGood:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
           description: Estimated probability of qualitative good spare parts.
-        }
-        riskOfEarlyFail: {
-          type: number,
-          minimum: 0,
-          maximum: 1,
+        sparePartsQualityColor:
+          $ref: '#/components/schemas/TrafficLightType'
+        riskOfEarlyFail:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
           description: Risk of failure within warranty period.
-        }
+        deviceFailInWarrantyColor:
+          $ref: '#/components/schemas/TrafficLightType'
+        technicalAgeMean:
+          type: number
+          format: double
+          minimum: 0
+          description: Estimation of the mean technical age of the device.
+        technicalAgeStdDev:
+          type: number
+          format: double
+          minimum: 0
+          description: Estimation of the standard deviation of the technical age of the device.
+        economicLifetime:
+          type: number
+          format: double
+          minimum: 0
+          description: Estimation of the economic lifetime of the device.
+        remainingLifetime:
+          type: number
+          format: double
+          minimum: 0
+          description: Estimation of the remaining lifetime of the device.
     BrandCategoryType:
       type: string
       enum: [ A, B, C ]

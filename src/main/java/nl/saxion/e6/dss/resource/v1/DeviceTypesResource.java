@@ -6,7 +6,6 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
 import nl.saxion.e6.dss.api.DeviceTypesApi;
-import nl.saxion.e6.dss.api.model.DecisionRequestType;
 import nl.saxion.e6.dss.api.model.DeviceFamilyTypeId;
 import nl.saxion.e6.dss.domain.DeviceCategory;
 import nl.saxion.e6.dss.domain.DeviceType;
@@ -37,11 +36,6 @@ public class DeviceTypesResource implements DeviceTypesApi {
                 .id(deviceType.getId())
                 .displayName(deviceType.getDisplayName())
                 .deviceFamily(map(deviceType.getDeviceCategory()));
-    }
-
-    @Override
-    public Response estimate(Long deviceTypeId, DecisionRequestType decisionRequestType) {
-        return null;
     }
 
     @PermitAll
