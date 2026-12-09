@@ -22,6 +22,10 @@
                 <p:menuitem value="Device Types" url="device-types.xhtml"
                             styleClass="#{view.viewId.contains('/device-types') ? 'active' : ''}"/>
             </p:submenu>
+            <p:submenu id="api-menu" label="API" expanded="false">
+                <p:menuitem value="Open API Spec" url="#{request.contextPath}/api-docs/index.html"
+                            target="_blank" icon="pi pi-external-link"/>
+            </p:submenu>
         </p:panelMenu>
     </h:form>
     <div class="logo">
