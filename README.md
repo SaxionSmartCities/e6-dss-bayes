@@ -10,6 +10,23 @@ network to support decisions about their reuse or recycling.
 
 - [Introduction to Bayesian networks](doc/bayesian-networks.md)
 - [E6 Decision Support System for Lifetime Extension](doc/e6-decision-support-bayes.md)
+- [Docker Deployment Guide](doc/docker-deployment.md)
+
+## Docker deployment
+
+For automated, containerized deployment using Docker and Docker Compose (WildFly 36 and PostgreSQL 17), see the [Docker Deployment Guide](doc/docker-deployment.md).
+
+Quick start:
+
+```shell
+# Copy and configure environment variables
+cp .env.example .env
+
+# Place your BayesFusion license at config/jsmile.properties and model at config/e6-dss.xdsl
+
+# Build and launch application and database
+docker compose up --build -d
+```
 
 ## Deployment prerequisites
 
@@ -17,7 +34,7 @@ network to support decisions about their reuse or recycling.
   `smile:smile-helper:1.0.0` artifact to be available to Maven; it is not included in this repository.
 - A Jakarta EE-compatible WildFly installation. The project uses the WildFly 36.0.1.Final dependency BOM and
   packages the application as a WAR.
-- A configured database and WildFly datasource bound to `java:jboss/datasources/DSS`. The SQL scripts in
+- A configured PostgreSQL 17 database and WildFly datasource bound to `java:jboss/datasources/DSS`. The SQL scripts in
   `src/main/database` are PostgreSQL scripts; review the initial schema and subsequent changes before applying
   them. Schema generation and initial data loading are not enabled in `persistence.xml`.
 - A WildFly `smile` module containing the SMILE Java library and Smile Helper, with a compatible native SMILE
@@ -58,6 +75,9 @@ files on the server's filesystem.
 
 ## Project structure
 
+- `compose.yaml` — Docker Compose stack definition for the application and PostgreSQL database.
+- `Dockerfile` — Multi-stage Docker build file for packaging and configuring WildFly with native SMILE library.
+- `docker` — WildFly offline provisioning CLI scripts, module definitions, and PostgreSQL initialization scripts.
 - `pom.xml` — Maven dependencies, build configuration, and test profiles.
 - `src/main/java/nl/saxion/e6/dss` — application code, including `web`, `service`, `repository`, `domain`,
   `security`, and supporting packages.

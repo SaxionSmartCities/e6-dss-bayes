@@ -1,0 +1,73 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: dss-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-dss}
+      POSTGRES_USER: ${DB_USER:-dss}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-dss}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./src/main/database:/sql-migrations:ro
+      - ./docker/postgres/init/00-init-dss-database.sh:/docker-entrypoint-initdb.d/00-init-dss-database.sh:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-dss} -d $${POSTGRES_DB:-dss}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - dss-net
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: dss-app:latest
+    container_name: dss-app
+    restart: unless-stopped
+    platform: linux/amd64
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8080}:8080"
+      - "${MGMT_PORT:-9990}:9990"
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-dss}
+      DB_USER: ${DB_USER:-dss}
+      DB_PASSWORD: ${DB_PASSWORD:-dss}
+      FILE_STORAGE_ROOT: ${FILE_STORAGE_ROOT:-/opt/jboss/wildfly/standalone/data/storage}
+      FILES_URL: ${FILES_URL:-/dss-app/files}
+      NL_SAXION_E6_DSS_SECURITY_OPENID_CLIENTID: ${NL_SAXION_E6_DSS_SECURITY_OPENID_CLIENTID:-dss-app}
+      NL_SAXION_E6_DSS_SECURITY_OPENID_CLIENTSECRET: ${NL_SAXION_E6_DSS_SECURITY_OPENID_CLIENTSECRET:-changeme-client-secret}
+      NL_SAXION_E6_DSS_SECURITY_OPENID_PROVIDER_URI: ${NL_SAXION_E6_DSS_SECURITY_OPENID_PROVIDER_URI:-https://care2repair.eu/}
+      NL_SAXION_E6_DSS_SECURITY_OPENID_CUSTOM_ADMINS: ${NL_SAXION_E6_DSS_SECURITY_OPENID_CUSTOM_ADMINS:-admin@saxion.nl jreitsma@saxion.nl}
+    volumes:
+      - dss_storage:/opt/jboss/wildfly/standalone/data/storage
+      - ./config/jsmile.properties:/opt/jboss/wildfly/standalone/configuration/jsmile.properties:ro
+      - ./config/e6-dss.xdsl:/opt/jboss/wildfly/standalone/configuration/e6-dss.xdsl:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -f -s http://localhost:8080/dss-app/ || exit 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 40s
+    networks:
+      - dss-net
+
+volumes:
+  pg_data:
+    name: dss_pg_data
+  dss_storage:
+    name: dss_storage_data
+
+networks:
+  dss-net:
+    name: dss-network
+    driver: bridge

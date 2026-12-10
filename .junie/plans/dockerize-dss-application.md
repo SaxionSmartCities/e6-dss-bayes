@@ -79,7 +79,7 @@ Currently, deployment requires manual WildFly directory copying, manual driver i
    - Stage 1 installs local `etc/smile-helper-1.0.0.jar` into Maven repo, runs `mvn clean package -DnativeSuffix=linux64 -DskipTests`, producing `dss-app.war` and unpacking `libjsmile.so`.
    - Stage 2 copies PostgreSQL driver and module files, executes offline CLI configuration, copies `dss-app.war` to deployment folder, and sets permissions.
 3. **Orchestration (`compose.yaml` and `.env.example`)**:
-   - Service `db`: `postgres:16-alpine` with healthcheck (`pg_isready`), persistent volume `pg_data`, and initialization scripts.
+   - Service `db`: `postgres:17-alpine` with healthcheck (`pg_isready`), persistent volume `pg_data`, and initialization scripts.
    - Service `app`: Built from `Dockerfile`, dependent on `db` condition `service_healthy`, port mapping `8080:8080` and `9990:9990`, environment variables, and config volume mounts.
 
 ### File Structure
@@ -121,7 +121,7 @@ graph TD
         end
 
         subgraph DBContainer["PostgreSQL Container: db (Port 5432)"]
-            PGSQL["PostgreSQL 16 Engine"]
+            PGSQL["PostgreSQL 17 Engine"]
             INIT["docker-entrypoint-initdb.d/"]
         end
     end
@@ -177,14 +177,14 @@ Verification focuses on end-to-end container readiness, automated build integrit
 
 # Delivery Steps
 
-###   Step 1: Create WildFly CLI configuration and database initialization scripts
+### ✓ Step 1: Create WildFly CLI configuration and database initialization scripts
 WildFly offline CLI provisioning script and database initialization sequences are defined and validated for container integration.
 
 - Create `docker/wildfly/configure-wildfly.cli` to execute an embedded-server provisioning workflow adding the PostgreSQL JDBC driver module (`org.postgresql`), defining datasource `java:jboss/datasources/DSS`, and binding JNDI strings `java:global/dss-app/fileStorageRoot` and `java:global/dss-app/files-url`.
-- Structure the database initialization strategy by creating an assembly script in `docker/postgres/init/` that chains `src/main/database/2025-10-06-InitialSchemeWithDataData.sql` and all subsequent incremental migration scripts in chronological order.
+- Structure the database initialization strategy by creating an assembly script in `docker/postgres/init/` that chains versioned migrations (`V000__*` baseline schema, `V001__*` seed data, and any incremental migrations) in chronological order.
 - Define the WildFly module directory layout in `docker/wildfly/modules/` incorporating `etc/module.xml` and referencing `jsmile-2.2.0.jar` and `smile-helper-1.0.0.jar`.
 
-###   Step 2: Implement multi-stage Dockerfile with native library integration
+### ✓ Step 2: Implement multi-stage Dockerfile with native library integration
 A reproducible multi-stage Dockerfile builds the WAR artifact, fetches Linux native dependencies, and provisions the WildFly runtime.
 
 - Implement Stage 1 (`builder`) in `Dockerfile` based on `maven:3.9-eclipse-temurin-21` to install `etc/smile-helper-1.0.0.jar` into the local Maven cache, build `target/dss-app.war`, and unpack the Linux 64-bit native SMILE library (`libjsmile.so`) using the `linux64` profile.
@@ -192,15 +192,15 @@ A reproducible multi-stage Dockerfile builds the WAR artifact, fetches Linux nat
 - Run `jboss-cli.sh --file=configure-wildfly.cli` offline during image build to bake configuration into `standalone.xml`, eliminating startup lag and runtime failure modes.
 - Copy `libjsmile.so`, `data/VentureBN.xdsl` (as default `e6-dss.xdsl`), and `dss-app.war` into WildFly deployments, and establish `/opt/jboss/wildfly/standalone/data/storage` with proper `jboss` user permissions.
 
-###   Step 3: Create Docker Compose orchestration and environment templates
+### ✓ Step 3: Create Docker Compose orchestration and environment templates
 A multi-container orchestration stack via Docker Compose allows one-command deployment of both the application and database services.
 
-- Create `compose.yaml` declaring the `app` service (built from `Dockerfile`) and the `db` service (`postgres:16-alpine`) attached to an isolated internal bridge network.
+- Create `compose.yaml` declaring the `app` service (built from `Dockerfile`) and the `db` service (`postgres:17-alpine`) attached to an isolated internal bridge network.
 - Configure persistent named volumes: `pg_data` for PostgreSQL persistence and `dss_storage` for application file uploads.
 - Define volume mounts for runtime configuration injection: `./config/jsmile.properties` and `./config/e6-dss.xdsl` into `/opt/jboss/wildfly/standalone/configuration/`.
 - Provide a documented `.env.example` file exposing database credentials, storage paths, and MicroProfile OpenID Connect configuration parameters (`NL_SAXION_E6_DSS_SECURITY_OPENID_*`).
 
-###   Step 4: Define health checks, smoke tests, and operational documentation
+### ✓ Step 4: Define health checks, smoke tests, and operational documentation
 Container health checks, smoke-testing workflows, and operational runbooks are established.
 
 - Configure Docker health checks for the `db` container (`pg_isready`) and the `app` container (HTTP probe on port 8080 targeting health/readiness endpoints).

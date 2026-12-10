@@ -43,3 +43,4 @@ build/
 ### Local stuff
 /jsmile.dll
 /libjsmile.so
+/.env
