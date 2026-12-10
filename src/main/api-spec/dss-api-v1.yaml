@@ -192,11 +192,11 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: Keycloak access token.
+      description: Service Hub access token.
     Keycloak-discovery:
-      openIdConnectUrl: 'https://idm.data-ai-lab.nl/realms/recaf/.well-known/openid-configuration'
+      openIdConnectUrl: 'https://care2repair.eu/.well-known/openid-configuration'
       type: openIdConnect
-      description: Reconditioning Assistant Keycloak server.
+      description: Service Hub IAM server.
   schemas:
     VisualConditionType:
       type: string
