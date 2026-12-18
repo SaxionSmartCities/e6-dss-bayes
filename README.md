@@ -34,9 +34,10 @@ docker compose up --build -d
   `smile:smile-helper:1.0.0` artifact to be available to Maven; it is not included in this repository.
 - A Jakarta EE-compatible WildFly installation. The project uses the WildFly 36.0.1.Final dependency BOM and
   packages the application as a WAR.
-- A configured PostgreSQL 17 database and WildFly datasource bound to `java:jboss/datasources/DSS`. The SQL scripts in
-  `src/main/database` are PostgreSQL scripts; review the initial schema and subsequent changes before applying
-  them. Schema generation and initial data loading are not enabled in `persistence.xml`.
+- A configured PostgreSQL 17 database and WildFly datasource bound to `java:jboss/datasources/DSS`. Database
+  migrations are managed automatically by Flyway on application startup and can also be run via Maven. Versioned
+  migration scripts are located in `src/main/resources/db/migration` (with copies preserved in `src/main/database`).
+  Schema generation and initial data loading are not enabled in `persistence.xml`.
 - A WildFly `smile` module containing the SMILE Java library and Smile Helper, with a compatible native SMILE
   library and license. These dependencies are provided by the server, not packaged in the WAR. See Smile Helper below.
 - A compatible Bayesian network named `e6-dss.xdsl` in the WildFly server configuration directory
@@ -63,6 +64,84 @@ mvn verify -Pit                   # Run opt-in Failsafe integration tests agains
 The default Maven build runs fast JUnit 5 unit tests with mocked collaborators. Integration tests against
 a running WildFly server and database use Maven Failsafe and are opt-in via the `it` profile (`mvn verify -Pit`
 or `-DskipITs=false`). The target server endpoint can be configured via `-Dtest.server.url=http://localhost:8080/dss-app`.
+
+## Database migrations (Flyway)
+
+Database migrations are managed using Flyway. Versioned migrations follow standard Flyway naming (`V<version>__<description>.sql`) and are located in `src/main/resources/db/migration`.
+
+Current baseline migrations:
+- `V000__Baseline-DSS-Schema.sql`: Complete PostgreSQL database schema and constraints.
+- `V001__DSS-Seed-device-types.sql`: Seed data for device types, UNU keys, brands, and model parameter sets.
+
+### Application-managed migrations
+When deployed to WildFly, `FlywayMigrationService` runs eagerly during startup. It obtains the datasource `java:jboss/datasources/DSS` and executes any pending migrations before the application handles requests.
+
+Configuration properties (in `META-INF/microprofile-config.properties` or environment):
+- `nl.saxion.e6.dss.flyway.enabled` (default: `true`): Enable or disable automated startup migration.
+- `nl.saxion.e6.dss.flyway.baselineOnMigrate` (default: `true`): Automatically baseline existing non-empty databases.
+- `nl.saxion.e6.dss.flyway.baselineVersion` (default: `001`): Version assigned when baselining an existing database.
+- `nl.saxion.e6.dss.flyway.locations` (default: `classpath:db/migration`): Migration script locations.
+- `nl.saxion.e6.dss.flyway.table` (default: `flyway_schema_history`): Schema history table name.
+
+### Maven plugin commands
+You can also inspect and run migrations from the command line using `flyway-maven-plugin`:
+
+```shell
+mvn flyway:info                   # Show status of migrations
+mvn flyway:migrate                # Apply pending migrations
+mvn flyway:baseline               # Baseline an existing database
+mvn flyway:repair                 # Repair schema history table
+```
+
+Override database parameters as needed:
+```shell
+mvn flyway:info -Ddb.host=localhost -Ddb.port=5432 -Ddb.name=dss -Ddb.user=dss -Ddb.password=dss
+```
+
+### Moving from the current database to Flyway without losing data
+
+If you already have a running database with existing data created prior to Flyway adoption, follow these steps to transition without data loss:
+
+#### Option 1: In-place migration (Recommended — zero downtime, no data export needed)
+1. **Take a safety backup first**:
+   ```shell
+   pg_dump -U dss -d dss -F p -f dss_backup_before_flyway.sql
+   ```
+2. **Deploy the updated application**:
+   - `FlywayMigrationService` has `baselineOnMigrate=true` and `baselineVersion=001` enabled by default.
+   - Upon startup, Flyway detects that the database already contains existing tables and lacks a `flyway_schema_history` table.
+   - It marks the current state as baselined at version `001`.
+   - **No existing tables are dropped, no rows are modified, and no data is lost.**
+   - All subsequent migrations (`V002`, `V003`, etc.) will execute sequentially on top of the baselined schema.
+
+3. *(Alternative via CLI)*: You can explicitly baseline the database before deploying:
+   ```shell
+   mvn flyway:baseline -Dflyway.baselineVersion=001
+   ```
+
+#### Option 2: Migrating to a fresh Flyway-managed database instance
+If migrating to a brand-new database or server:
+1. **Export only application and user data from the source database**:
+   ```shell
+   pg_dump -U dss -d dss --data-only --exclude-table=flyway_schema_history -f dss_data_only.sql
+   ```
+2. **Initialize the target database with Flyway**:
+   Deploy the application or execute:
+   ```shell
+   mvn flyway:migrate
+   ```
+   This creates all tables, sequences, and seed data (`V000` and `V001`) and initializes `flyway_schema_history`.
+3. **Import existing user/device data**:
+   ```shell
+   psql -U dss -d dss -f dss_data_only.sql
+   ```
+4. **Update sequence counters** to ensure new inserts do not clash with existing IDs:
+   ```sql
+   SELECT setval('device_seq', (SELECT COALESCE(MAX(id), 1) FROM device));
+   SELECT setval('device_analysis_seq', (SELECT COALESCE(MAX(id), 1) FROM device_analysis));
+   SELECT setval('file_descriptor_seq', (SELECT COALESCE(MAX(id), 1) FROM file_descriptor));
+   SELECT setval('user_seq', (SELECT COALESCE(MAX(id), 1) FROM dss_user));
+   ```
 
 ## Architecture
 

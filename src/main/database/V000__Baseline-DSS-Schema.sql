@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict OeJhesojPLm3q745NaTF3ZwfjpvEjQxM60TsiSarnnnyOIYVAfoNYb6YvdheZKA
+--
 
 -- Dumped from database version 17.10
 -- Dumped by pg_dump version 17.10
@@ -703,5 +703,5 @@ ALTER TABLE ONLY public.harmonized_system_codes
 -- PostgreSQL database dump complete
 --
 
-\unrestrict OeJhesojPLm3q745NaTF3ZwfjpvEjQxM60TsiSarnnnyOIYVAfoNYb6YvdheZKA
+--
 

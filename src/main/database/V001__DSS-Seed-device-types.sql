@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 1Cs1AasMT0TjtSwrR78cIhXKLmnzlIxmy4zg3brnCqGeT0XfiD8yeeVSghZl0eb
+--
 
 -- Dumped from database version 17.10
 -- Dumped by pg_dump version 17.10
@@ -1263,5 +1263,5 @@ SELECT pg_catalog.setval('public.user_seq', 51, true);
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 1Cs1AasMT0TjtSwrR78cIhXKLmnzlIxmy4zg3brnCqGeT0XfiD8yeeVSghZl0eb
+--
 

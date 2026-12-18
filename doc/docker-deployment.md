@@ -23,6 +23,7 @@ The stack comprises two containerized services orchestrated over an isolated bri
 2. **`app` (`dss-app:latest`)**:
    - Multi-stage image running WildFly 36.0.1.Final on Eclipse Temurin JDK 21.
    - Pre-configured offline with the PostgreSQL JDBC driver (`org.postgresql`), datasource `java:jboss/datasources/DSS`, JNDI storage bindings, and the SMILE module.
+   - Automatically executes Flyway database migrations (`FlywayMigrationService`) on startup against `java:jboss/datasources/DSS`.
    - Uploaded device photos persist via named volume `dss_storage_data`.
    - Depends on the `db` service passing health checks (`pg_isready`) before launching.
 
@@ -103,6 +104,12 @@ docker compose down -v
 ---
 
 ### Backup and Maintenance
+
+#### Database Migrations & Transitioning Existing Databases
+The application manages database schema and seed data via Flyway.
+- **On existing volumes (`dss_pg_data`)**: The application baselines at version `001` automatically without altering or deleting existing tables, rows, or uploaded files (`baselineOnMigrate=true`).
+- **On fresh volumes**: Flyway applies `V000__Baseline-DSS-Schema.sql` and `V001__DSS-Seed-device-types.sql`.
+- **To apply new migrations**: Place `V002__*.sql` in `src/main/resources/db/migration/` and rebuild/restart the `app` container.
 
 #### Database Backup
 ```shell

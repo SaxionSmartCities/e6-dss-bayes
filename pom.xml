@@ -72,6 +72,14 @@
         <version.primflex>3.3.1</version.primflex>
         <version.org.glassfish.soteria>3.0.3</version.org.glassfish.soteria>
         <version.mockito>5.24.0</version.mockito>
+        <version.flyway>10.22.0</version.flyway>
+        <version.postgresql>42.7.5</version.postgresql>
+
+        <db.host>localhost</db.host>
+        <db.port>5432</db.port>
+        <db.name>dss</db.name>
+        <db.user>dss</db.user>
+        <db.password>dss</db.password>
     </properties>
 
     <!--
@@ -360,6 +368,16 @@
                 </exclusion>
             </exclusions>
         </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+            <version>${version.flyway}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+            <version>${version.flyway}</version>
+        </dependency>
         <!-- Test scope dependencies -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -635,6 +653,33 @@
                         </goals>
                     </execution>
                 </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.flywaydb</groupId>
+                <artifactId>flyway-maven-plugin</artifactId>
+                <version>${version.flyway}</version>
+                <configuration>
+                    <url>jdbc:postgresql://${db.host}:${db.port}/${db.name}</url>
+                    <user>${db.user}</user>
+                    <password>${db.password}</password>
+                    <locations>
+                        <location>filesystem:src/main/resources/db/migration</location>
+                    </locations>
+                    <baselineOnMigrate>true</baselineOnMigrate>
+                    <baselineVersion>001</baselineVersion>
+                </configuration>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.postgresql</groupId>
+                        <artifactId>postgresql</artifactId>
+                        <version>${version.postgresql}</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.flywaydb</groupId>
+                        <artifactId>flyway-database-postgresql</artifactId>
+                        <version>${version.flyway}</version>
+                    </dependency>
+                </dependencies>
             </plugin>
         </plugins>
     </build>
