@@ -1,8 +1,9 @@
 package nl.saxion.e6.dss.service;
 
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.NoResultException;
+import jakarta.transaction.Transactional;
 import nl.saxion.e6.dss.domain.User;
 import nl.saxion.e6.dss.repository.UserDao;
 import org.slf4j.Logger;
@@ -13,13 +14,14 @@ import java.util.Optional;
 
 
 /**
- * Stateless bean for the management of the Users.
+ * Application-scoped service for the management of the Users.
  *
  * @author Jaap Reitsma
  *
  */
 
-@Stateless
+@ApplicationScoped
+@Transactional
 //@Logging
 public class UserService implements Serializable {
     @Serial

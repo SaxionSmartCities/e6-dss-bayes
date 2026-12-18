@@ -1,11 +1,11 @@
 package nl.saxion.e6.dss.service;
 
 import jakarta.annotation.Resource;
-import jakarta.ejb.Schedule;
-import jakarta.ejb.SessionContext;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import nl.saxion.e6.dss.domain.FileDescriptor;
+import nl.saxion.e6.dss.exceptions.BusinessException;
 import nl.saxion.e6.dss.exceptions.NotFoundException;
 import nl.saxion.e6.dss.exceptions.SystemException;
 import nl.saxion.e6.dss.repository.FileDescriptorDao;
@@ -18,6 +18,8 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.Serial;
+import java.io.Serializable;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -28,14 +30,17 @@ import java.security.NoSuchAlgorithmException;
 import java.util.Optional;
 
 /**
- * Session Bean for managing the local storage.
+ * Application-scoped service for managing the local storage.
  *
  * @author Jaap Reitsma
  *
  */
-@Stateless
+@ApplicationScoped
+@Transactional(rollbackOn = {BusinessException.class, IOException.class})
 //@Logging
-public class FileManager {
+public class FileManager implements Serializable {
+    @Serial
+    private static final long serialVersionUID = -3160993096687246235L;
 
     @Inject
     private Logger logger;
@@ -43,9 +48,6 @@ public class FileManager {
     @Resource(lookup = "java:global/dss-app/fileStorageRoot",
             description = "Root of the file storage")
     private String fileLibraryRoot;
-
-    @Resource
-    private SessionContext sessionContext;
 
     @Inject
     private FileDescriptorDao fileDescriptorDao;
@@ -75,6 +77,7 @@ public class FileManager {
             MessageDigest sd = MessageDigest.getInstance("MD5");
             DigestInputStream dis = new DigestInputStream(inputStream, sd);
             Path target = getPath(aFile);
+            Files.createDirectories(target.getParent());
             if (oldTarget != null && !oldTarget.getFileName().equals(target.getFileName()) && Files.isReadable(oldTarget)) {
                 Files.move(oldTarget, target, StandardCopyOption.REPLACE_EXISTING);
             }
@@ -149,19 +152,29 @@ public class FileManager {
         return Files.readAllBytes(getPath(aFile));
     }
 
+    void setFileLibraryRoot(String fileLibraryRoot) {
+        this.fileLibraryRoot = fileLibraryRoot;
+    }
+
+    void setFileDescriptorDao(FileDescriptorDao fileDescriptorDao) {
+        this.fileDescriptorDao = fileDescriptorDao;
+    }
+
+    void setLogger(Logger logger) {
+        this.logger = logger;
+    }
+
     /**
      * Remove temporary files older than 24 hours.
      */
-    @Schedule(info = "Remove temp files", hour = "19", minute = "15", second = "0", persistent = false /* non-critical job */)
     public void removeTemporaryFiles() {
         try {
             var fileIds = fileDescriptorDao.listTempFilesCreatedMoreThanHoursAgo(24);
             for (var fid : fileIds) {
-                // Force transaction demarcation
-                sessionContext.getBusinessObject(FileManager.class).delete(fileDescriptorDao.getReference(fid));
+                delete(fileDescriptorDao.getReference(fid));
             }
         } catch (Exception ex) {
-            logger.error("Error processing pending rewards", ex);
+            logger.error("Error removing temporary files", ex);
         }
     }
 }

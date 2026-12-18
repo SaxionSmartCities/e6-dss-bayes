@@ -1,8 +1,9 @@
 package nl.saxion.e6.dss.service;
 
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.NoResultException;
+import jakarta.transaction.Transactional;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
 import nl.saxion.e6.dss.domain.*;
@@ -17,7 +18,7 @@ import java.util.Optional;
 
 
 /**
- * Stateless bean for the management of the Residences.
+ * Application-scoped service for the management of the Devices.
  * <p>
  * TODO: Security
  *
@@ -25,7 +26,8 @@ import java.util.Optional;
  *
  */
 
-@Stateless
+@ApplicationScoped
+@Transactional
 //@Logging
 public class DeviceService implements Serializable {
     @Serial

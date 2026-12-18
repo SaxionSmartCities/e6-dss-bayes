@@ -57,13 +57,12 @@ mvn clean package                 # Build target/dss-app.war
 mvn test                          # Run unit tests
 mvn install wildfly:deploy        # Build, install, and deploy to a running WildFly server
 mvn wildfly:undeploy              # Remove the deployment from WildFly
-mvn clean verify -Parq-remote     # Run Arquillian integration tests on a running server
-mvn clean verify -Parq-managed    # Run integration tests with an Arquillian-managed server
+mvn verify -Pit                   # Run opt-in Failsafe integration tests against running WildFly
 ```
 
-The default Maven profile does not run Arquillian integration tests. The managed profile requires `JBOSS_HOME`
-or a configured `jbossHome`; the remote profile uses the connection settings in `src/test/resources/arquillian.xml`.
-Configure the test server's required resources and management access as appropriate.
+The default Maven build runs fast JUnit 5 unit tests with mocked collaborators. Integration tests against
+a running WildFly server and database use Maven Failsafe and are opt-in via the `it` profile (`mvn verify -Pit`
+or `-DskipITs=false`). The target server endpoint can be configured via `-Dtest.server.url=http://localhost:8080/dss-app`.
 
 ## Architecture
 
@@ -84,7 +83,7 @@ files on the server's filesystem.
 - `src/main/webapp` — Faces pages, web resources, and deployment descriptors.
 - `src/main/resources` and `src/main/resources-filtered` — persistence configuration, messages, and filtered resources.
 - `src/main/database` — PostgreSQL schema and change scripts.
-- `src/test` — unit and Arquillian integration tests and their configuration.
+- `src/test` — unit and integration tests and test configuration.
 - `etc` — Wildfly module, native library, and license setup for BayesFusion Smile library.
 - `data` — reference data and a Bayesian network model.
 - `doc` — supporting documentation.
