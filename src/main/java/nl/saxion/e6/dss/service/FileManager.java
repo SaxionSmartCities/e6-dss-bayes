@@ -1,6 +1,5 @@
 package nl.saxion.e6.dss.service;
 
-import jakarta.annotation.Resource;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -11,6 +10,7 @@ import nl.saxion.e6.dss.exceptions.SystemException;
 import nl.saxion.e6.dss.repository.FileDescriptorDao;
 import nl.saxion.e6.dss.utils.ExceptionUtil;
 import org.apache.commons.codec.binary.Hex;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.slf4j.Logger;
 
 import javax.imageio.ImageIO;
@@ -45,8 +45,9 @@ public class FileManager implements Serializable {
     @Inject
     private Logger logger;
 
-    @Resource(lookup = "java:global/dss-app/fileStorageRoot",
-            description = "Root of the file storage")
+    // Root of the file library
+    @Inject
+    @ConfigProperty(name = "nl.saxion.e6.dss.fileStorageRoot")
     private String fileLibraryRoot;
 
     @Inject

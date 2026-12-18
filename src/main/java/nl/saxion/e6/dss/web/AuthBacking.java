@@ -4,10 +4,10 @@ import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.security.enterprise.SecurityContext;
+import jakarta.security.enterprise.identitystore.openid.OpenIdContext;
 import jakarta.servlet.http.HttpSession;
 import nl.saxion.e6.dss.domain.User;
 import org.slf4j.Logger;
-import org.wildfly.security.soteria.original.OpenIdContextImpl;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -26,7 +26,7 @@ public class AuthBacking implements Serializable {
     private SecurityContext securityContext;
 
     @Inject
-    private OpenIdContextImpl openIdContext;
+    private OpenIdContext openIdContext;
 
     @Inject
     private HttpSession session;

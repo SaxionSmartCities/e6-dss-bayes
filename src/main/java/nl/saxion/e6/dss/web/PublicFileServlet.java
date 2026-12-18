@@ -1,10 +1,10 @@
 package nl.saxion.e6.dss.web;
 
-import jakarta.annotation.Resource;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.omnifaces.servlet.FileServlet;
 import org.slf4j.Logger;
 
@@ -28,7 +28,9 @@ public class PublicFileServlet extends FileServlet {
     private Logger logger;
     private File folder;
 
-    @Resource(lookup = "java:global/dss-app/fileStorageRoot", description = "Root of the file library")
+    // Root of the file library
+    @Inject
+    @ConfigProperty(name = "nl.saxion.e6.dss.fileStorageRoot")
     private String rootFolder;
 
     @Override

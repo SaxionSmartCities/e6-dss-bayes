@@ -14,7 +14,7 @@ network to support decisions about their reuse or recycling.
 
 ## Docker deployment
 
-For automated, containerized deployment using Docker and Docker Compose (WildFly 36 and PostgreSQL 17), see the [Docker Deployment Guide](doc/docker-deployment.md).
+For automated, containerized deployment using Docker and Docker Compose (WildFly 42 and PostgreSQL 17), see the [Docker Deployment Guide](doc/docker-deployment.md).
 
 Quick start:
 
@@ -32,7 +32,7 @@ docker compose up --build -d
 
 - JDK 21 and Maven, with access to the repositories configured in `pom.xml`. The build also needs the
   `smile:smile-helper:1.0.0` artifact to be available to Maven; it is not included in this repository.
-- A Jakarta EE-compatible WildFly installation. The project uses the WildFly 36.0.1.Final dependency BOM and
+- A Jakarta EE-compatible WildFly installation. The project uses the WildFly 42.0.1.Final dependency BOM and
   packages the application as a WAR.
 - A configured PostgreSQL 17 database and WildFly datasource bound to `java:jboss/datasources/DSS`. Database
   migrations are managed automatically by Flyway on application startup and can also be run via Maven. Versioned
@@ -42,12 +42,14 @@ docker compose up --build -d
   library and license. These dependencies are provided by the server, not packaged in the WAR. See Smile Helper below.
 - A compatible Bayesian network named `e6-dss.xdsl` in the WildFly server configuration directory
   (`jboss.server.config.dir`). `data/VentureBN.xdsl` is an example model file in the repository.
-- OpenID Connect configuration supplied through MicroProfile Config: `nl.saxion.e6.dss.security.openid.clientId`,
-  `nl.saxion.e6.dss.security.openid.clientSecret`, `nl.saxion.e6.dss.security.openid.provider.uri`, and
-  `nl.saxion.e6.dss.security.openid.custom.admins` (a whitespace-separated list). Register the application's
-  `/oauth-callback.xhtml` URL with the provider and keep the client secret outside source control.
-- WildFly JNDI entries `java:global/dss-app/fileStorageRoot` for a writable file storage directory and
-  `java:global/dss-app/files-url` for the file access URL.
+- OpenID Connect configuration supplied through MicroProfile Config or WildFly system properties:
+  `nl.saxion.e6.dss.security.openid.clientId`, `nl.saxion.e6.dss.security.openid.clientSecret`,
+  `nl.saxion.e6.dss.security.openid.provider.uri`, and `nl.saxion.e6.dss.security.openid.custom.admins`
+  (a whitespace-separated list). Register the application's `/oauth-callback.xhtml` URL with the provider
+  and keep the client secret outside source control.
+- File storage and URL configuration supplied through MicroProfile Config or WildFly system properties:
+  `nl.saxion.e6.dss.fileStorageRoot` for a writable file storage directory and
+  `nl.saxion.e6.dss.files-url` for the file access URL.
 
 ## Maven commands
 

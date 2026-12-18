@@ -2,12 +2,12 @@ package nl.saxion.e6.dss.utils;
 
 import jakarta.inject.Inject;
 import jakarta.security.enterprise.SecurityContext;
+import jakarta.security.enterprise.identitystore.openid.OpenIdContext;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.wildfly.security.soteria.original.OpenIdContextImpl;
 
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -27,7 +27,7 @@ public class SecurityDiagnosticServlet extends HttpServlet {
     // Will be present when you use @OpenIdAuthenticationMechanismDefinition
     // If not using Jakarta Security OIDC, this remains null and we skip token info.
     @Inject
-    private OpenIdContextImpl oidc;
+    private OpenIdContext oidc;
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)

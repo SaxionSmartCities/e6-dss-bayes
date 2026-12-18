@@ -1,11 +1,11 @@
 package nl.saxion.e6.dss.web;
 
-import jakarta.annotation.Resource;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import nl.saxion.e6.dss.domain.FileDescriptor;
 import nl.saxion.e6.dss.service.FileManager;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.slf4j.Logger;
 
 import java.io.Serial;
@@ -33,7 +33,9 @@ public class FileDescriptorBacking implements Serializable {
 
     private static final Pattern absUrlPattern = Pattern.compile("^\\w+://.*");
 
-    @Resource(lookup = "java:global/dss-app/files-url", description = "Base url to access the files in the asset library")
+    // Base url to access the files in the asset library
+    @Inject
+    @ConfigProperty(name = "nl.saxion.e6.dss.files-url")
     private String fileAccessPrefixUrl;
 
     @Inject

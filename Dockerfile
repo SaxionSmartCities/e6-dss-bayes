@@ -26,13 +26,13 @@ COPY data ./data
 RUN mvn clean package -DnativeSuffix=linux64 -DskipTests -Dmaven.gitcommitid.skip=true -DfailOnNoGitDirectory=false
 
 # Fetch PostgreSQL JDBC driver and jsmile library JAR for runtime WildFly module provisioning
-RUN mvn dependency:copy -Dartifact=org.postgresql:postgresql:42.7.5:jar -DoutputDirectory=/build/target/dependencies \
+RUN mvn dependency:copy -Dartifact=org.postgresql:postgresql:42.7.11:jar -DoutputDirectory=/build/target/dependencies \
     && mvn dependency:copy -Dartifact=com.bayesfusion:jsmile:2.2.0:jar -DoutputDirectory=/build/target/dependencies
 
 # ==============================================================================
-# Stage 2: Hardened WildFly 36 runtime environment
+# Stage 2: Hardened WildFly 42 runtime environment
 # ==============================================================================
-FROM quay.io/wildfly/wildfly:36.0.1.Final-jdk21
+FROM quay.io/wildfly/wildfly:42.0.1.Final-jdk21
 
 USER root
 
