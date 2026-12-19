@@ -10,24 +10,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6c63ac3e-124a-4dbd-8204-5f781a2c070f" name="Changes" comment="Added Flyway database migration.">
-      <change beforePath="$PROJECT_DIR$/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/.env.example" afterDir="false" />
+    <list default="true" id="6c63ac3e-124a-4dbd-8204-5f781a2c070f" name="Changes" comment="Miscellaneous for Wildfly 42.0.1; upodated documentation.">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/Dockerfile" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/compose.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/compose.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/doc/docker-deployment.md" beforeDir="false" afterPath="$PROJECT_DIR$/doc/docker-deployment.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docker/wildfly/configure-wildfly.cli" beforeDir="false" afterPath="$PROJECT_DIR$/docker/wildfly/configure-wildfly.cli" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/nl/saxion/e6/dss/security/OAuthCallbackServlet.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/nl/saxion/e6/dss/security/OAuthCallbackServlet.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/nl/saxion/e6/dss/service/FileManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/nl/saxion/e6/dss/service/FileManager.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/nl/saxion/e6/dss/utils/SecurityDiagnosticServlet.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/nl/saxion/e6/dss/utils/SecurityDiagnosticServlet.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/nl/saxion/e6/dss/web/AuthBacking.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/nl/saxion/e6/dss/web/AuthBacking.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/nl/saxion/e6/dss/web/FileDescriptorBacking.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/nl/saxion/e6/dss/web/FileDescriptorBacking.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/nl/saxion/e6/dss/web/PublicFileServlet.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/nl/saxion/e6/dss/web/PublicFileServlet.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/META-INF/microprofile-config.properties" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/META-INF/microprofile-config.properties" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/META-INF/persistence.xml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/META-INF/persistence.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/webapp/WEB-INF/faces-config.xml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/webapp/WEB-INF/faces-config.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -96,61 +80,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0000000000061184" />
-      <entry key="MS500" value="1.006710162585303" />
-      <entry key="S2" value="1.7598389003725696" />
-      <entry key="S5" value="4.192925791788273" />
-      <entry key="S10" value="7.758309093380232" />
-      <entry key="S30" value="14.310439589148576" />
-      <entry key="S60" value="17.218633923593455" />
-      <entry key="M2" value="18.9864149764974" />
-      <entry key="M5" value="20.801270354634987" />
-      <entry key="M10" value="25.76359403062456" />
-      <entry key="M15" value="32.77824888702598" />
-      <entry key="M30" value="54.387096317330446" />
-      <entry key="H1" value="88.54823448253497" />
-      <entry key="H2" value="157.2255886175519" />
-      <entry key="H4" value="329.1575384969218" />
-      <entry key="D1" value="1961.6055528321792" />
-      <entry key="W1" value="3556.7408334277147" />
+      <entry key="MS100" value="1.0060746490455303" />
+      <entry key="MS500" value="1.627843058403339" />
+      <entry key="S2" value="3.717161696062843" />
+      <entry key="S5" value="6.324302633261147" />
+      <entry key="S10" value="9.608490999708778" />
+      <entry key="S30" value="16.411861354190005" />
+      <entry key="S60" value="20.983152425383718" />
+      <entry key="M2" value="26.143766310776844" />
+      <entry key="M5" value="33.68505126193428" />
+      <entry key="M10" value="42.215674913489615" />
+      <entry key="M15" value="50.17579006980757" />
+      <entry key="M30" value="72.95914028424198" />
+      <entry key="H1" value="109.58613719550179" />
+      <entry key="H2" value="179.65808858208277" />
+      <entry key="H4" value="350.62039098613604" />
+      <entry key="D1" value="1982.958479744628" />
+      <entry key="W1" value="3590.416073671595" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
       <entry key="S2" value="0.0" />
       <entry key="S5" value="0.0" />
-      <entry key="S10" value="1.551658020448441E-166" />
-      <entry key="S30" value="7.071376751415245E-56" />
-      <entry key="S60" value="3.63561724923183E-28" />
-      <entry key="M2" value="2.7338433843758068E-14" />
-      <entry key="M5" value="6.46191728889768E-6" />
-      <entry key="M10" value="0.004268146038210033" />
-      <entry key="M15" value="0.03775658012908888" />
-      <entry key="M30" value="0.34975823690794705" />
-      <entry key="H1" value="1.196965514044496" />
-      <entry key="H2" value="3.8507841080767022" />
-      <entry key="H4" value="18.04917525806353" />
-      <entry key="D1" value="127.85504335877745" />
-      <entry key="W1" value="191.21767038172115" />
+      <entry key="S10" value="1.8221095046306947E-198" />
+      <entry key="S30" value="1.607299454587765E-66" />
+      <entry key="S60" value="1.733303307565151E-33" />
+      <entry key="M2" value="5.969278429044161E-17" />
+      <entry key="M5" value="5.57212277409973E-7" />
+      <entry key="M10" value="0.0012533400332682895" />
+      <entry key="M15" value="0.016680628536373428" />
+      <entry key="M30" value="0.23247584309471767" />
+      <entry key="H1" value="0.9758578909188613" />
+      <entry key="H2" value="3.476975583495807" />
+      <entry key="H4" value="17.15076897873586" />
+      <entry key="D1" value="126.77167726725027" />
+      <entry key="W1" value="190.9853593068914" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9265880618961194" />
-      <entry key="MS500" value="0.9914928496606038" />
-      <entry key="S2" value="1.753573714179234" />
-      <entry key="S5" value="4.187154278413774" />
-      <entry key="S10" value="7.753033340344827" />
-      <entry key="S30" value="14.307228388509635" />
-      <entry key="S60" value="17.216706739217038" />
-      <entry key="M2" value="18.98535367765916" />
-      <entry key="M5" value="20.8008118893792" />
-      <entry key="M10" value="25.76756269883419" />
-      <entry key="M15" value="32.815695637504156" />
-      <entry key="M30" value="54.73626726453795" />
-      <entry key="H1" value="89.7440279496817" />
-      <entry key="H2" value="161.0738101033892" />
-      <entry key="H4" value="347.2006178704247" />
-      <entry key="D1" value="2089.4536037945722" />
-      <entry key="W1" value="3747.9569838862567" />
+      <entry key="MS100" value="0.9451114111787405" />
+      <entry key="MS500" value="1.6052077809128886" />
+      <entry key="S2" value="3.7037924188799916" />
+      <entry key="S5" value="6.315363561393733" />
+      <entry key="S10" value="9.601807477875893" />
+      <entry key="S30" value="16.40808429643548" />
+      <entry key="S60" value="20.980820225996183" />
+      <entry key="M2" value="26.142407604995586" />
+      <entry key="M5" value="33.684396949906166" />
+      <entry key="M10" value="42.21651700134664" />
+      <entry key="M15" value="50.1921143552811" />
+      <entry key="M30" value="73.19111397028672" />
+      <entry key="H1" value="110.56098310558865" />
+      <entry key="H2" value="183.1327219489741" />
+      <entry key="H4" value="367.76535329279636" />
+      <entry key="D1" value="2109.7232214911232" />
+      <entry key="W1" value="3781.399914562647" />
     </decayedShown>
   </component>
   <component name="OptimizeOnSaveOptions">
@@ -444,14 +428,6 @@
       <workItem from="1782118066753" duration="2809000" />
       <workItem from="1782309332850" duration="10356000" />
       <workItem from="1782989026349" duration="21000" />
-    </task>
-    <task id="LOCAL-00020" summary="Added analysis report as well.">
-      <option name="closed" value="true" />
-      <created>1760205973342</created>
-      <option name="number" value="00020" />
-      <option name="presentableId" value="LOCAL-00020" />
-      <option name="project" value="LOCAL" />
-      <updated>1760205973342</updated>
     </task>
     <task id="LOCAL-00021" summary="Updated comments.">
       <option name="closed" value="true" />
@@ -837,7 +813,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797598141846</updated>
     </task>
-    <option name="localTasksCounter" value="69" />
+    <task id="LOCAL-00069" summary="Miscellaneous for Wildfly 42.0.1; upodated documentation.">
+      <option name="closed" value="true" />
+      <created>1797612239143</created>
+      <option name="number" value="00069" />
+      <option name="presentableId" value="LOCAL-00069" />
+      <option name="project" value="LOCAL" />
+      <updated>1797612239143</updated>
+    </task>
+    <option name="localTasksCounter" value="70" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -867,7 +851,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Added OIDC with service hub." />
     <MESSAGE value="Added email address at top + logout." />
     <MESSAGE value="Track device creation by by user." />
     <MESSAGE value="Update .idea folder  file tracking." />
@@ -892,7 +875,8 @@
     <MESSAGE value="Added Added care2repair url as security scheme." />
     <MESSAGE value="Added dockerization of the application" />
     <MESSAGE value="Added Flyway database migration." />
-    <option name="LAST_COMMIT_MESSAGE" value="Added Flyway database migration." />
+    <MESSAGE value="Miscellaneous for Wildfly 42.0.1; upodated documentation." />
+    <option name="LAST_COMMIT_MESSAGE" value="Miscellaneous for Wildfly 42.0.1; upodated documentation." />
   </component>
   <component name="XDebuggerManager">
     <watches-manager>
