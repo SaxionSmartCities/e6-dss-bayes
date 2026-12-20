@@ -10,7 +10,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6c63ac3e-124a-4dbd-8204-5f781a2c070f" name="Changes" comment="Miscellaneous for Wildfly 42.0.1; upodated documentation.">
+    <list default="true" id="6c63ac3e-124a-4dbd-8204-5f781a2c070f" name="Changes" comment="Miscellaneous for Wildfly 42.0.1; updated documentation.">
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -429,14 +430,6 @@
       <workItem from="1782309332850" duration="10356000" />
       <workItem from="1782989026349" duration="21000" />
     </task>
-    <task id="LOCAL-00021" summary="Updated comments.">
-      <option name="closed" value="true" />
-      <created>1760206311897</created>
-      <option name="number" value="00021" />
-      <option name="presentableId" value="LOCAL-00021" />
-      <option name="project" value="LOCAL" />
-      <updated>1760206311897</updated>
-    </task>
     <task id="LOCAL-00022" summary="Added responsive menu.">
       <option name="closed" value="true" />
       <created>1760219130904</created>
@@ -821,7 +814,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797612239143</updated>
     </task>
-    <option name="localTasksCounter" value="70" />
+    <task id="LOCAL-00070" summary="Miscellaneous for Wildfly 42.0.1; updated documentation.">
+      <option name="closed" value="true" />
+      <created>1797681374455</created>
+      <option name="number" value="00070" />
+      <option name="presentableId" value="LOCAL-00070" />
+      <option name="project" value="LOCAL" />
+      <updated>1797681374455</updated>
+    </task>
+    <option name="localTasksCounter" value="71" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -851,7 +852,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Added email address at top + logout." />
     <MESSAGE value="Track device creation by by user." />
     <MESSAGE value="Update .idea folder  file tracking." />
     <MESSAGE value="Fixed typo." />
@@ -876,7 +876,8 @@
     <MESSAGE value="Added dockerization of the application" />
     <MESSAGE value="Added Flyway database migration." />
     <MESSAGE value="Miscellaneous for Wildfly 42.0.1; upodated documentation." />
-    <option name="LAST_COMMIT_MESSAGE" value="Miscellaneous for Wildfly 42.0.1; upodated documentation." />
+    <MESSAGE value="Miscellaneous for Wildfly 42.0.1; updated documentation." />
+    <option name="LAST_COMMIT_MESSAGE" value="Miscellaneous for Wildfly 42.0.1; updated documentation." />
   </component>
   <component name="XDebuggerManager">
     <watches-manager>
