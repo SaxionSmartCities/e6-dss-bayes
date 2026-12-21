@@ -62,7 +62,7 @@ public class Version {
                 log.warn("No version.properties, loading default properties");
                 this.properties.setProperty("git.build.version", "<Non-Maven Build>");
                 this.properties.setProperty("git.build.time", LocalDateTime.now().toString());
-                this.properties.setProperty("git.commit.id.describe", "<Non-Git Build>");
+                this.properties.setProperty("git.commit.id.abbrev", "<Non-Git Build>");
             } else {
                 log.debug("Loading version properties");
                 this.properties.load(input);
