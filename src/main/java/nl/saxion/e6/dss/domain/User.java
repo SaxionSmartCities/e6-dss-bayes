@@ -1,7 +1,16 @@
 package nl.saxion.e6.dss.domain;
 
 import jakarta.enterprise.inject.Vetoed;
-import jakarta.persistence.*;
+import jakarta.persistence.Cacheable;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.NamedEntityGraph;
+import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -10,7 +19,7 @@ import java.io.Serializable;
 import java.time.Instant;
 
 /**
- * A device brand, e.g. Miele, Siemens.
+ * A User.
  */
 @Entity
 @NamedEntityGraph(
@@ -18,7 +27,8 @@ import java.time.Instant;
 )
 @Table(name = "dss_user", // Postres does not want a 'user' table.
         uniqueConstraints = {
-                @UniqueConstraint(name = "cs_name_unique", columnNames = {"email_address", "issuer"})
+                @UniqueConstraint(name = "unique_issuer_email", columnNames = {"issuer", "email_address"}),
+                @UniqueConstraint(name = "unique_issuer_subject", columnNames = {"issuer", "subject"})
         })
 @Vetoed
 @SequenceGenerator(name = "user_sg", sequenceName = "user_seq", allocationSize = 1, initialValue = 50)
@@ -48,10 +58,17 @@ public class User extends AbstractIdentifiable<Long> implements Serializable {
      * The issuer of the user id.
      */
     @NotNull
+    @Size(max = 64)
+    @Column(name = "subject")
+    private String subject;
+
+    /**
+     * The issuer of the user id.
+     */
+    @NotNull
     @Size(max = 128)
     @Column(name = "issuer")
     private String issuer;
-
     /**
      * Creation time of the user.
      */
@@ -63,10 +80,11 @@ public class User extends AbstractIdentifiable<Long> implements Serializable {
         this.creationTime = Instant.now();
     }
 
-    public User(String emailAddress, String issuer) {
+    public User(String issuer, String subject, String emailAddress) {
         this();
-        this.emailAddress = emailAddress.toLowerCase();
         this.issuer = issuer;
+        this.subject = subject;
+        this.emailAddress = emailAddress.toLowerCase();
     }
 
     @Override
@@ -103,11 +121,20 @@ public class User extends AbstractIdentifiable<Long> implements Serializable {
         this.creationTime = creationTime;
     }
 
+    public String getSubject() {
+        return subject;
+    }
+
+    public void setSubject(String subject) {
+        this.subject = subject;
+    }
+
     @Override
     public String toString() {
         return "User{" + id +
-                ", " + emailAddress +
                 ", " + issuer +
+                ", " + subject +
+                ", " + emailAddress +
                 '}';
     }
 }

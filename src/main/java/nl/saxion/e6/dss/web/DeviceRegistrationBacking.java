@@ -150,9 +150,8 @@ public class DeviceRegistrationBacking extends BackingBean implements Serializab
         device = new Device();
         modelParameterSet = deviceService.findLatestModelParameterSet();
         var usr = authBacking.createFromSecurityContext();
-        var dbUser = userService.findUser(usr.getEmailAddress(), usr.getIssuer());
-        var user = dbUser.orElseGet(() -> userService.createUser(usr));
-        device.setCreatedBy(user);
+        var dbUser = userService.syncUser(usr);
+        device.setCreatedBy(dbUser);
     }
 
     public String onFlowProcess(FlowEvent event) {

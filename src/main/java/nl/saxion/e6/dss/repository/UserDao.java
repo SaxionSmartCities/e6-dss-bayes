@@ -28,11 +28,17 @@ public class UserDao extends AbstractDao<User, Long> {
         return em;
     }
 
-    public User findUser(String emailAddress, String issuer) {
+    public User findUserByEmail(String emailAddress, String issuer) {
         return em.createQuery("select u from User u where u.emailAddress = :emailAddress and u.issuer = :issuer", User.class)
                 .setParameter("emailAddress", emailAddress)
                 .setParameter("issuer", issuer)
                 .getSingleResult();
     }
 
+    public User findUserBySubject(String issuer, String subject) {
+        return em.createQuery("select u from User u where u.subject = :subject and u.issuer = :issuer", User.class)
+                .setParameter("subject", subject)
+                .setParameter("issuer", issuer)
+                .getSingleResult();
+    }
 }

@@ -296,8 +296,8 @@ CREATE TABLE public.dss_user (
     id bigint NOT NULL,
     email_address character varying(64) NOT NULL,
     issuer character varying(64) NOT NULL,
+    subject character varying(64) NOT NULL;
     creation_time timestamp(6) with time zone NOT NULL
-);
 
 
 ALTER TABLE public.dss_user OWNER TO dss;
@@ -696,6 +696,9 @@ ALTER TABLE ONLY public.device_image
 ALTER TABLE ONLY public.harmonized_system_codes
     ADD CONSTRAINT hs_unu_ky_fk FOREIGN KEY (unu_key) REFERENCES public.device_category(id);
 
+ALTER TABLE ONLY public.dss_user
+    ADD CONSTRAINT unique_issuer_email UNIQUE (issuer, email_address),
+    ADD CONSTRAINT unique_issuer_subject UNIQUE (issuer, subject);
 
 -- Completed on 2026-12-10 10:35:27
 

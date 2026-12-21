@@ -4,6 +4,8 @@ import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.security.enterprise.SecurityContext;
+import jakarta.security.enterprise.identitystore.openid.AccessToken;
+import jakarta.security.enterprise.identitystore.openid.JwtClaims;
 import jakarta.security.enterprise.identitystore.openid.OpenIdContext;
 import jakarta.servlet.http.HttpSession;
 import nl.saxion.e6.dss.domain.User;
@@ -59,19 +61,25 @@ public class AuthBacking implements Serializable {
     }
 
     public User createFromSecurityContext() {
-        var at = Optional.ofNullable(openIdContext.getAccessToken());
+        Optional<AccessToken> at = Optional.ofNullable(openIdContext.getAccessToken());
         if (at.isEmpty()) {
             throw new IllegalStateException("No access token");
         }
-        var issuer = at.get().getJwtClaims().getIssuer();
-//        var email = openIdContext.getClaims().getEmail();
+        JwtClaims jwtClaims = at.get().getJwtClaims();
+        var issuer = jwtClaims.getIssuer();
+        var subject = jwtClaims.getSubject();
+//        var email = at.get().getClaim("email");
+        // See @OpenIdAuthenticationMechanismDefinition CallerNameClaim = email
         var email = Optional.ofNullable(securityContext.getCallerPrincipal().getName());
         if (issuer.isEmpty()) {
-            throw new IllegalStateException("No issuer found in OpenID token");
+            throw new IllegalStateException("No issuer found in access token");
+        }
+        if (subject.isEmpty()) {
+            throw new IllegalStateException("No subject defined in token");
         }
         if (email.isEmpty()) {
             throw new IllegalStateException("No email address defined in security context");
         }
-        return new User(email.get(), issuer.get());
+        return new User(issuer.get(), subject.get(), email.get());
     }
 }

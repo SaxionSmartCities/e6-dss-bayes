@@ -18,6 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -34,59 +36,100 @@ class UserServiceTest {
     private UserService userService;
 
     @Test
-    @DisplayName("findUser should return Optional containing user when user exists")
-    void testFindUser_Found() {
+    @DisplayName("findUserBySubject should return Optional containing user when user exists")
+    void testFindUserBySubject_Found() {
         User user = new User();
         user.setEmailAddress("test@saxion.nl");
         user.setIssuer("https://auth.saxion.nl");
+        user.setSubject("subject-54");
 
-        when(userDao.findUser("test@saxion.nl", "https://auth.saxion.nl")).thenReturn(user);
+        when(userDao.findUserBySubject("https://auth.saxion.nl", "subject-54")).thenReturn(user);
 
-        Optional<User> result = userService.findUser("test@saxion.nl", "https://auth.saxion.nl");
+        Optional<User> result = userService.findUserBySubject("https://auth.saxion.nl", "subject-54");
 
         assertTrue(result.isPresent());
         assertEquals("test@saxion.nl", result.get().getEmailAddress());
-        verify(userDao).findUser("test@saxion.nl", "https://auth.saxion.nl");
+        verify(userDao).findUserBySubject("https://auth.saxion.nl", "subject-54");
     }
 
     @Test
-    @DisplayName("findUser should return Optional.empty when NoResultException is thrown")
-    void testFindUser_NotFound() {
-        when(userDao.findUser("missing@saxion.nl", "https://auth.saxion.nl"))
+    @DisplayName("findUserBySubject should return Optional.empty when NoResultException is thrown")
+    void testFindUserBySubject_NotFound() {
+        when(userDao.findUserBySubject("https://auth.saxion.nl", "missing-subject"))
                 .thenThrow(new NoResultException("User not found"));
 
-        Optional<User> result = userService.findUser("missing@saxion.nl", "https://auth.saxion.nl");
+        Optional<User> result = userService.findUserBySubject("https://auth.saxion.nl", "missing-subject");
 
         assertFalse(result.isPresent());
-        verify(userDao).findUser("missing@saxion.nl", "https://auth.saxion.nl");
+        verify(userDao).findUserBySubject("https://auth.saxion.nl", "missing-subject");
     }
 
     @Test
-    @DisplayName("createUser should save and return user when id is null")
-    void testCreateUser_Success() {
+    @DisplayName("syncUser should update and return existing user when user exists")
+    void testSyncUser_ExistingUser() {
+        User existingUser = new User();
+        existingUser.setId(101L);
+        existingUser.setIssuer("https://auth.saxion.nl");
+        existingUser.setSubject("subject-54");
+        existingUser.setEmailAddress("old@saxion.nl");
+
+        User incomingUser = new User();
+        incomingUser.setIssuer("https://auth.saxion.nl");
+        incomingUser.setSubject("subject-54");
+        incomingUser.setEmailAddress("updated@saxion.nl");
+
+        when(userDao.findUserBySubject("https://auth.saxion.nl", "subject-54")).thenReturn(existingUser);
+
+        User result = userService.syncUser(incomingUser);
+
+        assertNotNull(result);
+        assertEquals(101L, result.getId());
+        assertEquals("updated@saxion.nl", result.getEmailAddress());
+        verify(userDao).findUserBySubject("https://auth.saxion.nl", "subject-54");
+        verify(userDao, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("syncUser should create and return new user when user does not exist and id is null")
+    void testSyncUser_NewUser() {
         User user = new User();
+        user.setIssuer("https://auth.saxion.nl");
+        user.setSubject("subject-54");
         user.setEmailAddress("new@saxion.nl");
 
         User savedUser = new User();
         savedUser.setId(101L);
+        savedUser.setIssuer("https://auth.saxion.nl");
+        savedUser.setSubject("subject-54");
         savedUser.setEmailAddress("new@saxion.nl");
 
+        when(userDao.findUserBySubject("https://auth.saxion.nl", "subject-54"))
+                .thenThrow(new NoResultException("User not found"));
         when(userDao.save(user)).thenReturn(savedUser);
 
-        User result = userService.createUser(user);
+        User result = userService.syncUser(user);
 
         assertNotNull(result);
         assertEquals(101L, result.getId());
+        assertEquals("new@saxion.nl", result.getEmailAddress());
+        verify(userDao).findUserBySubject("https://auth.saxion.nl", "subject-54");
         verify(userDao).save(user);
     }
 
     @Test
-    @DisplayName("createUser should throw IllegalStateException when user already has an id")
-    void testCreateUser_ExistingIdThrows() {
+    @DisplayName("syncUser should throw IllegalStateException when user does not exist but already has an id")
+    void testSyncUser_ExistingIdThrows() {
         User existing = new User();
         existing.setId(99L);
+        existing.setIssuer("https://auth.saxion.nl");
+        existing.setSubject("subject-54");
 
-        IllegalStateException ex = assertThrows(IllegalStateException.class, () -> userService.createUser(existing));
+        when(userDao.findUserBySubject("https://auth.saxion.nl", "subject-54"))
+                .thenThrow(new NoResultException("User not found"));
+
+        IllegalStateException ex = assertThrows(IllegalStateException.class, () -> userService.syncUser(existing));
         assertTrue(ex.getMessage().contains("Attempt to overwrite existing user: 99"));
+        verify(userDao).findUserBySubject("https://auth.saxion.nl", "subject-54");
+        verify(userDao, never()).save(any());
     }
 }

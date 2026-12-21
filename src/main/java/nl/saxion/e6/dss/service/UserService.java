@@ -35,17 +35,27 @@ public class UserService implements Serializable {
     @Inject
     private UserDao userDao;
 
-    public Optional<User> findUser(String emailAddress, String issuer) {
+    public User syncUser(User user) {
+        try {
+            var dbUser = userDao.findUserBySubject(user.getIssuer(), user.getSubject());
+            dbUser.setEmailAddress(user.getEmailAddress());
+            return dbUser;
+        } catch (NoResultException e) {
+            return createUser(user);
+        }
+    }
+
+    public Optional<User> findUserBySubject(String issuer, String subject) {
         User user;
         try {
-            user = userDao.findUser(emailAddress, issuer);
+            user = userDao.findUserBySubject(issuer, subject);
         } catch (NoResultException e) {
             return Optional.empty();
         }
         return Optional.of(user);
     }
 
-    public User createUser(User user) {
+    private User createUser(User user) {
         if (user.getId() != null) {
             throw new IllegalStateException("Attempt to overwrite existing user: " + user.getId());
         }
