@@ -90,7 +90,7 @@ public class Version {
      * @return the composite "full" version info
      */
     public String getCommitId() {
-        return properties.getProperty("git.commit.id.describe-short");
+        return properties.getProperty("git.commit.id.abbrev");
     }
 
     /**
